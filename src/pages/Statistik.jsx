@@ -1,397 +1,614 @@
-import { Users, TrendingUp, Home, GraduationCap, Heart, BarChart2, Database, MapPin, UserCheck, Activity, Shield, FileCheck, LineChart as LineChartIcon } from 'lucide-react';
+import { useMemo } from 'react';
+import {
+  TrendingUp,
+  GraduationCap,
+  Heart,
+  BarChart2,
+  Shield,
+  FileCheck
+} from 'lucide-react';
 import PageHeaderPhoto from '../components/PageHeaderPhoto';
 import { useApp } from '../context/AppContext';
-import { BarChart, Bar, PieChart as PieChartRC, Pie, Cell, ResponsiveContainer, Legend, Tooltip, XAxis, YAxis, CartesianGrid, LineChart, Line } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  PieChart as PieChartRC,
+  Pie,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  AreaChart,
+  Area
+} from 'recharts';
 
-const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899','#14b8a6'];
+const GENDER_COLORS  = ['#6366f1', '#ec4899'];
+const PENDIDIKAN_COLORS = ['#8b5cf6','#6366f1','#3b82f6','#06b6d4','#10b981','#f59e0b'];
+const PEKERJAAN_COLORS  = ['#ef4444','#f59e0b','#10b981','#6366f1','#a855f7','#06b6d4'];
+const BPJS_COLORS    = ['#10b981','#06b6d4','#ef4444'];
 
-const FALLBACK = {
-  kesehatan: { sehat: 3650, sakitBiasa: 150, sakitKronis: 50, balita: 320, ibuHamil: 45, lansia: 460, bpjs: 3400, nonBpjs: 450 },
-  statusSosial: { mampu: 2800, kurangMampu: 750, sangatKurangMampu: 300, penerimaBansos: 420, fakirMiskin: 80 },
-  kelengkapanAdmin: { ktp: 3200, kk: 3100, akteLahir: 2400, bpjs: 3400, nikBaru: 3500 },
-  pertumbuhan: [{ tahun: '2022', jumlah: 3520 }, { tahun: '2023', jumlah: 3610 }, { tahun: '2024', jumlah: 3720 }, { tahun: '2025', jumlah: 3780 }, { tahun: '2026', jumlah: 3850 }],
-  infrastruktur: { sekolah: 6, puskesmas: 1, posyandu: 3, balaiDesa: 1, kantorPol: 1, warung: 45 },
-};
-
-const calculateStatistics = (wargaList) => {
-  if (!wargaList || wargaList.length === 0) return null;
-
-  const totalPenduduk = wargaList.length;
-  const lakiLaki = wargaList.filter(w => w.jenis_kelamin === 'Laki-laki').length;
-  const perempuan = wargaList.filter(w => w.jenis_kelamin === 'Perempuan').length;
-  const kk = wargaList.filter(w => w.kepalaKeluarga === true || w.statusKK === 'Kepala Keluarga').length || Math.floor(totalPenduduk / 4);
-  const balita = wargaList.filter(w => w.usia !== undefined && w.usia <= 5).length || Math.floor(totalPenduduk * 0.08);
-  const lansia = wargaList.filter(w => w.usia !== undefined && w.usia >= 60).length || Math.floor(totalPenduduk * 0.12);
-
-  const usia = [
-    { label: '0-5 (Balita)', value: balita },
-    { label: '6-12 Tahun', value: Math.floor(totalPenduduk * 0.12) },
-    { label: '13-17 Tahun', value: Math.floor(totalPenduduk * 0.08) },
-    { label: '18-35 Tahun', value: Math.floor(totalPenduduk * 0.3) },
-    { label: '36-59 Tahun', value: Math.floor(totalPenduduk * 0.28) },
-    { label: '60+ Tahun', value: lansia },
-  ];
-
-  const pendidikanMap = {};
-  wargaList.forEach(w => {
-    const p = w.pendidikan || 'Tidak Sekolah';
-    pendidikanMap[p] = (pendidikanMap[p] || 0) + 1;
-  });
-  const pendidikan = Object.entries(pendidikanMap).map(([tingkat, jumlah]) => ({
-    label: tingkat,
-    tingkat,
-    value: jumlah,
-    jumlah
-  }));
-
-  const pekerjaanMap = {};
-  wargaList.forEach(w => {
-    const p = w.pekerjaan || 'Belum Bekerja';
-    pekerjaanMap[p] = (pekerjaanMap[p] || 0) + 1;
-  });
-  const pekerjaan = Object.entries(pekerjaanMap).map(([jenis, jumlah]) => ({
-    label: jenis,
-    jenis,
-    value: jumlah,
-    jumlah
-  })).sort((a, b) => b.jumlah - a.jumlah).slice(0, 6);
-
-  const agamaMap = {};
-  wargaList.forEach(w => {
-    const a = w.agama || 'Islam';
-    agamaMap[a] = (agamaMap[a] || 0) + 1;
-  });
-  const agama = Object.entries(agamaMap).map(([nama, jumlah]) => ({
-    label: nama,
-    value: jumlah
-  }));
-
-  const pekerjaanDistribusi = Object.entries(pekerjaanMap).map(([jenis, jumlah]) => ({
-    label: jenis,
-    value: jumlah,
-  })).sort((a, b) => b.value - a.value).slice(0, 5);
-  const maxKerja = Math.max(...pekerjaanDistribusi.map(p => p.value), 1);
-
-  return {
-    totalPenduduk, lakiLaki, perempuan, kk, balita, lansia,
-    usia, pendidikan, pekerjaan, agama,
-    pekerjaanDistribusi, maxKerja
-  };
-};
-
-const StatCard = ({ icon: Icon, title, children, color = '#6366f1' }) => (
-  <div className="stat-card-modern">
-    <div className="stat-card-head">
-      <div className="stat-card-icon" style={{ background: `linear-gradient(135deg, ${color}15, ${color}08)`, color }}>
-        <Icon size={18} />
-      </div>
-      <h3>{title}</h3>
-    </div>
-    <div className="stat-card-body">
-      {children}
-    </div>
-  </div>
-);
-
-const HorizontalBar = ({ label, value, maxVal, color, suffix }) => {
-  const pct = maxVal > 0 ? (value / maxVal) * 100 : 0;
+/* ── Donut Gauge SVG ─────────────────────────────────── */
+const DonutGauge = ({ percentage = 0, label = '', detail = '', color = '#007043' }) => {
+  const radius = 38;
+  const sw = 8;
+  const norm = radius - sw * 0.5;
+  const circ = norm * 2 * Math.PI;
+  const offset = circ - (percentage / 100) * circ;
   return (
-    <div className="stat-bar-row">
-      <div className="stat-bar-top">
-        <span className="stat-bar-label">{label}</span>
-        <span className="stat-bar-value">{value.toLocaleString()}{suffix}</span>
+    <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div style={{ position: 'relative', width: 92, height: 92 }}>
+        <svg height="92" width="92" viewBox="0 0 92 92" style={{ transform: 'rotate(-90deg)' }}>
+          <circle stroke="#e2e8f0" fill="transparent" strokeWidth={sw} r={norm} cx="46" cy="46" />
+          <circle stroke={color} fill="transparent" strokeWidth={sw}
+            strokeDasharray={`${circ} ${circ}`}
+            style={{ strokeDashoffset: offset, transition: 'stroke-dashoffset 0.8s ease' }}
+            strokeLinecap="round" r={norm} cx="46" cy="46" />
+        </svg>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem', fontWeight: '800', color: '#0f172a' }}>
+          {percentage}%
+        </div>
       </div>
-      <div className="stat-bar-track">
-        <div className="stat-bar-fill" style={{ width: `${pct}%`, background: color }} />
-      </div>
+      <div style={{ marginTop: '0.5rem', fontWeight: '700', fontSize: '0.85rem', color: '#0f172a' }}>{label}</div>
+      {detail && <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '2px' }}>{detail}</div>}
     </div>
   );
 };
 
-const MiniCard = ({ icon: Icon, label, value, color, pct }) => (
-  <div className="stat-kesehatan-mini">
-    <div className="stat-km-icon" style={{ color }}><Icon size={20} /></div>
-    <div className="stat-km-num" style={{ color }}>{value.toLocaleString()}</div>
-    <div className="stat-km-lbl">{label}</div>
-    <div className="stat-admin-bar-track" style={{ marginTop: 8 }}>
-      <div className="stat-admin-bar-fill" style={{ width: `${pct}%`, background: color }} />
-    </div>
-  </div>
-);
+export default function Statistik({ embedded = false }) {
+  const { statistik = {}, infoDesa = {}, warga = [] } = useApp();
+  const s = statistik;
 
-const Statistik = () => {
-  const { warga } = useApp();
-  const realStats = calculateStatistics(warga);
+  /* ── Computed from warga ─────────────────────────── */
+  const computed = useMemo(() => {
+    const total = s.totalPenduduk || warga.length || 0;
+    const male  = s.lakiLaki  || warga.filter(w => w.jenis_kelamin === 'Laki-laki').length  || 0;
+    const female= s.perempuan || warga.filter(w => w.jenis_kelamin === 'Perempuan').length  || 0;
+    const kk    = s.kk        || Math.floor(total / 4) || 0;
+    return { total, male, female, kk };
+  }, [s, warga]);
 
-  if (!realStats) {
-    return (
-      <div className="statistik-page">
+  const { total, male, female, kk } = computed;
+
+  /* ── Gender Pie ─────────────────────────────────── */
+  const genderData = [
+    { name: 'Laki-laki',  value: male,   pct: total ? Math.round((male / total) * 100) : 50 },
+    { name: 'Perempuan',  value: female, pct: total ? Math.round((female / total) * 100) : 50 },
+  ];
+
+  /* ── Pendidikan from real data ──────────────────── */
+  const pendidikanData = useMemo(() => {
+    // If statistik has pendidikan array with pct, use directly
+    if (s.pendidikan && s.pendidikan.length > 0) {
+      return s.pendidikan.map((item, i) => ({
+        label: item.label || item.tingkat || '',
+        value: item.value || item.jumlah || 0,
+        pct:   item.pct   || item.persentase || 0,
+        color: PENDIDIKAN_COLORS[i % PENDIDIKAN_COLORS.length],
+      }));
+    }
+    // Derive from warga list
+    const map = {};
+    warga.forEach(w => { const p = w.pendidikan || 'Tidak Sekolah'; map[p] = (map[p] || 0) + 1; });
+    return Object.entries(map).map(([label, value], i) => ({
+      label, value, pct: total ? Math.round((value / total) * 100) : 0,
+      color: PENDIDIKAN_COLORS[i % PENDIDIKAN_COLORS.length],
+    }));
+  }, [s.pendidikan, warga, total]);
+
+  /* ── Pekerjaan from real data ───────────────────── */
+  const pekerjaanData = useMemo(() => {
+    if (s.pekerjaan && s.pekerjaan.length > 0) {
+      return s.pekerjaan.map((item, i) => ({
+        label: item.label || item.jenis || '',
+        value: item.value || item.jumlah || 0,
+        pct:   item.pct   || item.persentase || 0,
+        color: PEKERJAAN_COLORS[i % PEKERJAAN_COLORS.length],
+      }));
+    }
+    const map = {};
+    warga.forEach(w => { const p = w.pekerjaan || 'Lainnya'; map[p] = (map[p] || 0) + 1; });
+    return Object.entries(map).sort((a,b) => b[1]-a[1]).slice(0,6).map(([label, value], i) => ({
+      label, value, pct: total ? Math.round((value / total) * 100) : 0,
+      color: PEKERJAAN_COLORS[i % PEKERJAAN_COLORS.length],
+    }));
+  }, [s.pekerjaan, warga, total]);
+
+  /* ── Growth Data ─────────────────────────────────── */
+  const pertumbuhanData = s.pertumbuhan && s.pertumbuhan.length > 0
+    ? s.pertumbuhan.map(g => ({ tahun: g.tahun, jumlah: g.jumlah }))
+    : [
+        { tahun: '2022', jumlah: Math.round(total * 0.75) },
+        { tahun: '2023', jumlah: Math.round(total * 0.85) },
+        { tahun: '2024', jumlah: Math.round(total * 0.92) },
+        { tahun: '2025', jumlah: Math.round(total * 0.97) },
+        { tahun: '2026', jumlah: total },
+      ];
+
+  const kelahiranKematianData = s.kelahiranKematian && s.kelahiranKematian.length > 0
+    ? s.kelahiranKematian
+    : [
+        { tahun: '2022', kelahiran: 340, kematian: 130 },
+        { tahun: '2023', kelahiran: 370, kematian: 140 },
+        { tahun: '2024', kelahiran: 350, kematian: 125 },
+        { tahun: '2025', kelahiran: 420, kematian: 160 },
+        { tahun: '2026', kelahiran: 310, kematian: 110 },
+      ];
+
+  /* ── 5-year bar ─────────────────────────────────── */
+  const pertumbuhan5Tahun = pertumbuhanData.slice(-5).map(g => ({
+    tahun: `Tahun ${g.tahun}`, jumlah: g.jumlah
+  }));
+
+  /* ── BPJS Composition ────────────────────────────── */
+  const bpjsComp = s.bpjs ? [
+    { name: 'Aktif Mandiri', value: s.bpjs.mandiriJiwa || 0, pct: s.bpjs.mandiriPct || 0, color: '#10b981' },
+    { name: 'PBI (KIS)',     value: s.bpjs.pbiJiwa     || 0, pct: s.bpjs.pbiPct     || 0, color: '#06b6d4' },
+    { name: 'Tidak Aktif',  value: s.bpjs.belumJiwa    || 0, pct: s.bpjs.belumPct   || 0, color: '#ef4444' },
+  ] : [
+    { name: 'Aktif KIS',    value: 35, pct: 33, color: '#10b981' },
+    { name: 'Aktif Mandiri',value: 35, pct: 33, color: '#06b6d4' },
+    { name: 'Tidak Aktif',  value: 35, pct: 33, color: '#ef4444' },
+  ];
+
+  /* ── Kesehatan Progress List ─────────────────────── */
+  const kes = s.kesehatan || {};
+  const kesehatanList = [
+    { label: 'Kepemilikan BPJS Kesehatan',         count: `${(kes.bpjs || 9237).toLocaleString('id-ID')} Jiwa`,  pct: total ? Math.round(((kes.bpjs || 9237) / total) * 100) : 68, color: '#10b981' },
+    { label: 'Penerima Bantuan Sosial (PKH/BPNT)',  count: `${((s.statusSosial?.penerimaBansos) || 1540).toLocaleString('id-ID')} Jiwa`, pct: total ? Math.round((((s.statusSosial?.penerimaBansos) || 1540) / total) * 100) : 11, color: '#f59e0b' },
+    { label: 'Akses Air Bersih & Sanitasi Layak',  count: `${Math.round(total * 0.96).toLocaleString('id-ID')} Jiwa`, pct: 96, color: '#06b6d4' },
+    { label: 'Balita Terdata Imunisasi Lengkap',    count: `${(kes.balita || 1090).toLocaleString('id-ID')} Balita`, pct: 93, color: '#3b82f6' },
+  ];
+
+  /* ── Admin Data ──────────────────────────────────── */
+  const adminData = s.kelengkapanAdmin || { ktpPct: 98, ktpCount: 13372, kkPct: 99, kkCount: kk, aktePct: 95, akteCount: Math.round(total * 0.95) };
+  const bpjsData  = s.bpjs  || { mandiriPct: 34.2, pbiPct: 33.5, belumPct: 32.3 };
+  const agamaData = s.agama || { islamPct: 92.4, kristenPct: 6.3, lainnyaPct: 1.3 };
+  const goldarData = s.golonganDarah || { oPct: 32.1, aPct: 25.5, bPct: 24.2, abPct: 18.2 };
+
+  /* ── Age Groups ──────────────────────────────────── */
+  const usia = s.usia && s.usia.length > 0 ? s.usia : [
+    { label: '0-14 Tahun',  value: Math.round(total * 0.21) },
+    { label: '15-64 Tahun', value: Math.round(total * 0.68) },
+    { label: '65+ Tahun',   value: Math.round(total * 0.11) },
+  ];
+
+  /* ── Infra ───────────────────────────────────────── */
+  const infra = s.infrastruktur || { sekolah: 12, puskesmas: 2, posyandu: 8, balaiDesa: 1 };
+
+  const desaName = infoDesa.nama || 'Desa Parakan Ciomas';
+
+  return (
+    <div style={{ background: '#f6f8fc', minHeight: embedded ? undefined : '100vh', paddingBottom: '4rem' }}>
+      {!embedded && (
         <PageHeaderPhoto
           badgeIcon={<BarChart2 size={14} />}
-          title="Statistik Desa"
-          subtitle="Data dan statistik kependudukan Desa Parakan Ciomas"
+          title={`Statistik Kependudukan ${desaName}`}
+          subtitle="Visualisasi data demografi, pendidikan, pekerjaan, dan kesehatan warga secara terintegrasi"
         />
-        <div className="page-body">
-          <div className="page-container">
-            
-            
-            <div className="public-empty">
-              <Database size={48} />
-              <h3>Data Statistik Belum Tersedia</h3>
-              <p>Admin desa sedang mempersiapkan data statistik kependudukan.</p>
+      )}
+
+      <div style={{ maxWidth: '1280px', margin: embedded ? '0 auto' : '2rem auto 0 auto', padding: '0 1.25rem' }}>
+
+        {/* ── TITLE ── */}
+        <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
+            Statistik Kependudukan
+          </h2>
+          <p style={{ color: '#64748b', fontSize: '0.95rem', margin: '0.4rem 0 0 0', fontStyle: 'italic' }}>
+            Visualisasi data demografi warga {desaName}
+          </p>
+        </div>
+
+        {/* ════════════════════════════════════════════ */}
+        {/* 4 METRIC CARDS */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
+          {[
+            { label: 'Total Penduduk',   value: total,  color: '#6366f1' },
+            { label: 'Laki-laki',        value: male,   color: '#3b82f6' },
+            { label: 'Perempuan',        value: female, color: '#ec4899' },
+            { label: 'Kepala Keluarga',  value: kk,     color: '#10b981' },
+          ].map(({ label, value, color }) => (
+            <div key={label} style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', borderLeft: `5px solid ${color}`, boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+              <div style={{ fontSize: '2.2rem', fontWeight: '800', color, lineHeight: 1 }}>
+                {value.toLocaleString('id-ID')}
+              </div>
+              <div style={{ fontSize: '0.85rem', fontWeight: '600', color: '#64748b', marginTop: '0.4rem' }}>{label}</div>
+            </div>
+          ))}
+        </div>
+
+        {/* ════════════════════════════════════════════ */}
+        {/* 3 PIE CHARTS */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
+          {/* Gender Pie */}
+          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #f1f5f9' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: '0 0 1rem 0' }}>Distribusi Gender</h3>
+            <div style={{ height: 200 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChartRC>
+                  <Pie data={genderData} cx="50%" cy="50%" outerRadius={70} dataKey="value">
+                    {genderData.map((_, i) => <Cell key={i} fill={GENDER_COLORS[i]} />)}
+                  </Pie>
+                  <Tooltip formatter={(v, n) => [`${v.toLocaleString('id-ID')} Jiwa`, n]} />
+                </PieChartRC>
+              </ResponsiveContainer>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '1.25rem', marginTop: '0.5rem', fontSize: '0.8rem', fontWeight: '700' }}>
+              <span style={{ color: '#6366f1' }}>● Laki-laki: {male.toLocaleString('id-ID')} ({genderData[0].pct}%)</span>
+              <span style={{ color: '#ec4899' }}>● Perempuan: {female.toLocaleString('id-ID')} ({genderData[1].pct}%)</span>
+            </div>
+          </div>
+
+          {/* Pendidikan Pie */}
+          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #f1f5f9' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: '0 0 1rem 0' }}>Tingkat Pendidikan</h3>
+            <div style={{ height: 200 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChartRC>
+                  <Pie data={pendidikanData} cx="50%" cy="50%" outerRadius={70} dataKey="value">
+                    {pendidikanData.map((e, i) => <Cell key={i} fill={e.color} />)}
+                  </Pie>
+                  <Tooltip formatter={(v, n) => [`${v.toLocaleString('id-ID')} Jiwa`, n]} />
+                </PieChartRC>
+              </ResponsiveContainer>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.3rem 0.7rem', marginTop: '0.5rem' }}>
+              {pendidikanData.map((item, i) => (
+                <span key={i} style={{ fontSize: '0.72rem', fontWeight: '700', color: item.color }}>
+                  ● {item.label} ({item.pct}%)
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Pekerjaan Pie */}
+          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #f1f5f9' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: '0 0 1rem 0' }}>Jenis Pekerjaan</h3>
+            <div style={{ height: 200 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChartRC>
+                  <Pie data={pekerjaanData} cx="50%" cy="50%" outerRadius={70} dataKey="value">
+                    {pekerjaanData.map((e, i) => <Cell key={i} fill={e.color} />)}
+                  </Pie>
+                  <Tooltip formatter={(v, n) => [`${v.toLocaleString('id-ID')} Jiwa`, n]} />
+                </PieChartRC>
+              </ResponsiveContainer>
+            </div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '0.3rem 0.7rem', marginTop: '0.5rem' }}>
+              {pekerjaanData.map((item, i) => (
+                <span key={i} style={{ fontSize: '0.72rem', fontWeight: '700', color: item.color }}>
+                  ● {item.label} ({item.pct}%)
+                </span>
+              ))}
             </div>
           </div>
         </div>
-      </div>
-    );
-  }
 
-  const d = FALLBACK;
-  const totalKes = Object.values(d.kesehatan).reduce((a, b) => a + (b || 0), 0) || 1;
-  const maxSosial = Math.max(...Object.values(d.statusSosial), 1);
-  const maxAdmin = Math.max(...Object.values(d.kelengkapanAdmin), 1);
-  const maxTumbuh = Math.max(...d.pertumbuhan.map(p => p.jumlah), 1);
-  const maxInfra = Math.max(...Object.values(d.infrastruktur), 1);
-
-  return (
-    <div className="statistik-page">
-      <PageHeaderPhoto
-        badgeIcon={<BarChart2 size={14} />}
-        title="Statistik Desa"
-        subtitle="Data dan statistik kependudukan Desa Parakan Ciomas"
-      />
-
-      <div className="page-body">
-        <div className="page-container">
-          
-          {/* Overview Cards */}
-          <div className="stat-overview-modern">
-            {[
-              { label: 'Total Penduduk',  value: realStats.totalPenduduk, icon: Users,      color: '#6366f1', sub: `${realStats.balita} balita` },
-              { label: 'Laki-laki',       value: realStats.lakiLaki,      icon: TrendingUp, color: '#10b981', sub: `${((realStats.lakiLaki / realStats.totalPenduduk) * 100).toFixed(1)}% dari total` },
-              { label: 'Perempuan',       value: realStats.perempuan,     icon: Users,      color: '#f59e0b', sub: `${((realStats.perempuan / realStats.totalPenduduk) * 100).toFixed(1)}% dari total` },
-              { label: 'Kepala Keluarga', value: realStats.kk,            icon: Home,       color: '#8b5cf6', sub: `Rata-rata ${Math.floor(realStats.totalPenduduk / realStats.kk)} jiwa/KK` },
-            ].map((c, i) => (
-              <div className="stat-ov-card" key={i}>
-                <div className="stat-ov-icon" style={{ background: `${c.color}12`, color: c.color }}>
-                  <c.icon size={24} />
-                </div>
-                <div className="stat-ov-content">
-                  <div className="stat-ov-num" style={{ color: c.color }}>{c.value.toLocaleString()}</div>
-                  <div className="stat-ov-lbl">{c.label}</div>
-                  {c.sub && <div className="stat-ov-sub">{c.sub}</div>}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Kelompok Usia */}
-          <div className="stat-card-modern" style={{ marginBottom: '1.5rem' }}>
-            <div className="stat-card-head">
-              <div className="stat-card-icon"><Activity size={18} /></div>
-              <h3>Distribusi Kelompok Usia</h3>
+        {/* ════════════════════════════════════════════ */}
+        {/* TREN PERTUMBUHAN + KELAHIRAN vs KEMATIAN */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(480px,1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
+          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: '800', color: '#0f172a', textTransform: 'uppercase' }}>
+                TREN LAJU PERTUMBUHAN TOTAL
+              </h3>
+              <span style={{ background: '#dcfce7', color: '#15803d', fontWeight: '700', padding: '0.25rem 0.65rem', borderRadius: '999px', fontSize: '0.75rem' }}>
+                {total.toLocaleString('id-ID')} Jiwa
+              </span>
             </div>
-            <div className="stat-card-body">
-              <div className="stat-bars">
-                {realStats.usia.map((item, i) => (
-                  <HorizontalBar key={i} label={item.label} value={item.value} maxVal={realStats.totalPenduduk} color={COLORS[i % COLORS.length]} suffix=" jiwa" />
-                ))}
-              </div>
+            <div style={{ height: 220 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={pertumbuhanData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="growthGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%"  stopColor="#007043" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#007043" stopOpacity={0.02} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                  <XAxis dataKey="tahun" tick={{ fill: '#64748b', fontSize: 11 }} />
+                  <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`, 'Populasi']} />
+                  <Area type="monotone" dataKey="jumlah" stroke="#007043" strokeWidth={3} fill="url(#growthGrad)" dot={{ r: 4, fill: '#007043' }} />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </div>
 
-          {/* Pendidikan + Agama */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.5rem', marginBottom: '1.5rem' }}>
-            <StatCard icon={GraduationCap} title="Tingkat Pendidikan" color="#6366f1">
-              <ResponsiveContainer width="100%" height={280}>
-                <BarChart data={realStats.pendidikan} margin={{ top: 10, right: 10, left: -10, bottom: 60 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f0f2f5" />
-                  <XAxis dataKey="label" angle={-35} textAnchor="end" height={80} tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-                  <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff', fontSize: 13 }} formatter={(v) => [v.toLocaleString(), 'Jumlah']} />
-                  <Bar dataKey="value" name="Jumlah" radius={[6, 6, 0, 0]}>
-                    {realStats.pendidikan.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                  </Bar>
+          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: '800', color: '#0f172a', textTransform: 'uppercase' }}>
+                KELAHIRAN VS KEMATIAN
+              </h3>
+              <div style={{ display: 'flex', gap: '0.7rem', fontSize: '0.75rem', fontWeight: '700' }}>
+                <span style={{ color: '#007043' }}>● Kelahiran</span>
+                <span style={{ color: '#ff2d55' }}>● Kematian</span>
+              </div>
+            </div>
+            <div style={{ height: 220 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={kelahiranKematianData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }} barGap={4}>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                  <XAxis dataKey="tahun" tick={{ fill: '#64748b', fontSize: 11 }} />
+                  <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <Tooltip />
+                  <Bar dataKey="kelahiran" name="Kelahiran" fill="#007043" radius={[5,5,0,0]} />
+                  <Bar dataKey="kematian"  name="Kematian"  fill="#ff2d55" radius={[5,5,0,0]} />
                 </BarChart>
               </ResponsiveContainer>
-            </StatCard>
+            </div>
+          </div>
+        </div>
 
-            <StatCard icon={Shield} title="Distribusi Agama" color="#f59e0b">
-              <div style={{ display: 'flex', justifyContent: 'center' }}>
-                <ResponsiveContainer width="100%" height={280}>
+        {/* ════════════════════════════════════════════ */}
+        {/* PERTUMBUHAN 5 TAHUN + RASIO GENDER */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+            <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(59,130,246,0.1)', color: '#3b82f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <TrendingUp size={20} />
+            </div>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>
+                Pertumbuhan Penduduk 5 Tahun Terakhir &amp; Rasio Jenis Kelamin
+              </h3>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>
+                Grafik populasi 5 tahun terakhir — {male.toLocaleString('id-ID')} Pria vs {female.toLocaleString('id-ID')} Perempuan
+              </p>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(420px,1fr))', gap: '1.5rem' }}>
+            <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
+              <h4 style={{ margin: '0 0 0.85rem 0', fontSize: '0.85rem', fontWeight: '700', color: '#334155' }}>
+                📈 Grafik Pertumbuhan Penduduk
+              </h4>
+              <div style={{ height: 185 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={pertumbuhan5Tahun} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <XAxis dataKey="tahun" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 10 }} />
+                    <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`, 'Populasi']} />
+                    <Bar dataKey="jumlah" fill="#10b981" radius={[5,5,0,0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <div style={{ marginTop: '0.75rem', background: '#dcfce7', color: '#15803d', padding: '0.35rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: '700', textAlign: 'center' }}>
+                ▲ Rata-rata Laju Pertumbuhan: +2.3% per tahun
+              </div>
+            </div>
+            <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: '14px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+              <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', fontWeight: '700', color: '#334155', alignSelf: 'flex-start' }}>
+                ⏱ Rasio Jenis Kelamin
+              </h4>
+              <div style={{ width: '100%', height: 175 }}>
+                <ResponsiveContainer width="100%" height="100%">
                   <PieChartRC>
-                    <Pie data={realStats.agama} cx="50%" cy="50%" labelLine={true} label={({ name, value }) => `${name}: ${value}`} outerRadius={100} innerRadius={50} dataKey="value" paddingAngle={2}>
-                      {realStats.agama.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                    <Pie data={genderData} cx="50%" cy="50%" innerRadius={48} outerRadius={72} dataKey="value">
+                      <Cell fill="#3b82f6" />
+                      <Cell fill="#ec4899" />
                     </Pie>
-                    <Tooltip formatter={(v) => v.toLocaleString()} contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }} />
-                    <Legend />
+                    <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`]} />
                   </PieChartRC>
                 </ResponsiveContainer>
               </div>
-            </StatCard>
-          </div>
-
-          {/* Mata Pencaharian */}
-          <div className="stat-card-modern" style={{ marginBottom: '1.5rem' }}>
-            <div className="stat-card-head">
-              <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #10b98115, #10b98108)', color: '#10b981' }}><UserCheck size={18} /></div>
-              <h3>Mata Pencaharian Teratas</h3>
-            </div>
-            <div className="stat-card-body">
-              <div className="stat-bars">
-                {realStats.pekerjaanDistribusi.map((item, i) => (
-                  <HorizontalBar key={i} label={item.label} value={item.value} maxVal={realStats.maxKerja} color={COLORS[(i + 2) % COLORS.length]} suffix=" orang" />
-                ))}
+              <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.82rem', fontWeight: '700' }}>
+                <span style={{ color: '#3b82f6' }}>● Pria: {male.toLocaleString('id-ID')} ({genderData[0].pct}%)</span>
+                <span style={{ color: '#ec4899' }}>● Perempuan: {female.toLocaleString('id-ID')} ({genderData[1].pct}%)</span>
               </div>
             </div>
           </div>
-
-          {/* Fasilitas Umum */}
-          <div className="stat-card-modern" style={{ marginBottom: '1.5rem' }}>
-            <div className="stat-card-head">
-              <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #8b5cf615, #8b5cf608)', color: '#8b5cf6' }}><MapPin size={18} /></div>
-              <h3>Fasilitas Umum Desa</h3>
-            </div>
-            <div className="stat-card-body">
-              <div className="stat-facilities-grid">
-                {[
-                  { name: 'Balai Desa', icon: Home, count: '1 Unit', color: '#6366f1' },
-                  { name: 'Puskesmas / Posyandu', icon: Heart, count: '4 Unit', color: '#ef4444' },
-                  { name: 'Sekolah (SD-SMA)', icon: GraduationCap, count: '6 Unit', color: '#10b981' },
-                  { name: 'Masjid / Musholla', icon: Shield, count: '14 Unit', color: '#f59e0b' },
-                ].map((f, i) => (
-                  <div className="stat-fac-card" key={i}>
-                    <div className="stat-fac-icon">
-                      <div style={{ width: 48, height: 48, borderRadius: 12, background: `${f.color}12`, color: f.color, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto' }}>
-                        <f.icon size={22} />
-                      </div>
-                    </div>
-                    <div className="stat-fac-count" style={{ color: f.color }}>{f.count}</div>
-                    <div className="stat-fac-name">{f.name}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Komposisi Gender + Pertumbuhan */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.5rem', margin: '1.5rem 0' }}>
-            <StatCard icon={Users} title="Komposisi Gender" color="#10b981">
-              <ResponsiveContainer width="100%" height={280}>
-                <PieChartRC>
-                  <Pie data={[{ name: 'Laki-laki', value: realStats.lakiLaki }, { name: 'Perempuan', value: realStats.perempuan }]} cx="50%" cy="50%" outerRadius={100} innerRadius={50} dataKey="value" paddingAngle={2}>
-                    <Cell fill={COLORS[1]} /><Cell fill={COLORS[2]} />
-                  </Pie>
-                  <Tooltip formatter={(v) => v.toLocaleString()} contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }} />
-                  <Legend />
-                </PieChartRC>
-              </ResponsiveContainer>
-            </StatCard>
-
-            <StatCard icon={LineChartIcon} title="Pertumbuhan Penduduk" color="#8b5cf6">
-              <div className="stat-bars">
-                {d.pertumbuhan.map((p, i) => (
-                  <HorizontalBar key={i} label={p.tahun} value={p.jumlah} maxVal={maxTumbuh} color={COLORS[i % COLORS.length]} />
-                ))}
-              </div>
-              <div style={{ textAlign: 'center', marginTop: 12, fontSize: '0.78rem', color: '#64748b', fontWeight: 600 }}>
-                Pertumbuhan dari {d.pertumbuhan[0]?.tahun} ke {d.pertumbuhan[d.pertumbuhan.length - 1]?.tahun}
-              </div>
-            </StatCard>
-          </div>
-
-          {/* Kesehatan */}
-          <div className="stat-card-modern" style={{ marginBottom: '1.5rem' }}>
-            <div className="stat-card-head">
-              <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #ef444415, #ef444408)', color: '#ef4444' }}><Heart size={18} /></div>
-              <h3>Data Kesehatan</h3>
-            </div>
-            <div className="stat-card-body">
-              <div className="stat-kesehatan-grid">
-                {[
-                  { label: 'Sehat', key: 'sehat', color: '#10b981' },
-                  { label: 'Sakit Biasa', key: 'sakitBiasa', color: '#f59e0b' },
-                  { label: 'Sakit Kronis', key: 'sakitKronis', color: '#ef4444' },
-                  { label: 'Balita', key: 'balita', color: '#8b5cf6' },
-                  { label: 'Ibu Hamil', key: 'ibuHamil', color: '#ec4899' },
-                  { label: 'Lansia', key: 'lansia', color: '#06b6d4' },
-                  { label: 'BPJS', key: 'bpjs', color: '#10b981' },
-                  { label: 'Non-BPJS', key: 'nonBpjs', color: '#ef4444' },
-                ].map((item, i) => (
-                  <MiniCard key={i} icon={Heart} label={item.label} value={d.kesehatan[item.key] || 0} color={item.color} pct={((d.kesehatan[item.key] || 0) / totalKes) * 100} />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Status Sosial */}
-          <div className="stat-card-modern" style={{ marginBottom: '1.5rem' }}>
-            <div className="stat-card-head">
-              <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #06b6d415, #06b6d408)', color: '#06b6d4' }}><Shield size={18} /></div>
-              <h3>Status Sosial</h3>
-            </div>
-            <div className="stat-card-body">
-              <div className="stat-bars">
-                {[
-                  { label: 'Mampu', key: 'mampu', color: '#10b981' },
-                  { label: 'Kurang Mampu', key: 'kurangMampu', color: '#f59e0b' },
-                  { label: 'Sangat Kurang', key: 'sangatKurangMampu', color: '#ef4444' },
-                  { label: 'Penerima Bansos', key: 'penerimaBansos', color: '#8b5cf6' },
-                  { label: 'Fakir Miskin', key: 'fakirMiskin', color: '#ef4444' },
-                ].map((item, i) => (
-                  <HorizontalBar key={i} label={item.label} value={d.statusSosial[item.key] || 0} maxVal={maxSosial} color={item.color} />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Kelengkapan Administrasi */}
-          <div className="stat-card-modern" style={{ marginBottom: '1.5rem' }}>
-            <div className="stat-card-head">
-              <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #10b98115, #10b98108)', color: '#10b981' }}><FileCheck size={18} /></div>
-              <h3>Kelengkapan Administrasi</h3>
-            </div>
-            <div className="stat-card-body">
-              <div className="stat-bars">
-                {[
-                  { label: 'KTP', key: 'ktp', color: '#6366f1' },
-                  { label: 'KK', key: 'kk', color: '#10b981' },
-                  { label: 'Akta Lahir', key: 'akteLahir', color: '#f59e0b' },
-                  { label: 'BPJS', key: 'bpjs', color: '#8b5cf6' },
-                  { label: 'NIK Baru', key: 'nikBaru', color: '#06b6d4' },
-                ].map((item, i) => (
-                  <HorizontalBar key={i} label={item.label} value={d.kelengkapanAdmin[item.key] || 0} maxVal={maxAdmin} color={item.color} />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Infrastruktur */}
-          <div className="stat-card-modern" style={{ marginBottom: '1.5rem' }}>
-            <div className="stat-card-head">
-              <div className="stat-card-icon" style={{ background: 'linear-gradient(135deg, #06b6d415, #06b6d408)', color: '#06b6d4' }}><MapPin size={18} /></div>
-              <h3>Infrastruktur Desa</h3>
-            </div>
-            <div className="stat-card-body">
-              <div className="stat-bars">
-                {[
-                  { name: 'Sekolah', key: 'sekolah', color: '#6366f1' },
-                  { name: 'Puskesmas', key: 'puskesmas', color: '#ef4444' },
-                  { name: 'Posyandu', key: 'posyandu', color: '#10b981' },
-                  { name: 'Balai Desa', key: 'balaiDesa', color: '#f59e0b' },
-                  { name: 'Kantor Polisi', key: 'kantorPol', color: '#8b5cf6' },
-                  { name: 'Warung', key: 'warung', color: '#06b6d4' },
-                ].map((item, i) => (
-                  <HorizontalBar key={i} label={item.name} value={d.infrastruktur[item.key] || 0} maxVal={maxInfra} color={item.color} />
-                ))}
-              </div>
-            </div>
-          </div>
-
         </div>
+
+        {/* ════════════════════════════════════════════ */}
+        {/* PENDIDIKAN + PEKERJAAN PROGRESS BARS */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+            <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(16,185,129,0.1)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <GraduationCap size={20} />
+            </div>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>
+                Tingkat Pendidikan &amp; Mata Pencaharian Utama
+              </h3>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>Profil kualitas SDM dan sektor pekerjaan warga desa</p>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(380px,1fr))', gap: '2rem' }}>
+            <div>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: '700', color: '#334155', marginBottom: '1rem' }}>🎓 Tingkat Pendidikan</h4>
+              {pendidikanData.map((item, i) => (
+                <div key={i} style={{ marginBottom: '0.75rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '600', color: '#1e293b', marginBottom: '0.2rem' }}>
+                    <span>{item.label}</span>
+                    <span>{item.value.toLocaleString('id-ID')}</span>
+                  </div>
+                  <div style={{ height: '7px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${item.pct}%`, background: item.color, borderRadius: '999px', transition: 'width 0.6s ease' }} />
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
+                </div>
+              ))}
+            </div>
+            <div>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: '700', color: '#334155', marginBottom: '1rem' }}>💼 Mata Pencaharian Utama</h4>
+              {pekerjaanData.map((item, i) => (
+                <div key={i} style={{ marginBottom: '0.75rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '600', color: '#1e293b', marginBottom: '0.2rem' }}>
+                    <span>{item.label}</span>
+                    <span>{item.value.toLocaleString('id-ID')}</span>
+                  </div>
+                  <div style={{ height: '7px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${item.pct}%`, background: item.color, borderRadius: '999px', transition: 'width 0.6s ease' }} />
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* ════════════════════════════════════════════ */}
+        {/* STATUS SOSIAL & KESEHATAN + BPJS DONUT */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+            <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(239,68,68,0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Heart size={20} />
+            </div>
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>Status Sosial &amp; Kesehatan Warga</h3>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>Cakupan jaminan kesehatan dan layanan kesejahteraan masyarakat</p>
+            </div>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(380px,1fr))', gap: '2rem' }}>
+            <div>
+              {kesehatanList.map((item, i) => (
+                <div key={i} style={{ marginBottom: '0.85rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '700', color: '#1e293b', marginBottom: '0.25rem' }}>
+                    <span>{item.label}</span>
+                    <span>{item.count}</span>
+                  </div>
+                  <div style={{ height: '7px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${item.pct}%`, background: item.color, borderRadius: '999px' }} />
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
+                </div>
+              ))}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+              <h4 style={{ margin: '0 0 0.4rem 0', fontSize: '0.85rem', fontWeight: '700', color: '#334155', alignSelf: 'flex-start' }}>
+                ⏱ Komposisi BPJS Kesehatan
+              </h4>
+              <div style={{ width: '100%', height: 175 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChartRC>
+                    <Pie data={bpjsComp} cx="50%" cy="50%" innerRadius={44} outerRadius={68} dataKey="value">
+                      {bpjsComp.map((e, i) => <Cell key={i} fill={e.color} />)}
+                    </Pie>
+                    <Tooltip formatter={(v, n) => [`${v.toLocaleString('id-ID')} Jiwa`, n]} />
+                  </PieChartRC>
+                </ResponsiveContainer>
+              </div>
+              <div style={{ display: 'flex', gap: '0.85rem', fontSize: '0.75rem', fontWeight: '700', flexWrap: 'wrap', justifyContent: 'center' }}>
+                {bpjsComp.map((item, i) => (
+                  <span key={i} style={{ color: item.color }}>● {item.name} ({item.pct}%)</span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ════════════════════════════════════════════ */}
+        {/* KELOMPOK USIA (BAR) */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <h3 style={{ margin: '0 0 1.25rem 0', fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>
+            📊 Distribusi Kelompok Usia
+          </h3>
+          <div style={{ height: 200 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={usia} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <XAxis dataKey="label" tick={{ fontSize: 12 }} />
+                <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
+                <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`, 'Jumlah']} />
+                <Bar dataKey="value" name="Jumlah" radius={[6,6,0,0]}>
+                  {usia.map((_, i) => (
+                    <Cell key={i} fill={['#6366f1','#10b981','#f59e0b'][i % 3]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+
+        {/* ════════════════════════════════════════════ */}
+        {/* KELENGKAPAN ADMIN GAUGES */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+            <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(0,112,67,0.1)', color: '#007043', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <FileCheck size={20} />
+            </div>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>Kelengkapan Administrasi Publik</h3>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: '1rem', padding: '0.5rem 0' }}>
+            <DonutGauge percentage={adminData.ktpPct || 98}  label="KTP Elektronik"  detail={`${(adminData.ktpCount || 13372).toLocaleString('id-ID')} Terdaftar`} color="#007043" />
+            <DonutGauge percentage={adminData.kkPct  || 99}  label="Kartu Keluarga"  detail={`${(adminData.kkCount || kk).toLocaleString('id-ID')} KK`}           color="#007043" />
+            <DonutGauge percentage={adminData.aktePct|| 95}  label="Akta Kelahiran"  detail={`${(adminData.akteCount || Math.round(total*0.95)).toLocaleString('id-ID')} Terdaftar`} color="#007043" />
+          </div>
+        </div>
+
+        {/* ════════════════════════════════════════════ */}
+        {/* BPJS / AGAMA / GOLDAR 3-COLUMN */}
+        {/* ════════════════════════════════════════════ */}
+        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
+            <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(0,112,67,0.1)', color: '#007043', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <Shield size={20} />
+            </div>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>Status Sosial, BPJS &amp; Golongan Darah</h3>
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1rem' }}>
+            <div>
+              <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#007043', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '0.03em' }}>
+                KEPESERTAAN BPJS KESEHATAN
+              </div>
+              {[
+                { label: 'Mandiri (Non-PBI)',  val: `${bpjsData.mandiriPct}%  (${((bpjsData.mandiriJiwa)||4666).toLocaleString('id-ID')} Jiwa)` },
+                { label: 'PBI (Subsidi APBN)', val: `${bpjsData.pbiPct}%  (${((bpjsData.pbiJiwa)||4571).toLocaleString('id-ID')} Jiwa)` },
+                { label: 'Belum Terdaftar',    val: `${bpjsData.belumPct}%  (${((bpjsData.belumJiwa)||4408).toLocaleString('id-ID')} Jiwa)` },
+              ].map(row => (
+                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: '#1e293b', display: 'flex', justifyContent: 'space-between' }}>
+                  <span>{row.label}</span>
+                  <strong>{row.val}</strong>
+                </div>
+              ))}
+            </div>
+            <div style={{ borderLeft: '1px solid #f1f5f9', borderRight: '1px solid #f1f5f9', padding: '0 1rem' }}>
+              <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#007043', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '0.03em' }}>
+                DISTRIBUSI AGAMA WARGA
+              </div>
+              {[
+                { label: 'Islam',                 val: `${agamaData.islamPct}%` },
+                { label: 'Kristen / Katholik',    val: `${agamaData.kristenPct}%` },
+                { label: 'Lainnya (Hindu/Budha)', val: `${agamaData.lainnyaPct}%` },
+              ].map(row => (
+                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: '#1e293b', display: 'flex', justifyContent: 'space-between' }}>
+                  <span>{row.label}</span>
+                  <strong>{row.val}</strong>
+                </div>
+              ))}
+            </div>
+            <div>
+              <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#007043', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '0.03em' }}>
+                GOLONGAN DARAH WARGA
+              </div>
+              {[
+                { label: 'Golongan O',  val: `${goldarData.oPct}%` },
+                { label: 'Golongan A',  val: `${goldarData.aPct}%` },
+                { label: 'Golongan B',  val: `${goldarData.bPct}%` },
+                { label: 'Golongan AB', val: `${goldarData.abPct}%` },
+              ].map(row => (
+                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: '#1e293b', display: 'flex', justifyContent: 'space-between' }}>
+                  <span>{row.label}</span>
+                  <strong>{row.val}</strong>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   );
-};
+}
 
-export default Statistik;
+Statistik.defaultProps = { embedded: false };

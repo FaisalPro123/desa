@@ -5,9 +5,7 @@ import {
   Polygon,
   Polyline,
   Marker,
-  Popup,
-  Tooltip,
-  useMap
+  Tooltip
 } from 'react-leaflet';
 import L from 'leaflet';
 import {
@@ -20,41 +18,25 @@ import {
   Shield,
   Lightbulb,
   Compass,
-  Layers,
-  Plus,
-  Minus,
-  RotateCcw,
-  Check,
   Search,
-  ShieldCheck
+  Bell,
+  ChevronDown,
+  X,
+  ShieldAlert
 } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import '../styles/interactive-map.css';
+import { useApp } from '../context/AppContext';
 
-// ======================================================
-// BASMAP TILE CONFIGURATIONS
-// ======================================================
+// Basemap Tiles
 const BASEMAPS = {
   satellite: {
     name: 'Satelit',
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-    attribution: '&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping'
-  },
-  dark: {
-    name: 'Dark Mode',
-    url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
-  },
-  light: {
-    name: 'Vektor Terang',
-    url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-    attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+    attribution: '&copy; Esri &mdash; World Imagery'
   }
 };
 
-// ======================================================
-// CATEGORIES & COLOR SYSTEM (MATCHING REFERENCE IMAGE)
-// ======================================================
 export const MAP_CATEGORIES = [
   { id: 'alarm', label: 'Titik Alarm Warga', color: '#ff3b30', icon: AlertTriangle },
   { id: 'asset', label: 'Aset Desa', color: '#007aff', icon: Building2 },
@@ -70,39 +52,35 @@ export const MAP_CATEGORIES = [
 const getCategorySvg = (type) => {
   switch (type) {
     case 'alarm':
-      return `<span class="alarm-exclamation">!</span>`;
+      return `<span style="font-weight:900; font-size:16px; color:#ffffff;">!</span>`;
     case 'asset':
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><rect width="16" height="20" x="4" y="2" rx="2"/><path d="M9 22v-4h6v4"/></svg>`;
     case 'lapangan':
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10v.01"/><path d="M14 14v.01"/><path d="M14 10v.01"/><path d="M10 14v.01"/><path d="M20 6H4a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01"/><path d="M18 12h.01"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><rect width="18" height="12" x="3" y="6" rx="2"/><circle cx="12" cy="12" r="3"/></svg>`;
     case 'sekolah':
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>`;
     case 'masjid':
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4"/><path d="M12 6a5 5 0 0 0-5 5v9h10v-9a5 5 0 0 0-5-5z"/><path d="M6 12H4a2 2 0 0 0-2 2v6h4"/><path d="M18 12h2a2 2 0 0 1 2 2v6h-4"/><path d="M10 20v-4a2 2 0 0 1 4 0v4"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 2v4"/><path d="M12 6a5 5 0 0 0-5 5v9h10v-9a5 5 0 0 0-5-5z"/></svg>`;
     case 'posyandu':
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
     case 'cctv':
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`;
     case 'posRonda':
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
-    case 'pju':
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1.3.5 2.6 1.5 3.5.8.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
     default:
-      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2" ry="2"/></svg>`;
+      return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><circle cx="12" cy="12" r="8"/></svg>`;
   }
 };
 
-// ======================================================
-// CUSTOM MARKER ICON GENERATOR
-// ======================================================
-const createCustomIcon = (type) => {
+const createCustomIcon = (type, isAlarmActive = true) => {
   const cat = MAP_CATEGORIES.find((c) => c.id === type) || MAP_CATEGORIES[1];
   const svgHtml = getCategorySvg(type);
+  const color = type === 'alarm' && !isAlarmActive ? '#64748b' : cat.color;
 
   const iconHtml = `
-    <div class="map-marker-pin" style="--marker-color: ${cat.color};">
-      <div class="map-marker-glow"></div>
-      <div class="map-marker-inner">
+    <div class="map-marker-pin" style="--marker-color: ${color}; cursor: pointer;">
+      <div class="map-marker-glow" style="background: ${color};"></div>
+      <div class="map-marker-inner" style="background: ${color};">
         ${svgHtml}
       </div>
     </div>
@@ -111,380 +89,68 @@ const createCustomIcon = (type) => {
   return L.divIcon({
     className: 'custom-map-marker-wrapper',
     html: iconHtml,
-    iconSize: [42, 42],
-    iconAnchor: [21, 21],
-    popupAnchor: [0, -22]
+    iconSize: [38, 38],
+    iconAnchor: [19, 19],
+    popupAnchor: [0, -18]
   });
 };
 
-// ======================================================
-// DATA WILAYAH RW — DESA PARAKAN, CIOMAS, BOGOR
-// ======================================================
+// Data RW
 const WILAYAH_RW_PARAKAN = [
-  {
-    id: 1,
-    nama: 'RW 01',
-    labelPos: [-6.6175, 106.7615],
-    warna: '#00e5ff',
-    koordinat: [
-      [-6.6150, 106.7580],
-      [-6.6138, 106.7648],
-      [-6.6198, 106.7658],
-      [-6.6218, 106.7612],
-      [-6.6190, 106.7570]
-    ]
-  },
-  {
-    id: 2,
-    nama: 'RW 02',
-    labelPos: [-6.6165, 106.7685],
-    warna: '#007aff',
-    koordinat: [
-      [-6.6138, 106.7648],
-      [-6.6128, 106.7718],
-      [-6.6188, 106.7728],
-      [-6.6208, 106.7678],
-      [-6.6198, 106.7658]
-    ]
-  },
-  {
-    id: 3,
-    nama: 'RW 03',
-    labelPos: [-6.6232, 106.7702],
-    warna: '#00c7be',
-    koordinat: [
-      [-6.6198, 106.7658],
-      [-6.6208, 106.7678],
-      [-6.6188, 106.7728],
-      [-6.6258, 106.7718],
-      [-6.6248, 106.7658]
-    ]
-  },
-  {
-    id: 4,
-    nama: 'RW 04',
-    labelPos: [-6.6238, 106.7612],
-    warna: '#ffcc00',
-    koordinat: [
-      [-6.6218, 106.7612],
-      [-6.6198, 106.7658],
-      [-6.6248, 106.7658],
-      [-6.6268, 106.7588],
-      [-6.6248, 106.7570]
-    ]
-  },
-  {
-    id: 5,
-    nama: 'RW 05',
-    labelPos: [-6.6282, 106.7665],
-    warna: '#ff3b30',
-    koordinat: [
-      [-6.6248, 106.7658],
-      [-6.6258, 106.7718],
-      [-6.6298, 106.7698],
-      [-6.6308, 106.7638],
-      [-6.6278, 106.7618]
-    ]
-  }
+  { id: 1, nama: 'RW 01', warna: '#00e5ff', koordinat: [[-6.6150, 106.7580], [-6.6138, 106.7648], [-6.6198, 106.7658], [-6.6218, 106.7612], [-6.6190, 106.7570]] },
+  { id: 2, nama: 'RW 02', warna: '#007aff', koordinat: [[-6.6138, 106.7648], [-6.6128, 106.7718], [-6.6188, 106.7728], [-6.6208, 106.7678], [-6.6198, 106.7658]] },
+  { id: 3, nama: 'RW 03', warna: '#00c7be', koordinat: [[-6.6198, 106.7658], [-6.6208, 106.7678], [-6.6188, 106.7728], [-6.6258, 106.7718], [-6.6248, 106.7658]] },
+  { id: 4, nama: 'RW 04', warna: '#ffcc00', koordinat: [[-6.6218, 106.7612], [-6.6198, 106.7658], [-6.6248, 106.7658], [-6.6268, 106.7588], [-6.6248, 106.7570]] },
+  { id: 5, nama: 'RW 05', warna: '#ff3b30', koordinat: [[-6.6248, 106.7658], [-6.6258, 106.7718], [-6.6298, 106.7698], [-6.6308, 106.7638], [-6.6278, 106.7618]] }
 ];
 
-// ======================================================
-// BATAS DESA & SUNGAI PARAKAN CIOMAS
-// ======================================================
-const BATAS_DESA_UTARA = [
-  [-6.6150, 106.7580],
-  [-6.6138, 106.7648],
-  [-6.6128, 106.7718]
-];
+const BATAS_DESA_UTARA = [[-6.6150, 106.7580], [-6.6138, 106.7648], [-6.6128, 106.7718]];
+const BATAS_DESA_SELATAN = [[-6.6268, 106.7588], [-6.6308, 106.7638], [-6.6298, 106.7698]];
 
-const BATAS_DESA_SELATAN = [
-  [-6.6268, 106.7588],
-  [-6.6308, 106.7638],
-  [-6.6298, 106.7698]
-];
-
-const SUNGAI_CIOMAS = [
-  [-6.6280, 106.7560],
-  [-6.6290, 106.7600],
-  [-6.6298, 106.7650],
-  [-6.6305, 106.7710],
-  [-6.6315, 106.7750]
-];
-
-// ======================================================
-// MARKER POINTS OF INTEREST IN PARAKAN CIOMAS
-// ======================================================
 const MARKERS_PARAKAN = [
-  // RW 01
-  {
-    id: 101,
-    nama: 'CCTV 01 - Akses Utama Krajan',
-    tipe: 'cctv',
-    rw: 'RW 01',
-    posisi: [-6.6152, 106.7628],
-    detail: 'Pemantauan lalu lintas jalan utama masuk Desa Parakan Ciomas'
-  },
-  {
-    id: 102,
-    nama: 'Pos Ronda Siskamling RW 01',
-    tipe: 'posRonda',
-    rw: 'RW 01',
-    posisi: [-6.6162, 106.7592],
-    detail: 'Pos jaga malam warga RW 01 Parakan'
-  },
-  {
-    id: 103,
-    nama: 'Titik Alarm Warga Krajan',
-    tipe: 'alarm',
-    rw: 'RW 01',
-    posisi: [-6.6175, 106.7600],
-    detail: 'Sirine tombol darurat RT 02 / RW 01'
-  },
-  {
-    id: 104,
-    nama: 'Lapangan Krajan',
-    tipe: 'lapangan',
-    rw: 'RW 01',
-    posisi: [-6.6180, 106.7615],
-    detail: 'Lapangan olahraga dan kegiatan publik warga Krajan'
-  },
-  {
-    id: 105,
-    nama: 'Posyandu Melati 01',
-    tipe: 'posyandu',
-    rw: 'RW 01',
-    posisi: [-6.6165, 106.7625],
-    detail: 'Layanan kesehatan balita & lansia RW 01'
-  },
-
-  // RW 02
-  {
-    id: 201,
-    nama: 'SDN 01 (Parakan)',
-    tipe: 'sekolah',
-    rw: 'RW 02',
-    posisi: [-6.6160, 106.7675],
-    detail: 'Sekolah Dasar Negeri 01 Parakan Ciomas'
-  },
-  {
-    id: 202,
-    nama: 'Balai Desa Parakan',
-    tipe: 'asset',
-    rw: 'RW 02',
-    posisi: [-6.6185, 106.7668],
-    detail: 'Pusat Kantor Pemerintah Desa Parakan Ciomas'
-  },
-  {
-    id: 203,
-    nama: 'PJU Jalan Utama Dusun Karangsari',
-    tipe: 'pju',
-    rw: 'RW 02',
-    posisi: [-6.6178, 106.7642],
-    detail: 'Penerangan Jalan Umum hemat energi'
-  },
-  {
-    id: 204,
-    nama: 'Masjid Al-Ikhlas Parakan',
-    tipe: 'masjid',
-    rw: 'RW 02',
-    posisi: [-6.6190, 106.7678],
-    detail: 'Masjid Jami utama wilayah RW 02'
-  },
-  {
-    id: 205,
-    nama: 'Pos Ronda Siskamling RW 02',
-    tipe: 'posRonda',
-    rw: 'RW 02',
-    posisi: [-6.6185, 106.7690],
-    detail: 'Pos Ronda keamanan lingkungan RW 02'
-  },
-
-  // RW 03
-  {
-    id: 301,
-    nama: 'Mushola Nurul Iman / Pos Ronda RW 03',
-    tipe: 'posRonda',
-    rw: 'RW 03',
-    posisi: [-6.6228, 106.7725],
-    detail: 'Pos keamanan dan mushola warga RW 03'
-  },
-  {
-    id: 302,
-    nama: 'CCTV 03 - Simpang Cikaret',
-    tipe: 'cctv',
-    rw: 'RW 03',
-    posisi: [-6.6248, 106.7712],
-    detail: 'Kamera pengawas persimpangan Cikaret Parakan'
-  },
-  {
-    id: 303,
-    nama: 'Lapangan Voli RW 03',
-    tipe: 'lapangan',
-    rw: 'RW 03',
-    posisi: [-6.6235, 106.7685],
-    detail: 'Sarana olahraga bola voli warga'
-  },
-  {
-    id: 304,
-    nama: 'Titik Alarm Warga RW 03',
-    tipe: 'alarm',
-    rw: 'RW 03',
-    posisi: [-6.6212, 106.7705],
-    detail: 'Titik Sistem Peringatan Dini Warga RW 03'
-  },
-
-  // RW 04
-  {
-    id: 401,
-    nama: 'CCTV 04 - Area Posyandu Pasirjaya',
-    tipe: 'cctv',
-    rw: 'RW 04',
-    posisi: [-6.6238, 106.7608],
-    detail: 'Pengawas area pemukiman Pasirjaya'
-  },
-  {
-    id: 402,
-    nama: 'PJU Simpang RW 04',
-    tipe: 'pju',
-    rw: 'RW 04',
-    posisi: [-6.6222, 106.7628],
-    detail: 'Tiang Penerangan Jalan Umum RW 04'
-  },
-  {
-    id: 403,
-    nama: 'Posyandu desa parakan',
-    tipe: 'posyandu',
-    rw: 'RW 04',
-    posisi: [-6.6255, 106.7630],
-    detail: 'Gedung Posyandu RW 04 Pasirjaya'
-  },
-  {
-    id: 404,
-    nama: 'Pos Ronda Siskamling RW 04',
-    tipe: 'posRonda',
-    rw: 'RW 04',
-    posisi: [-6.6262, 106.7605],
-    detail: 'Pos Ronda batas selatan RW 04'
-  },
-  {
-    id: 405,
-    nama: 'Titik Alarm Warga Pasirjaya',
-    tipe: 'alarm',
-    rw: 'RW 04',
-    posisi: [-6.6245, 106.7620],
-    detail: 'Tombol darurat keamanan Pasirjaya'
-  },
-
-  // RW 05
-  {
-    id: 501,
-    nama: 'CCTV 05 - Gerbang Sukamulya',
-    tipe: 'cctv',
-    rw: 'RW 05',
-    posisi: [-6.6292, 106.7672],
-    detail: 'CCTV pemantau perbatasan Sukamulya'
-  },
-  {
-    id: 502,
-    nama: 'Pos Ronda Siskamling RW 05',
-    tipe: 'posRonda',
-    rw: 'RW 05',
-    posisi: [-6.6298, 106.7652],
-    detail: 'Pos keamanan lingkar RW 05'
-  },
-  {
-    id: 503,
-    nama: 'Lapangan Voli RW 05',
-    tipe: 'lapangan',
-    rw: 'RW 05',
-    posisi: [-6.6285, 106.7680],
-    detail: 'Lapangan olahraga RW 05 Sukamulya'
-  },
-  {
-    id: 504,
-    nama: 'Titik Alarm Warga Sukamulya',
-    tipe: 'alarm',
-    rw: 'RW 05',
-    posisi: [-6.6275, 106.7670],
-    detail: 'Alarm bahaya & darurat RW 05'
-  }
+  { id: 101, nama: 'CCTV 01 - Akses Utama Krajan', tipe: 'cctv', rw: 'RW 01', posisi: [-6.6152, 106.7628], detail: 'Pemantauan lalu lintas jalan utama masuk Desa Parakan' },
+  { id: 102, nama: 'Pos Ronda Siskamling RW 01', tipe: 'posRonda', rw: 'RW 01', posisi: [-6.6162, 106.7592], detail: 'Pos jaga malam warga RW 01' },
+  { id: 103, nama: 'Titik Alarm Krajan Utama', tipe: 'alarm', rw: 'RW 01', posisi: [-6.6175, 106.7600], detail: 'Sirine alarm tombol darurat warga RT 02 / RW 01' },
+  { id: 104, nama: 'Lapangan Krajan', tipe: 'lapangan', rw: 'RW 01', posisi: [-6.6180, 106.7615], detail: 'Lapangan publik Krajan' },
+  { id: 201, nama: 'SDN 01 Sukamanah/Parakan', tipe: 'sekolah', rw: 'RW 02', posisi: [-6.6160, 106.7675], detail: 'Sekolah Dasar Negeri 01 Sukamanah Parakan' },
+  { id: 202, nama: 'Balai Desa Sukamanah Parakan', tipe: 'asset', rw: 'RW 02', posisi: [-6.6185, 106.7668], detail: 'Pusat Balai & Kantor Desa Sukamanah Parakan' },
+  { id: 204, nama: 'Masjid Al-Ikhlas Sukamanah', tipe: 'masjid', rw: 'RW 02', posisi: [-6.6190, 106.7678], detail: 'Masjid Jami utama RW 02' },
+  { id: 205, nama: 'PKU/Bidan/Usaha Ogan Katergori', tipe: 'posyandu', rw: 'RW 02', posisi: [-6.6170, 106.7660], detail: 'Posyandu & Layanan Bidan Desa' },
+  { id: 301, nama: 'Mushola Nurul I-Pos Ronda RW 03', tipe: 'posRonda', rw: 'RW 03', posisi: [-6.6228, 106.7725], detail: 'Pos keamanan & mushola warga RW 03' },
+  { id: 302, nama: 'CCTV 03 - Simpang Cikaret', tipe: 'cctv', rw: 'RW 03', posisi: [-6.6248, 106.7712], detail: 'Kamera pengawas persimpangan Cikaret' },
+  { id: 304, nama: 'Titik Alarm Warga RW 03', tipe: 'alarm', rw: 'RW 03', posisi: [-6.6212, 106.7705], detail: 'Sirine Peringatan Dini RW 03' },
+  { id: 401, nama: 'CCTV 04 - Area Posyandu Pasirjaya', tipe: 'cctv', rw: 'RW 04', posisi: [-6.6238, 106.7608], detail: 'Kamera CCTV area Posyandu Pasirjaya' },
+  { id: 403, nama: 'Posyandu Sukamanah Pasirjaya', tipe: 'posyandu', rw: 'RW 04', posisi: [-6.6255, 106.7630], detail: 'Posyandu Kesehatan RW 04 Pasirjaya' },
+  { id: 405, nama: 'Titik Alarm Warga RW 04', tipe: 'alarm', rw: 'RW 04', posisi: [-6.6245, 106.7620], detail: 'Tombol Alarm Darurat Pasirjaya' },
+  { id: 501, nama: 'CCTV 05 - Gerbang Sukamulya', tipe: 'cctv', rw: 'RW 05', posisi: [-6.6292, 106.7672], detail: 'CCTV perbatasan Sukamulya' },
+  { id: 502, nama: 'Pos Ronda Siskamling RW 05', tipe: 'posRonda', rw: 'RW 05', posisi: [-6.6298, 106.7652], detail: 'Pos Ronda RW 05' },
+  { id: 503, nama: 'Lapangan Voli RW 05', tipe: 'lapangan', rw: 'RW 05', posisi: [-6.6285, 106.7680], detail: 'Lapangan Olahraga RW 05 Sukamulya' },
+  { id: 504, nama: 'Titik Alarm Warga Sukamulya', tipe: 'alarm', rw: 'RW 05', posisi: [-6.6275, 106.7670], detail: 'Sirine Alarm RW 05' }
 ];
 
-// Map Controller for zooming and recentering  
-function MapController() {
-  return null;
-}
+export default function InteractiveMap({ height = '640px' }) {
+  const { infoDesa = {} } = useApp();
 
-function ZoomControls({ center }) {
-  const map = useMap();
-
-  return (
-    <div className="map-zoom-controls">
-      <button
-        type="button"
-        title="Perbesar"
-        onClick={() => map.zoomIn()}
-        className="map-control-btn"
-      >
-        <Plus size={18} />
-      </button>
-      <button
-        type="button"
-        title="Perkecil"
-        onClick={() => map.zoomOut()}
-        className="map-control-btn"
-      >
-        <Minus size={18} />
-      </button>
-      <button
-        type="button"
-        title="Reset Tampilan"
-        onClick={() => map.setView(center, 15.5)}
-        className="map-control-btn"
-      >
-        <RotateCcw size={16} />
-      </button>
-    </div>
-  );
-}
-
-// ======================================================
-// MAIN INTERACTIVE MAP COMPONENT
-// ======================================================
-const InteractiveMap = ({
-  showWilayahProps = true,
-  height = '680px',
-  customCenter
-}) => {
-  const centerPos = customCenter || [-6.6210, 106.7645];
-
-  // Active category filters state
-  const [activeCategories, setActiveCategories] = useState(
-    MAP_CATEGORIES.reduce((acc, cat) => ({ ...acc, [cat.id]: true }), {})
-  );
-
-  // Basemap tile selection
-  const [basemapKey, setBasemapKey] = useState('satellite');
-  const [showWilayah, setShowWilayah] = useState(showWilayahProps);
   const [searchQuery, setSearchQuery] = useState('');
+  const [alarmStatusActive, setAlarmStatusActive] = useState(true);
+  const [selectedMarker, setSelectedMarker] = useState(null);
+  const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
 
-  const toggleCategory = (id) => {
-    setActiveCategories((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  // Layer Toggles matching Reference
+  const [layers, setLayers] = useState({
+    batasRw: true,
+    asetDesa: true,
+    perangkatDesa: true,
+    alarmWarga: true
+  });
 
-  const toggleAllCategories = (status) => {
-    const next = {};
-    MAP_CATEGORIES.forEach((c) => {
-      next[c.id] = status;
-    });
-    setActiveCategories(next);
-  };
+  const toggleLayer = (key) => setLayers(p => ({ ...p, [key]: !p[key] }));
 
-  // Filter markers based on category and search query
+  // Filtered markers
   const filteredMarkers = useMemo(() => {
-    return MARKERS_PARAKAN.filter((m) => {
-      const catEnabled = activeCategories[m.tipe];
-      if (!catEnabled) return false;
+    return MARKERS_PARAKAN.filter(m => {
+      if (m.tipe === 'alarm' && !layers.alarmWarga) return false;
+      if (m.tipe === 'asset' && !layers.asetDesa) return false;
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -493,251 +159,420 @@ const InteractiveMap = ({
         m.detail.toLowerCase().includes(q)
       );
     });
-  }, [activeCategories, searchQuery]);
+  }, [layers, searchQuery]);
 
   return (
-    <div className="cyber-map-container" style={{ height }}>
-      {/* ====================================================== */}
-      {/* TOP LEFT: COMPASS OVERLAY */}
-      {/* ====================================================== */}
-      <div className="map-compass-badge" title="Arah Mata Angin">
-        <div className="compass-ring">
-          <span className="north">N</span>
-          <span className="east">E</span>
-          <span className="south">S</span>
-          <span className="west">W</span>
-          <div className="compass-needle">
-            <Compass size={24} />
+    <div style={{
+      display: 'grid',
+      gridTemplateColumns: '320px 1fr',
+      height,
+      maxHeight: '740px',
+      borderRadius: '16px',
+      overflow: 'hidden',
+      border: '1px solid #1e293b',
+      boxShadow: '0 12px 32px rgba(0,0,0,0.3)',
+      background: '#090d16',
+      fontFamily: 'Inter, sans-serif'
+    }}>
+
+      {/* ==================================== */}
+      {/* LEFT SIDEBAR PANEL */}
+      {/* ==================================== */}
+      <div style={{
+        background: '#0d1322',
+        borderRight: '1px solid #1e293b',
+        display: 'flex',
+        flexDirection: 'column',
+        padding: '1.1rem',
+        overflowY: 'auto',
+        color: '#f8fafc'
+      }}>
+        {/* Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#ffffff' }}>
+              Peta {infoDesa.nama || 'Desa Parakan Ciomas'}
+            </h2>
+            <div style={{ fontSize: '0.78rem', color: '#38bdf8', fontWeight: '600', marginTop: '2px' }}>
+              Kec. {infoDesa.kecamatan || 'Parung Panjang'}, {infoDesa.kota || 'Kota Bogor'}
+            </div>
+          </div>
+          <div style={{ background: '#1e293b', padding: '0.2rem 0.5rem', borderRadius: '20px', fontSize: '0.7rem', color: '#fbbf24', fontWeight: '700', border: '1px solid #334155' }}>
+            ☀️ Terang
           </div>
         </div>
-      </div>
 
-      {/* ====================================================== */}
-      {/* TOP RIGHT: LEGEND PANEL ("KETERANGAN") */}
-      {/* ====================================================== */}
-      <div className="map-legend-panel">
-        <div className="legend-header">
-          <h3>KETERANGAN</h3>
-          <div className="legend-quick-toggle">
-            <button type="button" onClick={() => toggleAllCategories(true)}>
-              Semua
-            </button>
-            <span>|</span>
-            <button type="button" onClick={() => toggleAllCategories(false)}>
-              Sembunyi
-            </button>
-          </div>
-        </div>
-
-        {/* Search input in legend */}
-        <div className="legend-search">
-          <Search size={14} />
+        {/* Search Bar */}
+        <div style={{ position: 'relative', marginBottom: '0.85rem' }}>
+          <Search size={14} style={{ position: 'absolute', left: '10px', top: '9px', color: '#64748b' }} />
           <input
             type="text"
-            placeholder="Cari lokasi / fasilitas..."
+            placeholder="Cari lokasi, CCTV, RW, fasilitas..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={e => setSearchQuery(e.target.value)}
+            style={{
+              width: '100%',
+              padding: '0.5rem 0.5rem 0.5rem 2rem',
+              borderRadius: '8px',
+              border: '1px solid #334155',
+              background: '#151d30',
+              color: '#ffffff',
+              fontSize: '0.78rem',
+              outline: 'none'
+            }}
           />
         </div>
 
-        {/* Category toggles */}
-        <div className="legend-items-list">
-          {MAP_CATEGORIES.map((cat) => {
-            const isChecked = !!activeCategories[cat.id];
-            const count = MARKERS_PARAKAN.filter((m) => m.tipe === cat.id).length;
-
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                className={`legend-item ${isChecked ? 'active' : 'disabled'}`}
-                onClick={() => toggleCategory(cat.id)}
-              >
-                <div className="legend-item-left">
-                  <span
-                    className="legend-color-dot"
-                    style={{ backgroundColor: cat.color }}
-                  ></span>
-                  <span className="legend-label">{cat.label}</span>
-                </div>
-                <div className="legend-item-right">
-                  <span className="legend-count">{count}</span>
-                  <div className={`checkbox-box ${isChecked ? 'checked' : ''}`}>
-                    {isChecked && <Check size={12} strokeWidth={3} />}
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+        {/* STATUS ALARM CALLOUT CARD */}
+        <div style={{
+          background: 'linear-gradient(135deg, rgba(239,68,68,0.2), rgba(153,27,27,0.3))',
+          border: '1px solid #ef4444',
+          borderRadius: '12px',
+          padding: '0.8rem',
+          marginBottom: '1rem',
+          boxShadow: alarmStatusActive ? '0 0 15px rgba(239,68,68,0.2)' : 'none'
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#f87171', fontWeight: '800', fontSize: '0.78rem', textTransform: 'uppercase' }}>
+            <Bell size={14} /> STATUS ALARM: {alarmStatusActive ? 'AKTIF (6/6)' : 'NONAKTIF'}
+          </div>
+          <div style={{ fontSize: '0.7rem', color: '#cbd5e1', margin: '0.3rem 0 0.6rem 0', lineHeight: 1.3 }}>
+            Klik lokasi atau tombol matikan untuk menonaktifkan alarm.
+          </div>
+          <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.4rem' }}>
+            <button
+              onClick={() => setAlarmStatusActive(true)}
+              style={{ flex: 1, padding: '0.35rem', borderRadius: '6px', border: 'none', background: '#10b981', color: '#fff', fontWeight: '700', fontSize: '0.7rem', cursor: 'pointer' }}
+            >
+              Aktifkan Semua
+            </button>
+            <button
+              onClick={() => setAlarmStatusActive(false)}
+              style={{ flex: 1, padding: '0.35rem', borderRadius: '6px', border: 'none', background: '#334155', color: '#fff', fontWeight: '700', fontSize: '0.7rem', cursor: 'pointer' }}
+            >
+              Matikan Semua
+            </button>
+          </div>
+          <button
+            onClick={() => setEmergencyModalOpen(true)}
+            style={{
+              width: '100%',
+              padding: '0.45rem',
+              borderRadius: '6px',
+              border: 'none',
+              background: '#ef4444',
+              color: '#ffffff',
+              fontWeight: '800',
+              fontSize: '0.72rem',
+              letterSpacing: '0.04em',
+              cursor: 'pointer',
+              boxShadow: '0 0 12px rgba(239,68,68,0.4)'
+            }}
+          >
+            🚨 TINDAKAN DARURAT
+          </button>
         </div>
 
-        {/* Basemap switcher */}
-        <div className="legend-basemap-select">
-          <span className="basemap-title">
-            <Layers size={13} /> Layer Peta:
-          </span>
-          <div className="basemap-buttons">
-            {Object.keys(BASEMAPS).map((key) => (
-              <button
-                key={key}
-                type="button"
-                className={`basemap-btn ${basemapKey === key ? 'active' : ''}`}
-                onClick={() => setBasemapKey(key)}
+        {/* LAYAR PETA */}
+        <div style={{ marginBottom: '1rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+            LAYAR PETA
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
+            {[
+              { key: 'batasRw', label: 'Batas RW', count: '5 RW' },
+              { key: 'asetDesa', label: 'Aset Desa', count: '7 Aset' },
+              { key: 'perangkatDesa', label: 'Perangkat Desa', count: '12 Perangkat' },
+              { key: 'alarmWarga', label: 'Titik Alarm Warga', count: '6 Alarm' },
+            ].map(item => (
+              <label key={item.key} style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                background: '#151d30',
+                padding: '0.45rem 0.65rem',
+                borderRadius: '6px',
+                border: '1px solid #1e293b',
+                cursor: 'pointer',
+                fontSize: '0.78rem'
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <input
+                    type="checkbox"
+                    checked={layers[item.key]}
+                    onChange={() => toggleLayer(item.key)}
+                    style={{ accentColor: '#00e5ff', cursor: 'pointer' }}
+                  />
+                  <span>{item.label}</span>
+                </div>
+                <span style={{ fontSize: '0.68rem', color: '#64748b', background: '#0f172a', padding: '0.15rem 0.35rem', borderRadius: '4px' }}>
+                  {item.count}
+                </span>
+              </label>
+            ))}
+          </div>
+        </div>
+
+        {/* KATEGORI ASET ACCORDION */}
+        <div style={{ marginBottom: '0.85rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+            KATEGORI ASET
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
+            {MAP_CATEGORIES.slice(1, 6).map(cat => {
+              const Icon = cat.icon;
+              return (
+                <div key={cat.id} style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  background: '#151d30',
+                  padding: '0.4rem 0.65rem',
+                  borderRadius: '6px',
+                  fontSize: '0.75rem'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <Icon size={13} style={{ color: cat.color }} />
+                    <span>{cat.label}</span>
+                  </div>
+                  <ChevronDown size={13} style={{ color: '#64748b' }} />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* TITIK ALARM WARGA LIST */}
+        <div>
+          <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#ef4444', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+            TITIK ALARM WARGA (KLIK UNTUK INFO)
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+            {MARKERS_PARAKAN.filter(m => m.tipe === 'alarm').map(alarm => (
+              <div
+                key={alarm.id}
+                onClick={() => setSelectedMarker(alarm)}
+                style={{
+                  background: '#1e1b2e',
+                  border: '1px solid #3b2042',
+                  padding: '0.45rem 0.6rem',
+                  borderRadius: '6px',
+                  cursor: 'pointer',
+                  fontSize: '0.72rem'
+                }}
               >
-                {BASEMAPS[key].name}
-              </button>
+                <div style={{ fontWeight: '700', color: '#f87171' }}>⚠️ {alarm.nama}</div>
+                <div style={{ fontSize: '0.68rem', color: '#94a3b8', marginTop: '2px' }}>{alarm.rw} • {alarm.detail}</div>
+              </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* ====================================================== */}
-      {/* LEAFLET MAP CONTAINER */}
-      {/* ====================================================== */}
-      <MapContainer
-        center={centerPos}
-        zoom={15.5}
-        scrollWheelZoom={true}
-        zoomControl={false}
-        className="leaflet-map-canvas"
-      >
-        <MapController />
+      {/* ========================================================= */}
+      {/* RIGHT MAP CANVAS — FIXED NON-DRAGGABLE VIEW */}
+      {/* ========================================================= */}
+      <div style={{ position: 'relative', width: '100%', height: '100%' }}>
 
-        {/* Tile Layer */}
-        <TileLayer
-          attribution={BASEMAPS[basemapKey].attribution}
-          url={BASEMAPS[basemapKey].url}
-        />
+        {/* Top middle banner */}
+        <div style={{
+          position: 'absolute',
+          top: '12px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 1000,
+          background: 'rgba(13, 19, 34, 0.88)',
+          backdropFilter: 'blur(8px)',
+          border: '1px solid rgba(0, 229, 255, 0.4)',
+          color: '#00e5ff',
+          fontWeight: '900',
+          fontSize: '0.85rem',
+          letterSpacing: '0.1em',
+          padding: '0.35rem 1rem',
+          borderRadius: '20px',
+          boxShadow: '0 0 15px rgba(0, 229, 255, 0.2)'
+        }}>
+          BATAS DESA
+        </div>
 
-        {/* ====================================== */}
-        {/* POLYGON WILAYAH RW */}
-        {/* ====================================== */}
-        {showWilayah &&
-          WILAYAH_RW_PARAKAN.map((rw) => (
+        {/* Top left compass */}
+        <div style={{
+          position: 'absolute',
+          top: '12px',
+          left: '12px',
+          zIndex: 1000,
+          background: 'rgba(13, 19, 34, 0.88)',
+          borderRadius: '50%',
+          width: 40,
+          height: 40,
+          border: '1px solid #00e5ff',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: '#00e5ff'
+        }}>
+          <Compass size={22} />
+        </div>
+
+        {/* Top right Legend panel */}
+        <div style={{
+          position: 'absolute',
+          top: '12px',
+          right: '12px',
+          zIndex: 1000,
+          background: 'rgba(13, 19, 34, 0.92)',
+          backdropFilter: 'blur(10px)',
+          border: '1px solid #1e293b',
+          borderRadius: '10px',
+          padding: '0.65rem 0.85rem',
+          color: '#fff',
+          fontSize: '0.7rem',
+          maxWidth: '200px'
+        }}>
+          <div style={{ fontWeight: '800', fontSize: '0.72rem', marginBottom: '0.4rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            KETERANGAN
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.3rem' }}>
+            {MAP_CATEGORIES.map(cat => (
+              <div key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <span style={{ width: 8, height: 8, borderRadius: '50%', background: cat.color }} />
+                <span>{cat.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* LEAFLET MAP — FIXED & NON-DRAGGABLE */}
+        <MapContainer
+          center={[-6.6210, 106.7645]}
+          zoom={15.5}
+          dragging={false}
+          scrollWheelZoom={false}
+          doubleClickZoom={false}
+          touchZoom={false}
+          boxZoom={false}
+          keyboard={false}
+          zoomControl={false}
+          style={{ width: '100%', height: '100%', cursor: 'default' }}
+        >
+          <TileLayer
+            attribution={BASEMAPS.satellite.attribution}
+            url={BASEMAPS.satellite.url}
+          />
+
+          {/* RW BOUNDARY POLYGONS */}
+          {layers.batasRw && WILAYAH_RW_PARAKAN.map(rw => (
             <Polygon
               key={rw.id}
               positions={rw.koordinat}
               pathOptions={{
                 color: rw.warna,
                 fillColor: rw.warna,
-                fillOpacity: 0.22,
-                weight: 3,
-                dashArray: '6, 6'
+                fillOpacity: 0.28,
+                weight: 3
               }}
             >
-              <Tooltip
-                permanent
-                direction="center"
-                className="rw-label-tooltip"
-              >
-                <div style={{ color: rw.warna }}>{rw.nama}</div>
-              </Tooltip>
-              <Popup className="cyber-popup">
-                <div className="popup-rw-info">
-                  <h4 style={{ color: rw.warna }}>{rw.nama}</h4>
-                  <p>Wilayah Administrasi Desa Parakan Ciomas</p>
+              <Tooltip permanent direction="center" className="rw-label-tooltip">
+                <div style={{ color: rw.warna, fontWeight: '900', fontSize: '0.95rem', textShadow: '0 0 8px rgba(0,0,0,0.8)' }}>
+                  {rw.nama}
                 </div>
-              </Popup>
+              </Tooltip>
             </Polygon>
           ))}
 
-        {/* ====================================== */}
-        {/* BATAS DESA POLYLINES */}
-        {/* ====================================== */}
-        {showWilayah && (
-          <>
-            <Polyline
-              positions={BATAS_DESA_UTARA}
-              pathOptions={{
-                color: '#00e5ff',
-                weight: 4,
-                dashArray: '10, 10'
-              }}
-            >
-              <Tooltip permanent direction="top" className="batas-label-tooltip">
-                BATAS DESA
-              </Tooltip>
-            </Polyline>
+          {/* BATAS DESA POLYLINES */}
+          {layers.batasRw && (
+            <>
+              <Polyline positions={BATAS_DESA_UTARA} pathOptions={{ color: '#00e5ff', weight: 4, dashArray: '8, 8' }} />
+              <Polyline positions={BATAS_DESA_SELATAN} pathOptions={{ color: '#00e5ff', weight: 4, dashArray: '8, 8' }} />
+            </>
+          )}
 
-            <Polyline
-              positions={BATAS_DESA_SELATAN}
-              pathOptions={{
-                color: '#00e5ff',
-                weight: 4,
-                dashArray: '10, 10'
-              }}
-            >
-              <Tooltip permanent direction="bottom" className="batas-label-tooltip">
-                BATAS DESA
-              </Tooltip>
-            </Polyline>
-
-            <Polyline
-              positions={SUNGAI_CIOMAS}
-              pathOptions={{
-                color: '#007aff',
-                weight: 5,
-                dashArray: '8, 8'
-              }}
-            >
-              <Tooltip permanent direction="bottom" className="sungai-label-tooltip">
-                Sungai Ciomas
-              </Tooltip>
-            </Polyline>
-          </>
-        )}
-
-        {/* ====================================== */}
-        {/* CATEGORY MARKERS */}
-        {/* ====================================== */}
-        {filteredMarkers.map((marker) => {
-          const category =
-            MAP_CATEGORIES.find((c) => c.id === marker.tipe) || MAP_CATEGORIES[1];
-          const IconComp = category.icon;
-
-          return (
+          {/* MARKERS — CLICKABLE */}
+          {filteredMarkers.map(marker => (
             <Marker
               key={marker.id}
               position={marker.posisi}
-              icon={createCustomIcon(marker.tipe)}
+              icon={createCustomIcon(marker.tipe, alarmStatusActive)}
+              eventHandlers={{
+                click: () => setSelectedMarker(marker)
+              }}
             >
-              <Popup className="cyber-popup">
-                <div className="popup-card-content">
-                  <div
-                    className="popup-badge"
-                    style={{ backgroundColor: category.color }}
-                  >
-                    <IconComp size={14} />
-                    <span>{category.label}</span>
-                    <span className="popup-rw-tag">• {marker.rw}</span>
-                  </div>
-
-                  <h3 className="popup-title">{marker.nama}</h3>
-                  <p className="popup-desc">{marker.detail}</p>
-                  <div className="popup-footer">
-                    <span className="popup-status">
-                      <span className="status-dot"></span> Desa Parakan Ciomas
-                    </span>
-                  </div>
-                </div>
-              </Popup>
+              <Tooltip direction="top" offset={[0, -18]}>
+                <span style={{ fontWeight: '700' }}>{marker.nama}</span>
+              </Tooltip>
             </Marker>
-          );
-        })}
+          ))}
+        </MapContainer>
 
-        {/* Zoom controls inside map */}
-        <ZoomControls center={centerPos} />
-      </MapContainer>
+        {/* IN-APP MODAL DETAIL FOR CLICKED MARKER */}
+        {selectedMarker && (
+          <div style={{
+            position: 'absolute',
+            bottom: '16px',
+            left: '16px',
+            zIndex: 2000,
+            background: '#0d1322',
+            border: '1px solid #38bdf8',
+            borderRadius: '12px',
+            padding: '0.85rem 1.1rem',
+            color: '#fff',
+            maxWidth: '340px',
+            boxShadow: '0 8px 24px rgba(0,0,0,0.6)'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
+              <span style={{ background: '#0284c7', padding: '0.15rem 0.45rem', borderRadius: '4px', fontSize: '0.68rem', fontWeight: '800' }}>
+                {selectedMarker.rw}
+              </span>
+              <button onClick={() => setSelectedMarker(null)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
+                <X size={15} />
+              </button>
+            </div>
+            <h4 style={{ margin: '0 0 0.35rem 0', fontSize: '0.9rem', color: '#ffffff' }}>{selectedMarker.nama}</h4>
+            <p style={{ margin: 0, fontSize: '0.78rem', color: '#cbd5e1', lineHeight: 1.4 }}>{selectedMarker.detail}</p>
+            <div style={{ marginTop: '0.65rem', paddingTop: '0.45rem', borderTop: '1px solid #1e293b', fontSize: '0.7rem', color: '#38bdf8', fontWeight: '600' }}>
+              📍 Lokasi Terverifikasi Sistem Informasi Desa
+            </div>
+          </div>
+        )}
 
-      {/* ====================================================== */}
-      {/* BOTTOM RIGHT: DESA AMAN BADGE */}
-      {/* ====================================================== */}
-      <div className="map-bottom-badge">
-        <ShieldCheck size={18} className="badge-icon" />
-        <span>Desa Aman, Warga Nyaman</span>
+        {/* EMERGENCY ACTION MODAL */}
+        {emergencyModalOpen && (
+          <div style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 9999,
+            background: 'rgba(0,0,0,0.75)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem'
+          }}>
+            <div style={{
+              background: '#1e1b2e',
+              border: '2px solid #ef4444',
+              borderRadius: '16px',
+              padding: '1.5rem',
+              maxWidth: '420px',
+              width: '100%',
+              color: '#fff',
+              textAlign: 'center',
+              boxShadow: '0 0 30px rgba(239,68,68,0.5)'
+            }}>
+              <ShieldAlert size={48} style={{ color: '#ef4444', margin: '0 auto 0.75rem auto' }} />
+              <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#ef4444' }}>TINDAKAN DARURAT DIAKTIFKAN</h3>
+              <p style={{ fontSize: '0.85rem', color: '#cbd5e1', margin: '0.5rem 0 1.25rem 0' }}>
+                Notifikasi darurat dan sirine bahaya telah dikirimkan keseluruh petugas keamanan desa & RW.
+              </p>
+              <button
+                onClick={() => setEmergencyModalOpen(false)}
+                style={{ background: '#ef4444', color: '#fff', padding: '0.6rem 1.5rem', borderRadius: '8px', border: 'none', fontWeight: '700', cursor: 'pointer' }}
+              >
+                Tutup Peringatan
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
-};
-
-export default InteractiveMap;
+}

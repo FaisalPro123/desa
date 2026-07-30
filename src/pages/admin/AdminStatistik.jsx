@@ -1,57 +1,71 @@
 import { useState } from 'react';
-import { Save, Plus, Trash2, Pencil, X, Download, TrendingUp, Heart, Shield, FileCheck, BarChart2, Users, UserCheck } from 'lucide-react';
+import { Save, Plus, Trash2, Download, TrendingUp, Heart, Shield, FileCheck, BarChart2, Users, UserCheck, Database } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { exportCsv } from '../../utils/exportCsv';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, LineChart, Line, CartesianGrid, Legend } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
+import { getSupabaseStatus, setSupabaseCredentials, saveSupabaseState } from '../../utils/supabase';
 
-const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
-
-function ArrayEditor({ label, data, onChange, valueKey = 'value', labelKey = 'label' }) {
-  const add = () => onChange([...data, { [labelKey]:'', [valueKey]:0 }]);
-  const remove = (i) => onChange(data.filter((_,idx) => idx !== i));
+function ArrayEditor({ label, data = [], onChange, valueKey = 'value', labelKey = 'label', extraKey, extraLabel }) {
+  const add = () => {
+    const item = { [labelKey]: '', [valueKey]: 0 };
+    if (extraKey) item[extraKey] = 0;
+    onChange([...data, item]);
+  };
+  const remove = (i) => onChange(data.filter((_, idx) => idx !== i));
   const set = (i, key, val) => {
     const next = [...data];
-    next[i] = { ...next[i], [key]: key === valueKey ? +val : val };
+    next[i] = { ...next[i], [key]: key === labelKey ? val : +val };
     onChange(next);
   };
   return (
-    <div className="stat-array-editor">
-      <div className="stat-ae-head">
-        <span>{label}</span>
-        <button type="button" className="btn-adm-xs" onClick={add}><Plus size={12} /> Tambah</button>
+    <div className="stat-array-editor" style={{ marginBottom: '1.25rem' }}>
+      <div className="stat-ae-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
+        <span style={{ fontWeight: '700', fontSize: '0.9rem' }}>{label}</span>
+        <button type="button" className="btn-adm-xs" onClick={add} style={{ display: 'flex', alignItems: 'center', gap: '0.2rem', padding: '0.3rem 0.6rem' }}>
+          <Plus size={12} /> Tambah Data
+        </button>
       </div>
       {data.map((row, i) => (
-        <div className="stat-ae-row" key={i}>
-          <input placeholder="Label" value={row[labelKey] || ''} onChange={e => set(i, labelKey, e.target.value)} />
-          <input type="number" placeholder="Jumlah" value={row[valueKey] || 0} onChange={e => set(i, valueKey, e.target.value)} />
-          <button type="button" className="stat-ae-delete" onClick={() => remove(i)} title="Hapus"><Trash2 size={13} /></button>
+        <div className="stat-ae-row" key={i} style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.4rem' }}>
+          <input
+            style={{ flex: 2, padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            placeholder="Label / Nama"
+            value={row[labelKey] || ''}
+            onChange={e => set(i, labelKey, e.target.value)}
+          />
+          <input
+            style={{ flex: 1, padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            type="number"
+            placeholder="Jumlah / Nilai"
+            value={row[valueKey] ?? 0}
+            onChange={e => set(i, valueKey, e.target.value)}
+          />
+          {extraKey && (
+            <input
+              style={{ flex: 1, padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              type="number"
+              placeholder={extraLabel || 'Nilai 2'}
+              value={row[extraKey] ?? 0}
+              onChange={e => set(i, extraKey, e.target.value)}
+            />
+          )}
+          <button type="button" className="stat-ae-delete" onClick={() => remove(i)} title="Hapus" style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', padding: '0.4rem' }}>
+            <Trash2 size={15} />
+          </button>
         </div>
       ))}
     </div>
   );
 }
 
-function NumberInput({ label, value, onChange, disabled, suffix, icon: Icon, color }) {
-  return (
-    <div className="stat-num-input">
-      <label>{label}</label>
-      <div className="stat-num-wrap">
-        {Icon && <span className="stat-num-icon" style={{ color: color || '#6366f1' }}><Icon size={16} /></span>}
-        <input type="number" value={value || ''} onChange={e => onChange(+e.target.value)} disabled={disabled} placeholder="0" />
-        {suffix && <span className="stat-num-suffix">{suffix}</span>}
-      </div>
-    </div>
-  );
-}
-
 function SectionCard({ icon: Icon, title, color = '#6366f1', children }) {
   return (
-    <div className="adm-stat-section">
-      <div className="adm-stat-section-head">
-        <div className="adm-stat-section-icon" style={{ background: `${color}15`, color }}>
+    <div className="adm-stat-section" style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '1.25rem', marginBottom: '1.5rem', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
+      <div className="adm-stat-section-head" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+        <div className="adm-stat-section-icon" style={{ background: `${color}15`, color, padding: '0.4rem', borderRadius: '8px', display: 'flex', alignItems: 'center' }}>
           <Icon size={18} />
         </div>
-        <h3>{title}</h3>
+        <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '700', color: '#0f172a' }}>{title}</h3>
       </div>
       <div className="adm-stat-section-body">
         {children}
@@ -66,232 +80,215 @@ export default function AdminStatistik() {
   const [form, setForm] = useState({ ...statistik });
   const [saved, setSaved] = useState(false);
 
-  const handleSave = () => {
+  // Supabase Credentials State
+  const supabaseStatus = getSupabaseStatus();
+  const [sbUrl, setSbUrl] = useState(localStorage.getItem('desa_supabase_url') || import.meta.env.VITE_SUPABASE_URL || '');
+  const [sbKey, setSbKey] = useState(localStorage.getItem('desa_supabase_key') || import.meta.env.VITE_SUPABASE_ANON_KEY || '');
+  const [sbSavedMsg, setSbSavedMsg] = useState('');
+
+  const handleSave = async () => {
     updateStatistik(form);
+    await saveSupabaseState({ statistik: form });
     setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setTimeout(() => setSaved(false), 2500);
+  };
+
+  const handleSaveSupabaseConfig = () => {
+    setSupabaseCredentials(sbUrl, sbKey);
+    setSbSavedMsg('Koneksi Supabase Berhasil Disimpan!');
+    setTimeout(() => setSbSavedMsg(''), 3000);
   };
 
   const exportAll = () => {
     const rows = [
-      ...( form.usia || []).map(r => ({...r, kategori:'Usia'})),
-      ...(form.pendidikan || []).map(r => ({...r, kategori:'Pendidikan'})),
-      ...(form.pekerjaan  || []).map(r => ({...r, kategori:'Pekerjaan'})),
+      ...(form.pendidikanDetail || []).map(r => ({ ...r, kategori: 'Pendidikan' })),
+      ...(form.pekerjaanDetail || []).map(r => ({ ...r, kategori: 'Pekerjaan' })),
+      ...(form.pertumbuhan5Tahun || []).map(r => ({ ...r, kategori: 'Pertumbuhan' })),
     ];
     exportCsv(rows, 'statistik_desa');
   };
 
-  const updateKesehatan = (key, val) => {
-    setForm({ ...form, kesehatan: { ...form.kesehatan, [key]: val } });
-  };
-  const updateStatusSosial = (key, val) => {
-    setForm({ ...form, statusSosial: { ...form.statusSosial, [key]: val } });
-  };
-  const updateAdmin = (key, val) => {
-    setForm({ ...form, kelengkapanAdmin: { ...form.kelengkapanAdmin, [key]: val } });
-  };
-
-  const kesehatan = form.kesehatan || {};
-  const statusSosial = form.statusSosial || {};
-  const kelengkapanAdmin = form.kelengkapanAdmin || {};
-
   return (
-    <div className="adm-page">
-      <div className="adm-page-head">
+    <div className="adm-page" style={{ padding: '1.5rem', maxWidth: '1200px', margin: '0 auto' }}>
+      <div className="adm-page-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <div>
-          <h1>Statistik Desa</h1>
-          <p>Input dan kelola data statistik kependudukan</p>
+          <h1 style={{ fontSize: '1.75rem', fontWeight: '800', margin: 0 }}>Statistik Desa</h1>
+          <p style={{ color: '#64748b', margin: 0, fontSize: '0.9rem' }}>Kelola seluruh diagram & data demografi warga desa</p>
         </div>
-        <div className="adm-head-actions">
-          <button className="btn-adm-outline" onClick={exportAll}><Download size={15} /> Export CSV</button>
-          {isAdmin && <button className="btn-adm-primary" onClick={handleSave}><Save size={15} /> {saved ? 'Tersimpan!' : 'Simpan'}</button>}
+        <div className="adm-head-actions" style={{ display: 'flex', gap: '0.75rem' }}>
+          <button className="btn-adm-outline" onClick={exportAll} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 1rem', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}>
+            <Download size={15} /> Export CSV
+          </button>
+          {isAdmin && (
+            <button className="btn-adm-primary" onClick={handleSave} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 1.25rem', borderRadius: '8px', background: '#6366f1', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer' }}>
+              <Save size={15} /> {saved ? 'Tersimpan & Sinkron!' : 'Simpan & Sync Supabase'}
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Overview numbers */}
-      <div className="adm-stat-overview">
+      {/* SUPABASE STATUS BANNER */}
+      <div style={{ background: supabaseStatus.isConfigured ? '#f0fdf4' : '#fffbeb', border: `1px solid ${supabaseStatus.isConfigured ? '#bbf7d0' : '#fef3c7'}`, padding: '1rem 1.25rem', borderRadius: '12px', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <Database size={24} style={{ color: supabaseStatus.isConfigured ? '#16a34a' : '#d97706' }} />
+          <div>
+            <div style={{ fontWeight: '700', fontSize: '0.9rem', color: supabaseStatus.isConfigured ? '#15803d' : '#b45309' }}>
+              Status Supabase Backend: {supabaseStatus.isConfigured ? 'TERHUBUNG (Realtime Database Online)' : 'MODE LOKAL'}
+            </div>
+            <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
+              Perubahan data statistik otomatis tersimpan di Supabase DB dan dapat dibuka di link mana saja.
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', width: '100%', maxWidth: '520px' }}>
+          <input
+            placeholder="Supabase Project URL"
+            value={sbUrl}
+            onChange={e => setSbUrl(e.target.value)}
+            style={{ flex: 1, padding: '0.4rem 0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+          />
+          <input
+            type="password"
+            placeholder="Supabase Anon Key"
+            value={sbKey}
+            onChange={e => setSbKey(e.target.value)}
+            style={{ flex: 1, padding: '0.4rem 0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
+          />
+          <button
+            onClick={handleSaveSupabaseConfig}
+            style={{ background: '#0f172a', color: '#fff', padding: '0.4rem 0.8rem', borderRadius: '6px', border: 'none', fontWeight: '600', cursor: 'pointer', fontSize: '0.8rem' }}
+          >
+            Simpan Key
+          </button>
+        </div>
+        {sbSavedMsg && <div style={{ width: '100%', fontSize: '0.8rem', color: '#16a34a', fontWeight: '700' }}>{sbSavedMsg}</div>}
+      </div>
+
+      {/* Overview Numbers */}
+      <div className="adm-stat-overview" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
         {[
-          { label:'Total Penduduk', key:'totalPenduduk', icon: Users, color: '#6366f1' },
-          { label:'Laki-laki',      key:'lakiLaki',      icon: UserCheck, color: '#10b981' },
-          { label:'Perempuan',      key:'perempuan',      icon: UserCheck, color: '#f59e0b' },
-          { label:'KK',             key:'kk',             icon: Shield,    color: '#8b5cf6' },
-          { label:'Luas Wilayah',   key:'luasWilayah',    icon: BarChart2, color: '#06b6d4', suffix: 'Ha' },
+          { label: 'Total Penduduk', key: 'totalPenduduk', icon: Users, color: '#6366f1' },
+          { label: 'Laki-laki', key: 'lakiLaki', icon: UserCheck, color: '#3b82f6' },
+          { label: 'Perempuan', key: 'perempuan', icon: UserCheck, color: '#ec4899' },
+          { label: 'Kepala Keluarga', key: 'kk', icon: Shield, color: '#10b981' },
         ].map(f => (
-          <div className="adm-stat-ov-card" key={f.key}>
-            <div className="adm-stat-ov-icon" style={{ background: `${f.color}12`, color: f.color }}>
-              <f.icon size={20} />
-            </div>
-            <div className="adm-stat-ov-field">
-              <label>{f.label}</label>
-              <div className="adm-stat-ov-input-wrap">
-                <input
-                  type="number"
-                  value={form[f.key] || ''}
-                  onChange={e => setForm({...form, [f.key]: +e.target.value})}
-                  disabled={!isAdmin}
-                  placeholder="0"
-                />
-                {f.suffix && <span className="adm-stat-ov-suffix">{f.suffix}</span>}
+          <div className="adm-stat-ov-card" key={f.key} style={{ background: '#fff', padding: '1rem', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
+              <div style={{ background: `${f.color}15`, color: f.color, padding: '0.35rem', borderRadius: '6px' }}>
+                <f.icon size={16} />
               </div>
+              <label style={{ fontSize: '0.85rem', fontWeight: '700', color: '#1e293b' }}>{f.label}</label>
             </div>
+            <input
+              type="number"
+              value={form[f.key] ?? ''}
+              onChange={e => setForm({ ...form, [f.key]: +e.target.value })}
+              disabled={!isAdmin}
+              placeholder="0"
+              style={{ width: '100%', padding: '0.45rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontWeight: '800', fontSize: '1.1rem' }}
+            />
           </div>
         ))}
       </div>
 
-      {/* Array editors + charts */}
-      {['usia','pendidikan','pekerjaan'].map(cat => {
-        const icons = { usia: TrendingUp, pendidikan: BarChart2, pekerjaan: UserCheck };
-        const labels = { usia:'Kelompok Usia', pendidikan:'Tingkat Pendidikan', pekerjaan:'Mata Pencaharian' };
-        const colors = { usia: '#6366f1', pendidikan: '#10b981', pekerjaan: '#f59e0b' };
-        const data = form[cat] || [];
-        return (
-          <SectionCard key={cat} icon={icons[cat]} title={labels[cat]} color={colors[cat]}>
-            <div className="stat-section-inner">
-              {isAdmin && (
-                <ArrayEditor label={labels[cat]} data={data} onChange={v => setForm({...form,[cat]:v})} />
-              )}
-              <div className="stat-chart-wrap">
-                {data.length === 0 ? (
-                  <div className="dash-empty">Belum ada data</div>
-                ) : (
-                  <ResponsiveContainer width="100%" height={220}>
-                    <BarChart data={data} margin={{ top:8, right:8, left:-12, bottom:0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                      <XAxis dataKey="label" tick={{ fontSize:11, fill:'#64748b' }} />
-                      <YAxis tick={{ fontSize:11, fill:'#64748b' }} />
-                      <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }} />
-                      <Bar dataKey="value" name="Jumlah" radius={[6,6,0,0]}>
-                        {data.map((_,i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
-              </div>
-            </div>
-          </SectionCard>
-        );
-      })}
-
-      {/* Pertumbuhan 5 Tahun */}
-      <SectionCard icon={TrendingUp} title="Grafik Pertumbuhan 5 Tahun" color="#8b5cf6">
-        <div className="stat-section-inner">
+      {/* EDITORS FOR CARDS */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(480px, 1fr))', gap: '1.5rem' }}>
+        {/* Pertumbuhan 5 Tahun */}
+        <SectionCard icon={TrendingUp} title="Grafik Pertumbuhan Penduduk (5 Tahun)" color="#10b981">
           {isAdmin && (
-            <ArrayEditor label="Pertumbuhan 5 Tahun" data={form.pertumbuhan || []} onChange={v => setForm({...form, pertumbuhan:v})} valueKey="jumlah" labelKey="tahun" />
+            <ArrayEditor
+              label="Data Pertumbuhan (Tahun & Jumlah)"
+              data={form.pertumbuhan5Tahun || [
+                { tahun: 'Tahun 2020', jumlah: 5120 },
+                { tahun: 'Tahun 2021', jumlah: 5290 },
+                { tahun: 'Tahun 2022', jumlah: 5480 },
+                { tahun: 'Tahun 2023', jumlah: 5650 },
+                { tahun: 'Tahun 2024', jumlah: 5840 }
+              ]}
+              onChange={v => setForm({ ...form, pertumbuhan5Tahun: v })}
+              valueKey="jumlah"
+              labelKey="tahun"
+            />
           )}
-          <div className="stat-chart-wrap">
-            {(form.pertumbuhan || []).length === 0 ? (
-              <div className="dash-empty">Belum ada data</div>
-            ) : (
-              <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={(form.pertumbuhan || []).map(p => ({name: p.tahun, jumlah: p.jumlah}))} margin={{top:8,right:8,left:-12,bottom:0}}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                  <XAxis dataKey="name" tick={{fontSize:11, fill:'#64748b'}} />
-                  <YAxis tick={{fontSize:11, fill:'#64748b'}} />
-                  <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }} />
-                  <Legend />
-                  <Line type="monotone" dataKey="jumlah" name="Jumlah" stroke="#8b5cf6" strokeWidth={3} dot={{fill:'#8b5cf6',r:4}} activeDot={{r:6}} />
-                </LineChart>
-              </ResponsiveContainer>
-            )}
+          <div style={{ width: '100%', height: 180 }}>
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={form.pertumbuhan5Tahun || []} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                <XAxis dataKey="tahun" tick={{ fontSize: 11 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="jumlah" fill="#10b981" radius={[4, 4, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        </div>
-      </SectionCard>
+        </SectionCard>
 
-      {/* Kesehatan */}
-      <SectionCard icon={Heart} title="Data Kesehatan" color="#ef4444">
-        <div className="adm-stat-num-grid">
-          <NumberInput label="Sehat" value={kesehatan.sehat} onChange={v => updateKesehatan('sehat', v)} disabled={!isAdmin} icon={Heart} color="#10b981" />
-          <NumberInput label="Sakit Biasa" value={kesehatan.sakitBiasa} onChange={v => updateKesehatan('sakitBiasa', v)} disabled={!isAdmin} icon={Heart} color="#f59e0b" />
-          <NumberInput label="Sakit Kronis" value={kesehatan.sakitKronis} onChange={v => updateKesehatan('sakitKronis', v)} disabled={!isAdmin} icon={Heart} color="#ef4444" />
-          <NumberInput label="Balita" value={kesehatan.balita} onChange={v => updateKesehatan('balita', v)} disabled={!isAdmin} icon={Users} color="#8b5cf6" />
-          <NumberInput label="Ibu Hamil" value={kesehatan.ibuHamil} onChange={v => updateKesehatan('ibuHamil', v)} disabled={!isAdmin} icon={Heart} color="#ec4899" />
-          <NumberInput label="Lansia" value={kesehatan.lansia} onChange={v => updateKesehatan('lansia', v)} disabled={!isAdmin} icon={Users} color="#06b6d4" />
-          <NumberInput label="BPJS" value={kesehatan.bpjs} onChange={v => updateKesehatan('bpjs', v)} disabled={!isAdmin} icon={Shield} color="#10b981" />
-          <NumberInput label="Non-BPJS" value={kesehatan.nonBpjs} onChange={v => updateKesehatan('nonBpjs', v)} disabled={!isAdmin} icon={Shield} color="#ef4444" />
-        </div>
-        <div className="stat-chart-wrap" style={{ marginTop: '1rem' }}>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={[
-              { label: 'Sehat', value: kesehatan.sehat || 0 },
-              { label: 'Sakit Biasa', value: kesehatan.sakitBiasa || 0 },
-              { label: 'Sakit Kronis', value: kesehatan.sakitKronis || 0 },
-              { label: 'Balita', value: kesehatan.balita || 0 },
-              { label: 'Ibu Hamil', value: kesehatan.ibuHamil || 0 },
-              { label: 'Lansia', value: kesehatan.lansia || 0 },
-              { label: 'BPJS', value: kesehatan.bpjs || 0 },
-              { label: 'Non-BPJS', value: kesehatan.nonBpjs || 0 },
-            ]} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="label" tick={{ fontSize: 10, fill: '#64748b' }} />
-              <YAxis tick={{ fontSize: 10, fill: '#64748b' }} />
-              <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }} />
-              <Bar dataKey="value" name="Jumlah" radius={[4, 4, 0, 0]}>
-                {['#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#10b981','#ef4444'].map((c, i) => <Cell key={i} fill={c} />)}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </SectionCard>
+        {/* Tingkat Pendidikan Detail */}
+        <SectionCard icon={BarChart2} title="Tingkat Pendidikan (Progress Bars & Pie)" color="#3b82f6">
+          {isAdmin && (
+            <ArrayEditor
+              label="Tingkat Pendidikan (Nama, Jumlah, Persen)"
+              data={form.pendidikanDetail || [
+                { label: 'SD / Sederajat', value: 1250, pct: 23 },
+                { label: 'SMP / Sederajat', value: 1180, pct: 22 },
+                { label: 'SMA / Sederajat', value: 1520, pct: 28 },
+                { label: 'Diploma (D1-D3)', value: 410, pct: 8 },
+                { label: 'Sarjana (S1)', value: 880, pct: 16 },
+                { label: 'Pascasarjana (S2/S3)', value: 220, pct: 4 }
+              ]}
+              onChange={v => setForm({ ...form, pendidikanDetail: v })}
+              valueKey="value"
+              extraKey="pct"
+              extraLabel="Persen %"
+              labelKey="label"
+            />
+          )}
+        </SectionCard>
+      </div>
 
-      {/* Status Sosial */}
-      <SectionCard icon={Shield} title="Status Sosial" color="#06b6d4">
-        <div className="adm-stat-num-grid">
-          <NumberInput label="Mampu" value={statusSosial.mampu} onChange={v => updateStatusSosial('mampu', v)} disabled={!isAdmin} icon={Shield} color="#10b981" />
-          <NumberInput label="Kurang Mampu" value={statusSosial.kurangMampu} onChange={v => updateStatusSosial('kurangMampu', v)} disabled={!isAdmin} icon={Shield} color="#f59e0b" />
-          <NumberInput label="Sangat Kurang Mampu" value={statusSosial.sangatKurangMampu} onChange={v => updateStatusSosial('sangatKurangMampu', v)} disabled={!isAdmin} icon={Shield} color="#ef4444" />
-          <NumberInput label="Penerima Bansos" value={statusSosial.penerimaBansos} onChange={v => updateStatusSosial('penerimaBansos', v)} disabled={!isAdmin} icon={FileCheck} color="#8b5cf6" />
-          <NumberInput label="Fakir Miskin" value={statusSosial.fakirMiskin} onChange={v => updateStatusSosial('fakirMiskin', v)} disabled={!isAdmin} icon={Shield} color="#ef4444" />
-        </div>
-        <div className="stat-chart-wrap" style={{ marginTop: '1rem' }}>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={[
-              { label: 'Mampu', value: statusSosial.mampu || 0 },
-              { label: 'Kurang Mampu', value: statusSosial.kurangMampu || 0 },
-              { label: 'Sangat Kurang', value: statusSosial.sangatKurangMampu || 0 },
-              { label: 'Penerima Bansos', value: statusSosial.penerimaBansos || 0 },
-              { label: 'Fakir Miskin', value: statusSosial.fakirMiskin || 0 },
-            ]} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-              <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }} />
-              <Bar dataKey="value" name="Jumlah" radius={[6, 6, 0, 0]}>
-                {['#10b981','#f59e0b','#ef4444','#8b5cf6','#ef4444'].map((c, i) => <Cell key={i} fill={c} />)}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </SectionCard>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(480px, 1fr))', gap: '1.5rem' }}>
+        {/* Mata Pencaharian Detail */}
+        <SectionCard icon={UserCheck} title="Mata Pencaharian Utama (Progress Bars & Pie)" color="#f59e0b">
+          {isAdmin && (
+            <ArrayEditor
+              label="Mata Pencaharian (Nama, Jumlah, Persen)"
+              data={form.pekerjaanDetail || [
+                { label: 'Petani / Buruh Tani', value: 1400, pct: 24 },
+                { label: 'Pedagang & UMKM', value: 890, pct: 15 },
+                { label: 'Karyawan Swasta', value: 1110, pct: 19 },
+                { label: 'Wiraswasta / Jasa', value: 720, pct: 12 },
+                { label: 'PNS / TNI / Polri', value: 285, pct: 5 },
+                { label: 'Ibu Rumah Tangga / Lainnya', value: 1435, pct: 25 }
+              ]}
+              onChange={v => setForm({ ...form, pekerjaanDetail: v })}
+              valueKey="value"
+              extraKey="pct"
+              extraLabel="Persen %"
+              labelKey="label"
+            />
+          )}
+        </SectionCard>
 
-      {/* Kelengkapan Administrasi */}
-      <SectionCard icon={FileCheck} title="Kelengkapan Administrasi" color="#10b981">
-        <div className="adm-stat-num-grid">
-          <NumberInput label="KTP" value={kelengkapanAdmin.ktp} onChange={v => updateAdmin('ktp', v)} disabled={!isAdmin} icon={FileCheck} color="#6366f1" />
-          <NumberInput label="KK" value={kelengkapanAdmin.kk} onChange={v => updateAdmin('kk', v)} disabled={!isAdmin} icon={FileCheck} color="#10b981" />
-          <NumberInput label="Akta Kelahiran" value={kelengkapanAdmin.akteLahir} onChange={v => updateAdmin('akteLahir', v)} disabled={!isAdmin} icon={FileCheck} color="#f59e0b" />
-          <NumberInput label="BPJS" value={kelengkapanAdmin.bpjs} onChange={v => updateAdmin('bpjs', v)} disabled={!isAdmin} icon={FileCheck} color="#8b5cf6" />
-          <NumberInput label="NIK Baru" value={kelengkapanAdmin.nikBaru} onChange={v => updateAdmin('nikBaru', v)} disabled={!isAdmin} icon={FileCheck} color="#06b6d4" />
-        </div>
-        <div className="stat-chart-wrap" style={{ marginTop: '1rem' }}>
-          <ResponsiveContainer width="100%" height={200}>
-            <BarChart data={[
-              { label: 'KTP', value: kelengkapanAdmin.ktp || 0 },
-              { label: 'KK', value: kelengkapanAdmin.kk || 0 },
-              { label: 'Akta Lahir', value: kelengkapanAdmin.akteLahir || 0 },
-              { label: 'BPJS', value: kelengkapanAdmin.bpjs || 0 },
-              { label: 'NIK Baru', value: kelengkapanAdmin.nikBaru || 0 },
-            ]} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-              <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis tick={{ fontSize: 11, fill: '#64748b' }} />
-              <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }} />
-              <Bar dataKey="value" name="Jumlah" radius={[6, 6, 0, 0]}>
-                {['#6366f1','#10b981','#f59e0b','#8b5cf6','#06b6d4'].map((c, i) => <Cell key={i} fill={c} />)}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </SectionCard>
+        {/* BPJS Composition */}
+        <SectionCard icon={Heart} title="Komposisi BPJS Kesehatan" color="#ef4444">
+          {isAdmin && (
+            <ArrayEditor
+              label="Komposisi BPJS (Kategori, Jumlah Warga, Persen)"
+              data={form.bpjsComposition || [
+                { name: 'Aktif KIS', value: 35, pct: 33 },
+                { name: 'Aktif Mandiri', value: 35, pct: 33 },
+                { name: 'Tidak Aktif', value: 35, pct: 33 }
+              ]}
+              onChange={v => setForm({ ...form, bpjsComposition: v })}
+              valueKey="value"
+              extraKey="pct"
+              extraLabel="Persen %"
+              labelKey="name"
+            />
+          )}
+        </SectionCard>
+      </div>
     </div>
   );
 }

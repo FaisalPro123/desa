@@ -8,6 +8,7 @@ import { useEffect, useState, useRef } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { useApp } from '../context/AppContext';
 import InteractiveMap from '../components/InteractiveMap';
+import Statistik from './Statistik';
 import heroDesa from '../assets/hero-desa.png';
 
 /* ─── Smooth scroll helper ─── */
@@ -263,51 +264,9 @@ const Home = () => {
       </section>
 
       {/* ══════════ STATISTIK ══════════ */}
-      <section id="statistik" className="sp-section sp-alt">
+      <section id="statistik" className="sp-section sp-alt" style={{ padding: '3rem 0' }}>
         <div className="sp-container">
-          <div className="sp-sec-header">
-           
-            <h2>Statistik Kependudukan</h2>
-            <p>Visualisasi data demografi warga {infoDesa.nama}</p>
-          </div>
-          <div className="sp-stat-summary">
-            {[
-              ['Total Penduduk', statistik.totalPenduduk, '#6366f1'],
-              ['Laki-laki', statistik.lakiLaki, '#3b82f6'],
-              ['Perempuan', statistik.perempuan, '#ec4899'],
-              ['Kepala Keluarga', statistik.kk, '#10b981'],
-            ].map(([l, v, c]) => (
-              <div className="sp-stat-sm" key={l} style={{ borderColor: c }}>
-                <div className="sp-stat-sm-num" style={{ color: c }}>{(v || 0).toLocaleString()}</div>
-                <div className="sp-stat-sm-lbl">{l}</div>
-              </div>
-            ))}
-          </div>
-          <div className="sp-charts-grid">
-            {[
-              { title: 'Distribusi Gender', data: genderData },
-              { title: 'Tingkat Pendidikan', data: pendidikanData },
-              { title: 'Jenis Pekerjaan', data: pekerjaanData },
-            ].map(({ title, data }) => (
-              <div className="sp-chart-card" key={title}>
-                <h4>{title}</h4>
-                {data.length > 0 && data.some(d => d.value > 0) ? (
-                  <ResponsiveContainer width="100%" height={260}>
-                    <PieChart>
-                      <Pie data={data} cx="50%" cy="45%" outerRadius={80} dataKey="value"
-                        label={({ percent }) => percent > 0.05 ? `${(percent*100).toFixed(0)}%` : ''}>
-                        {data.map((d, i) => <Cell key={i} fill={d.color}/>)}
-                      </Pie>
-                      <Tooltip formatter={(v, n) => [v.toLocaleString(), n]} />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
-                ) : (
-                  <div className="sp-chart-empty"><TrendingUp size={32}/><p>Data belum tersedia</p></div>
-                )}
-              </div>
-            ))}
-          </div>
+          <Statistik embedded={true} />
         </div>
       </section>
 
@@ -320,7 +279,7 @@ const Home = () => {
           </div>
           
           <div style={{ marginTop: '1.5rem', marginBottom: '2rem' }}>
-            <InteractiveMap height="640px" />
+            <InteractiveMap height="600px" />
           </div>
 
           <div className="sp-peta-info" style={{ marginTop: '1rem' }}>

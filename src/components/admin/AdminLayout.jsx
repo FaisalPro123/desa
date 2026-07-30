@@ -3,15 +3,16 @@ import { NavLink, useNavigate, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Users, UserCog, BarChart2, Newspaper,
   Store, Camera, MessageSquare, LogOut, Menu, X, ChevronRight,
-  Building2, FileText, MapPin
+  Building2, FileText, MapPin, Settings, Wifi, WifiOff
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { getSupabaseStatus } from '../../utils/supabase';
 import '../../admin.css';
 
 const NAV = [
   { to: '/admin/dashboard',    label: 'Dashboard',          icon: <LayoutDashboard size={18} /> },
   { to: '/admin/warga',        label: 'Data Warga',         icon: <Users size={18} /> },
-  { to: '/admin/aparat',       label: 'anggota desa',     icon: <UserCog size={18} /> },
+  { to: '/admin/aparat',       label: 'Anggota Desa',       icon: <UserCog size={18} /> },
   { to: '/admin/statistik',    label: 'Statistik',          icon: <BarChart2 size={18} /> },
   { to: '/admin/berita',       label: 'Berita',             icon: <Newspaper size={18} /> },
   { to: '/admin/umkm',         label: 'UMKM',               icon: <Store size={18} /> },
@@ -19,12 +20,14 @@ const NAV = [
   { to: '/admin/cctv',         label: 'CCTV',               icon: <Camera size={18} /> },
   { to: '/admin/pengajuan-dokumen', label: 'Pengajuan Dokumen', icon: <FileText size={18} /> },
   { to: '/admin/peta',         label: 'Kelola Peta',        icon: <MapPin size={18} /> },
+  { to: '/admin/settings',     label: 'Pengaturan Supabase',icon: <Settings size={18} /> },
 ];
 
 export default function AdminLayout() {
   const { user, logout } = useApp();
   const navigate = useNavigate();
   const [sideOpen, setSideOpen] = useState(false);
+  const sbStatus = getSupabaseStatus();
 
   const handleLogout = () => {
     logout();
@@ -83,6 +86,18 @@ export default function AdminLayout() {
             <Menu size={22} />
           </button>
           <div className="adm-topbar-right">
+            {/* Supabase status indicator */}
+            <NavLink to="/admin/settings" title={sbStatus.isConfigured ? 'Supabase terhubung' : 'Klik untuk setup Supabase'} style={{
+              display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px',
+              borderRadius: 20, textDecoration: 'none', fontSize: 12, fontWeight: 700,
+              background: sbStatus.isConfigured ? '#dcfce7' : '#fef3c7',
+              color: sbStatus.isConfigured ? '#15803d' : '#92400e',
+              border: `1px solid ${sbStatus.isConfigured ? '#86efac' : '#fcd34d'}`
+            }}>
+              {sbStatus.isConfigured
+                ? <><Wifi size={12}/> Supabase ON</>
+                : <><WifiOff size={12}/> Setup Supabase</>}
+            </NavLink>
             <span className="adm-badge-role">{user?.role === 'admin' ? 'Admin' : 'Viewer'}</span>
             <div className="adm-user-avatar sm">{user?.name?.[0] ?? 'A'}</div>
           </div>

@@ -93,6 +93,9 @@ import AdminPengajuanDokumen
 import AdminPeta
   from './pages/admin/AdminPeta';
 
+import AdminSettings
+  from './pages/admin/AdminSettings';
+
 
 // ======================================================
 // GLOBAL CSS
@@ -526,6 +529,21 @@ export default function App() {
                 element={
 
                   <AdminPeta />
+
+                }
+
+              />
+
+
+              {/* PENGATURAN SUPABASE */}
+
+              <Route
+
+                path="settings"
+
+                element={
+
+                  <AdminSettings />
 
                 }
 

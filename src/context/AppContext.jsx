@@ -1,8 +1,15 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import sitiFoto from '../assets/image.png';
+import {
+  fetchSupabaseState,
+  saveSupabaseState,
+  subscribeSupabaseState,
+  setSupabaseCredentials,
+  getSupabaseStatus
+} from '../utils/supabase';
 
 const LS_KEY = 'desa_parakan_state';
-const LS_VERSION = 'v8'; // Deep-merge statistik fields (kesehatan, statusSosial, etc.)
+const LS_VERSION = 'v9'; // Supabase sync & rich stats
 
 function loadState() {
   try {
@@ -256,61 +263,89 @@ const DEFAULT_STATE = {
     { id: 3, lokasi: 'Pasar Desa',   url: '', status: 'nonaktif' },
   ],
   statistik: {
-    totalPenduduk: 3850,
-    lakiLaki: 1960,
-    perempuan: 1890,
-    kk: 1120,
+    totalPenduduk: 13645,
+    lakiLaki: 6890,
+    perempuan: 6755,
+    kk: 4078,
     luasWilayah: 485,
     usia: [
-      { label: '0-14 Tahun', value: 850 },
-      { label: '15-64 Tahun', value: 2540 },
-      { label: '65+ Tahun', value: 460 },
+      { label: '0-14 Tahun', value: 2850 },
+      { label: '15-64 Tahun', value: 9240 },
+      { label: '65+ Tahun', value: 1555 },
     ],
     pendidikan: [
-      { label: 'Tidak Sekolah', value: 120 },
-      { label: 'SD / Sederajat', value: 820 },
-      { label: 'SMP / Sederajat', value: 1150 },
-      { label: 'SMA / SMK', value: 1420 },
-      { label: 'Diploma / Sarjana', value: 460 },
+      { label: 'D1 – D3', value: 2592, pct: 19.0 },
+      { label: 'SMA / SMK', value: 2415, pct: 17.7 },
+      { label: 'SD / Sederajat', value: 2333, pct: 17.1 },
+      { label: 'S1 / D4', value: 2074, pct: 15.2 },
+      { label: 'SMP / Sederajat', value: 2074, pct: 15.2 },
+      { label: 'Belum / Tidak Sekolah', value: 1897, pct: 13.9 },
     ],
     pekerjaan: [
-      { label: 'Petani / Pekebun', value: 950 },
-      { label: 'Wiraswasta / UMKM', value: 780 },
-      { label: 'Karyawan Swasta', value: 1120 },
-      { label: 'PNS / TNI / Polri', value: 240 },
-      { label: 'Buruh / Karyawan', value: 420 },
-      { label: 'Lainnya', value: 340 },
+      { label: 'Karyawan Swasta', value: 3465, pct: 25.4 },
+      { label: 'Wiraswasta / UMKM', value: 3111, pct: 22.8 },
+      { label: 'Petani & Peternak', value: 2524, pct: 18.5 },
+      { label: 'Buruh Harian Lepas', value: 1937, pct: 14.2 },
+      { label: 'PNS / TNI / Polri', value: 1378, pct: 10.1 },
+      { label: 'Jasa & Lainnya', value: 1230, pct: 9.0 },
+    ],
+    pertumbuhan: [
+      { tahun: '2022', jumlah: 8200 },
+      { tahun: '2023', jumlah: 9450 },
+      { tahun: '2024', jumlah: 10800 },
+      { tahun: '2025', jumlah: 12100 },
+      { tahun: '2026', jumlah: 13645 },
+    ],
+    kelahiranKematian: [
+      { tahun: '2022', kelahiran: 340, kematian: 130 },
+      { tahun: '2023', kelahiran: 370, kematian: 140 },
+      { tahun: '2024', kelahiran: 350, kematian: 125 },
+      { tahun: '2025', kelahiran: 420, kematian: 160 },
+      { tahun: '2026', kelahiran: 310, kematian: 110 },
     ],
     kesehatan: {
-      sehat: 3650,
-      sakitBiasa: 150,
-      sakitKronis: 50,
-      balita: 320,
-      ibuHamil: 45,
-      lansia: 460,
-      bpjs: 3400,
-      nonBpjs: 450,
+      sehat: 12500,
+      sakitBiasa: 850,
+      sakitKronis: 295,
+      balita: 1090,
+      ibuHamil: 185,
+      lansia: 1555,
+      bpjs: 9237,
+      nonBpjs: 4408,
     },
-    pertumbuhan: [
-      { tahun: '2022', jumlah: 3520 },
-      { tahun: '2023', jumlah: 3610 },
-      { tahun: '2024', jumlah: 3720 },
-      { tahun: '2025', jumlah: 3780 },
-      { tahun: '2026', jumlah: 3850 },
-    ],
     statusSosial: {
-      mampu: 2800,
-      kurangMampu: 750,
-      sangatKurangMampu: 300,
-      penerimaBansos: 420,
-      fakirMiskin: 80,
+      mampu: 9800,
+      kurangMampu: 2600,
+      sangatKurangMampu: 1245,
+      penerimaBansos: 1540,
+      fakirMiskin: 320,
+    },
+    bpjs: {
+      mandiriPct: 34.2,
+      mandiriJiwa: 4666,
+      pbiPct: 33.5,
+      pbiJiwa: 4571,
+      belumPct: 32.3,
+      belumJiwa: 4408,
+    },
+    agama: {
+      islamPct: 92.4,
+      kristenPct: 6.3,
+      lainnyaPct: 1.3,
+    },
+    golonganDarah: {
+      oPct: 32.1,
+      aPct: 25.5,
+      bPct: 24.2,
+      abPct: 18.2,
     },
     kelengkapanAdmin: {
-      ktp: 3200,
-      kk: 3100,
-      akteLahir: 2400,
-      bpjs: 3400,
-      nikBaru: 3500,
+      ktpPct: 98,
+      ktpCount: 13372,
+      kkPct: 99,
+      kkCount: 4078,
+      aktePct: 95,
+      akteCount: 12962,
     },
     rumahIbadat: [
       { nama: 'Masjid Al-Ikhlas', desa: 'RW 01', jumlah: 1 },
@@ -319,12 +354,12 @@ const DEFAULT_STATE = {
       { nama: 'Gereja Pentakosta', desa: 'RW 03', jumlah: 1 },
     ],
     infrastruktur: {
-      sekolah: 6,
-      puskesmas: 1,
-      posyandu: 3,
+      sekolah: 12,
+      puskesmas: 2,
+      posyandu: 8,
       balaiDesa: 1,
       kantorPol: 1,
-      warung: 45,
+      warung: 85,
     },
   },
   pengajuanDokumen: [
@@ -455,8 +490,48 @@ export const AppProvider = ({ children }) => {
     }
   }, [state.theme]);
 
-  // Persist to localStorage on every state change
-  useEffect(() => { saveState(state); }, [state]);
+  // Persist to localStorage and Supabase on state change
+  useEffect(() => {
+    saveState(state);
+    saveSupabaseState(state);
+  }, [state]);
+
+  // Initial fetch from Supabase and realtime subscription
+  useEffect(() => {
+    let unsubscribe = null;
+    async function initSupabaseSync() {
+      const remoteState = await fetchSupabaseState();
+      if (remoteState && typeof remoteState === 'object') {
+        setState(prev => ({
+          ...prev,
+          ...remoteState,
+          statistik: {
+            ...(prev.statistik || {}),
+            ...(remoteState.statistik || {})
+          }
+        }));
+      }
+
+      unsubscribe = subscribeSupabaseState((updatedRemote) => {
+        if (updatedRemote && typeof updatedRemote === 'object') {
+          setState(prev => ({
+            ...prev,
+            ...updatedRemote,
+            statistik: {
+              ...(prev.statistik || {}),
+              ...(updatedRemote.statistik || {})
+            }
+          }));
+        }
+      });
+    }
+
+    initSupabaseSync();
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setState(prev => {
