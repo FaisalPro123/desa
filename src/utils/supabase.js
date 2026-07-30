@@ -128,20 +128,22 @@ export const markInitialFetchDone = () => {
 /**
  * Save state ke Supabase (debounced 2.5 detik).
  * BUG FIX #3: Diabaikan sampai initial fetch selesai agar tidak overwrite data cloud.
+ * @param {object} stateData - state to save
+ * @param {boolean} force - bypass debounce dan initialFetch guard (untuk manual sync)
  */
-export const saveSupabaseState = (stateData) => {
+export const saveSupabaseState = (stateData, force = false) => {
   const supabase = getSupabaseClient();
-  if (!supabase) return;
+  if (!supabase) return false;
 
-  // Jangan save sebelum fetch initial selesai → mencegah overwrite data cloud dengan DEFAULT_STATE
-  if (!_initialFetchDone) return;
+  // Jangan save sebelum fetch initial selesai kecuali force=true
+  if (!_initialFetchDone && !force) return false;
 
   if (_saveTimer) clearTimeout(_saveTimer);
-  _saveTimer = setTimeout(async () => {
+
+  const doSave = async () => {
     try {
       const clean = sanitizeForCloud(stateData);
-      // Jangan save jika data masih kosong / tidak meaningful
-      if (!clean.aparat && !clean.berita && !clean.umkm) return;
+      if (!clean.aparat && !clean.berita && !clean.umkm) return false;
 
       const { error } = await supabase
         .from('desa_app_state')
@@ -150,11 +152,23 @@ export const saveSupabaseState = (stateData) => {
           { onConflict: 'id' }
         );
 
-      if (error) console.error('[Supabase] save error:', error.message);
+      if (error) {
+        console.error('[Supabase] save error:', error.message);
+        return false;
+      }
+      return true;
     } catch (err) {
       console.error('[Supabase] save exception:', err);
+      return false;
     }
-  }, 2500);
+  };
+
+  if (force) {
+    return doSave();
+  }
+
+  _saveTimer = setTimeout(doSave, 2500);
+  return true;
 };
 
 /**
