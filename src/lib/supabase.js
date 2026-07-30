@@ -1,41 +1,35 @@
 import { createClient } from '@supabase/supabase-js';
 
-// IMPORTANT: Ganti dengan credentials Supabase Anda
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'YOUR_SUPABASE_URL';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'YOUR_SUPABASE_ANON_KEY';
+// BUG FIX #2: Jangan pakai fallback string literal — jika env var tidak ada,
+// kembalikan null agar consumer bisa handle gracefully.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-  },
-  db: {
-    schema: 'public',
-  },
-  global: {
-    headers: {
-      'x-application-name': 'desa-profile',
-    },
-  },
-});
+// Guard: jangan buat client jika credentials tidak ada
+const isConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+
+export const supabase = isConfigured
+  ? createClient(supabaseUrl, supabaseAnonKey, {
+      auth: { persistSession: false, autoRefreshToken: true },
+      db: { schema: 'public' },
+      global: { headers: { 'x-application-name': 'desa-profile' } },
+    })
+  : null;
 
 // Helper functions untuk operasi database
 export const db = {
-  // Generic fetch
   async fetch(table, options = {}) {
+    if (!supabase) return [];
     try {
       let query = supabase.from(table).select(options.select || '*');
-      
       if (options.eq) {
         Object.entries(options.eq).forEach(([key, value]) => {
           query = query.eq(key, value);
         });
       }
-      
       if (options.order) {
         query = query.order(options.order.column, { ascending: options.order.ascending ?? true });
       }
-      
       const { data, error } = await query;
       if (error) throw error;
       return data || [];
@@ -45,15 +39,11 @@ export const db = {
     }
   },
 
-  // Generic insert
   async insert(table, data) {
+    if (!supabase) throw new Error('Supabase not configured');
     try {
       const { data: result, error } = await supabase
-        .from(table)
-        .insert(data)
-        .select()
-        .single();
-      
+        .from(table).insert(data).select().single();
       if (error) throw error;
       return result;
     } catch (error) {
@@ -62,16 +52,11 @@ export const db = {
     }
   },
 
-  // Generic update
   async update(table, id, data) {
+    if (!supabase) throw new Error('Supabase not configured');
     try {
       const { data: result, error } = await supabase
-        .from(table)
-        .update(data)
-        .eq('id', id)
-        .select()
-        .single();
-      
+        .from(table).update(data).eq('id', id).select().single();
       if (error) throw error;
       return result;
     } catch (error) {
@@ -80,14 +65,10 @@ export const db = {
     }
   },
 
-  // Generic delete
   async delete(table, id) {
+    if (!supabase) throw new Error('Supabase not configured');
     try {
-      const { error } = await supabase
-        .from(table)
-        .delete()
-        .eq('id', id);
-      
+      const { error } = await supabase.from(table).delete().eq('id', id);
       if (error) throw error;
       return true;
     } catch (error) {
@@ -96,23 +77,13 @@ export const db = {
     }
   },
 
-  // Upload file to Supabase Storage
   async uploadFile(bucket, path, file) {
+    if (!supabase) throw new Error('Supabase not configured');
     try {
-      const { data, error } = await supabase.storage
-        .from(bucket)
-        .upload(path, file, {
-          cacheControl: '3600',
-          upsert: true,
-        });
-      
+      const { error } = await supabase.storage
+        .from(bucket).upload(path, file, { cacheControl: '3600', upsert: true });
       if (error) throw error;
-      
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from(bucket)
-        .getPublicUrl(path);
-      
+      const { data: { publicUrl } } = supabase.storage.from(bucket).getPublicUrl(path);
       return publicUrl;
     } catch (error) {
       console.error('Error uploading file:', error);
@@ -120,13 +91,10 @@ export const db = {
     }
   },
 
-  // Delete file from Supabase Storage
   async deleteFile(bucket, path) {
+    if (!supabase) return false;
     try {
-      const { error } = await supabase.storage
-        .from(bucket)
-        .remove([path]);
-      
+      const { error } = await supabase.storage.from(bucket).remove([path]);
       if (error) throw error;
       return true;
     } catch (error) {

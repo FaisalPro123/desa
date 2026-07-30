@@ -1,12 +1,14 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import sitiFoto from '../assets/image.png';
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import {
   fetchSupabaseState,
   saveSupabaseState,
   subscribeSupabaseState,
-  setSupabaseCredentials,
-  getSupabaseStatus
+  markInitialFetchDone,
 } from '../utils/supabase';
+
+// BUG FIX #5: Gunakan URL absolut untuk foto default, bukan imported asset
+// yang path-nya berbeda antara dev dan production build.
+const SITI_FOTO_URL = new URL('../assets/image.png', import.meta.url).href;
 
 const LS_KEY = 'desa_parakan_state';
 const LS_VERSION = 'v9'; // Supabase sync & rich stats
@@ -126,7 +128,7 @@ const DEFAULT_STATE = {
       jabatan: 'Sekretaris Desa',
       nip: '19820415 200801 2 005',
       rank: 2,
-      foto: sitiFoto, 
+      foto: SITI_FOTO_URL,
       email: 'siti@desaparakanciomas.id',
       telp: '081298765432',
     },
@@ -478,6 +480,8 @@ const AppContext = createContext(null);
 
 export const AppProvider = ({ children }) => {
   const [state, setState] = useState(buildInitial);
+  // BUG FIX #3: jangan save ke Supabase sampai initial fetch selesai
+  const readyToSave = useRef(false);
 
   // Sync data-theme attribute with state.theme
   useEffect(() => {
@@ -490,10 +494,12 @@ export const AppProvider = ({ children }) => {
     }
   }, [state.theme]);
 
-  // Persist to localStorage and Supabase on state change
+  // Persist to localStorage. Save to Supabase HANYA setelah initial fetch selesai.
   useEffect(() => {
     saveState(state);
-    saveSupabaseState(state);
+    if (readyToSave.current) {
+      saveSupabaseState(state);
+    }
   }, [state]);
 
   // Initial fetch from Supabase and realtime subscription
@@ -501,26 +507,39 @@ export const AppProvider = ({ children }) => {
     let unsubscribe = null;
     async function initSupabaseSync() {
       const remoteState = await fetchSupabaseState();
-      if (remoteState && typeof remoteState === 'object') {
+
+      if (remoteState && typeof remoteState === 'object' && Object.keys(remoteState).length > 0) {
         setState(prev => ({
           ...prev,
           ...remoteState,
+          // Pastikan akun & auth tidak di-overwrite dari cloud
+          user: prev.user,
+          accounts: prev.accounts,
+          theme: prev.theme,
           statistik: {
             ...(prev.statistik || {}),
-            ...(remoteState.statistik || {})
-          }
+            ...(remoteState.statistik || {}),
+          },
         }));
       }
 
+      // Setelah fetch selesai (berhasil atau tidak), baru izinkan save
+      readyToSave.current = true;
+      markInitialFetchDone();
+
+      // Mulai realtime subscription
       unsubscribe = subscribeSupabaseState((updatedRemote) => {
-        if (updatedRemote && typeof updatedRemote === 'object') {
+        if (updatedRemote && typeof updatedRemote === 'object' && Object.keys(updatedRemote).length > 0) {
           setState(prev => ({
             ...prev,
             ...updatedRemote,
+            user: prev.user,
+            accounts: prev.accounts,
+            theme: prev.theme,
             statistik: {
               ...(prev.statistik || {}),
-              ...(updatedRemote.statistik || {})
-            }
+              ...(updatedRemote.statistik || {}),
+            },
           }));
         }
       });
