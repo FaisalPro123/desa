@@ -506,6 +506,11 @@ export const AppProvider = ({ children }) => {
   useEffect(() => {
     let unsubscribe = null;
     async function initSupabaseSync() {
+      // TEMPORARY DISABLE: Project Supabase tidak ada, skip sync untuk sementara
+      console.log('⚠️ Supabase sync disabled - project tidak ada');
+      
+      // UNCOMMENT setelah credentials Supabase baru sudah diset:
+      /*
       const remoteState = await fetchSupabaseState();
 
       if (remoteState && typeof remoteState === 'object' && Object.keys(remoteState).length > 0) {
@@ -543,6 +548,7 @@ export const AppProvider = ({ children }) => {
           }));
         }
       });
+      */
     }
 
     initSupabaseSync();
