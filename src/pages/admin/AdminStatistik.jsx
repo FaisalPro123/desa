@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Save, Plus, Trash2, Download, TrendingUp, Heart, Shield, FileCheck, BarChart2, Users, UserCheck, Database } from 'lucide-react';
+import { Save, Plus, Trash2, Download, TrendingUp, Heart, Shield, FileCheck, BarChart2, Users, UserCheck, Database, ExternalLink } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { exportCsv } from '../../utils/exportCsv';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
-import { getSupabaseStatus, setSupabaseCredentials, saveSupabaseState } from '../../utils/supabase';
+import { getSupabaseStatus, saveSupabaseState } from '../../utils/supabase';
+import { useNavigate } from 'react-router-dom';
 
 function ArrayEditor({ label, data = [], onChange, valueKey = 'value', labelKey = 'label', extraKey, extraLabel }) {
   const add = () => {
@@ -79,30 +80,21 @@ export default function AdminStatistik() {
   const isAdmin = user?.role === 'admin';
   const [form, setForm] = useState({ ...statistik });
   const [saved, setSaved] = useState(false);
+  const navigate = useNavigate();
 
-  // Supabase Credentials State
   const supabaseStatus = getSupabaseStatus();
-  const [sbUrl, setSbUrl] = useState(localStorage.getItem('desa_supabase_url') || import.meta.env.VITE_SUPABASE_URL || '');
-  const [sbKey, setSbKey] = useState(localStorage.getItem('desa_supabase_key') || import.meta.env.VITE_SUPABASE_ANON_KEY || '');
-  const [sbSavedMsg, setSbSavedMsg] = useState('');
 
   const handleSave = async () => {
     updateStatistik(form);
-    await saveSupabaseState({ statistik: form });
+    await saveSupabaseState({ statistik: form }, true);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
-  };
-
-  const handleSaveSupabaseConfig = () => {
-    setSupabaseCredentials(sbUrl, sbKey);
-    setSbSavedMsg('Koneksi Supabase Berhasil Disimpan!');
-    setTimeout(() => setSbSavedMsg(''), 3000);
   };
 
   const exportAll = () => {
     const rows = [
       ...(form.pendidikanDetail || []).map(r => ({ ...r, kategori: 'Pendidikan' })),
-      ...(form.pekerjaanDetail || []).map(r => ({ ...r, kategori: 'Pekerjaan' })),
+      ...(form.pekerjaanDetail  || []).map(r => ({ ...r, kategori: 'Pekerjaan'  })),
       ...(form.pertumbuhan5Tahun || []).map(r => ({ ...r, kategori: 'Pertumbuhan' })),
     ];
     exportCsv(rows, 'statistik_desa');
@@ -133,36 +125,23 @@ export default function AdminStatistik() {
           <Database size={24} style={{ color: supabaseStatus.isConfigured ? '#16a34a' : '#d97706' }} />
           <div>
             <div style={{ fontWeight: '700', fontSize: '0.9rem', color: supabaseStatus.isConfigured ? '#15803d' : '#b45309' }}>
-              Status Supabase Backend: {supabaseStatus.isConfigured ? 'TERHUBUNG (Realtime Database Online)' : 'MODE LOKAL'}
+              {supabaseStatus.isConfigured ? '✅ Supabase Terhubung — perubahan tersimpan ke cloud' : '⚠️ Belum terhubung ke Supabase'}
             </div>
             <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-              Perubahan data statistik otomatis tersimpan di Supabase DB dan dapat dibuka di link mana saja.
+              {supabaseStatus.isConfigured
+                ? 'Data statistik akan sinkron di semua perangkat secara otomatis.'
+                : 'Set VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY di Vercel, atau konfigurasi via halaman Pengaturan.'}
             </div>
           </div>
         </div>
-
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', width: '100%', maxWidth: '520px' }}>
-          <input
-            placeholder="Supabase Project URL"
-            value={sbUrl}
-            onChange={e => setSbUrl(e.target.value)}
-            style={{ flex: 1, padding: '0.4rem 0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
-          />
-          <input
-            type="password"
-            placeholder="Supabase Anon Key"
-            value={sbKey}
-            onChange={e => setSbKey(e.target.value)}
-            style={{ flex: 1, padding: '0.4rem 0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1', fontSize: '0.8rem' }}
-          />
+        {!supabaseStatus.isConfigured && (
           <button
-            onClick={handleSaveSupabaseConfig}
-            style={{ background: '#0f172a', color: '#fff', padding: '0.4rem 0.8rem', borderRadius: '6px', border: 'none', fontWeight: '600', cursor: 'pointer', fontSize: '0.8rem' }}
+            onClick={() => navigate('/admin/settings')}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.45rem 1rem', borderRadius: '8px', background: '#6366f1', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
           >
-            Simpan Key
+            <ExternalLink size={14} /> Buka Pengaturan Supabase
           </button>
-        </div>
-        {sbSavedMsg && <div style={{ width: '100%', fontSize: '0.8rem', color: '#16a34a', fontWeight: '700' }}>{sbSavedMsg}</div>}
+        )}
       </div>
 
       {/* Overview Numbers */}

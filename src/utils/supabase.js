@@ -1,52 +1,68 @@
+/**
+ * ═══════════════════════════════════════════════════════════════
+ *  SINGLE SUPABASE CLIENT — satu-satunya file yang boleh
+ *  memanggil createClient(). Semua file lain import dari sini.
+ * ═══════════════════════════════════════════════════════════════
+ *
+ * Prioritas credentials:
+ *   1. VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY  (env vars — Vercel / .env.local)
+ *   2. localStorage desa_supabase_url / desa_supabase_key  (opsional, hanya untuk
+ *      admin yang set via halaman Pengaturan Supabase di browser sendiri)
+ *
+ * localStorage TIDAK boleh menimpa env vars — env vars selalu menang.
+ * Ini mencegah situasi di mana localStorage masih berisi URL lama
+ * (qoxdualwelcpwuwwxmpy) padahal env vars sudah diupdate ke URL baru.
+ */
+
 import { createClient } from '@supabase/supabase-js';
 
 // ─────────────────────────────────────────────────────────────
-// BUG FIX #1 & #2:
-// Priority: env vars (Vercel) FIRST, localStorage (admin UI override) SECOND.
-// Di Vercel, localStorage selalu kosong utk pengunjung baru → env vars wajib jadi sumber utama.
+// Config resolver
 // ─────────────────────────────────────────────────────────────
-const getSupabaseConfig = () => {
-  // 1. Env vars (diset di Vercel Dashboard → Settings → Environment Variables)
-  const envUrl = import.meta.env.VITE_SUPABASE_URL || '';
+const getConfig = () => {
+  // 1. Env vars — wajib diset di Vercel Dashboard → Settings → Environment Variables
+  const envUrl = import.meta.env.VITE_SUPABASE_URL  || '';
   const envKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 
-  // 2. localStorage override (hanya untuk admin yang login via Admin Settings UI)
-  const localUrl = typeof window !== 'undefined'
-    ? (localStorage.getItem('desa_supabase_url') || '')
-    : '';
-  const localKey = typeof window !== 'undefined'
-    ? (localStorage.getItem('desa_supabase_key') || '')
-    : '';
+  // 2. localStorage — hanya fallback jika env vars belum diset (dev tanpa .env.local)
+  const lsUrl = typeof window !== 'undefined' ? (localStorage.getItem('desa_supabase_url')  || '') : '';
+  const lsKey = typeof window !== 'undefined' ? (localStorage.getItem('desa_supabase_key') || '') : '';
 
-  // BENAR: env vars dulu, localStorage sebagai override opsional
-  const url = envUrl || localUrl;
-  const key = envKey || localKey;
+  // env vars MENANG atas localStorage
+  const url = envUrl || lsUrl;
+  const key = envKey || lsKey;
 
-  return { url, key, isConfigured: Boolean(url && key) };
+  return { url, key, ok: Boolean(url && key) };
 };
 
-let cachedClient = null;
-let currentConfigKey = '';
+// ─────────────────────────────────────────────────────────────
+// Single cached client instance
+// ─────────────────────────────────────────────────────────────
+let _client   = null;
+let _cacheKey = '';
 
 export const getSupabaseClient = () => {
-  const { url, key, isConfigured } = getSupabaseConfig();
-  if (!isConfigured) return null;
+  const { url, key, ok } = getConfig();
+  if (!ok) return null;
 
-  const configKey = `${url}::${key}`;
-  if (cachedClient && currentConfigKey === configKey) return cachedClient;
+  const cacheKey = `${url}::${key}`;
+  if (_client && _cacheKey === cacheKey) return _client;
 
   try {
-    cachedClient = createClient(url, key, {
-      auth: { persistSession: false },
-    });
-    currentConfigKey = configKey;
-    return cachedClient;
+    _client   = createClient(url, key, { auth: { persistSession: false } });
+    _cacheKey = cacheKey;
+    return _client;
   } catch (err) {
-    console.error('[Supabase] Failed to create client:', err);
+    console.error('[Supabase] createClient failed:', err.message);
     return null;
   }
 };
 
+// ─────────────────────────────────────────────────────────────
+// Public helpers
+// ─────────────────────────────────────────────────────────────
+
+/** Simpan credentials ke localStorage (dipakai oleh halaman AdminSettings) */
 export const setSupabaseCredentials = (url, key) => {
   if (typeof window === 'undefined') return;
   if (url && key) {
@@ -56,151 +72,127 @@ export const setSupabaseCredentials = (url, key) => {
     localStorage.removeItem('desa_supabase_url');
     localStorage.removeItem('desa_supabase_key');
   }
-  cachedClient = null;
-  currentConfigKey = '';
+  // Reset cache agar client di-recreate dengan credentials baru
+  _client   = null;
+  _cacheKey = '';
 };
 
+/** Status koneksi — dipakai oleh AdminLayout badge dan AdminSettings */
 export const getSupabaseStatus = () => {
-  const { isConfigured, url } = getSupabaseConfig();
-  return { isConfigured, url };
+  const { ok, url } = getConfig();
+  return { isConfigured: ok, url };
 };
 
 // ─────────────────────────────────────────────────────────────
-// Single-row state storage — table: desa_app_state
+// State sync helpers — tabel: desa_app_state
 // ─────────────────────────────────────────────────────────────
 const ROW_ID = 'parakan_state_v1';
 
-// Keys yang TIDAK di-sync ke cloud (sensitif / UI state)
-const EXCLUDE_KEYS = new Set(['user', 'accounts', '__version', 'theme']);
+// Keys yang tidak perlu disimpan ke cloud
+const SKIP = new Set(['user', 'accounts', '__version', 'theme']);
 
-function sanitizeForCloud(raw) {
+const sanitize = (raw) => {
   try {
-    const obj = JSON.parse(JSON.stringify(raw));
-    EXCLUDE_KEYS.forEach(k => delete obj[k]);
-    return obj;
-  } catch {
-    return {};
-  }
-}
+    const o = JSON.parse(JSON.stringify(raw));
+    SKIP.forEach(k => delete o[k]);
+    return o;
+  } catch { return {}; }
+};
 
 /**
- * Fetch state dari Supabase.
- * Returns object atau null jika gagal/tidak ada data.
+ * Ambil state dari Supabase.
+ * Returns object atau null jika gagal / row kosong.
  */
 export const fetchSupabaseState = async () => {
-  const supabase = getSupabaseClient();
-  if (!supabase) return null;
+  const sb = getSupabaseClient();
+  if (!sb) return null;
 
   try {
-    const { data, error } = await supabase
+    const { data, error } = await sb
       .from('desa_app_state')
-      .select('data, updated_at')
+      .select('data')
       .eq('id', ROW_ID)
       .single();
 
     if (error) {
-      if (error.code !== 'PGRST116') {
-        // PGRST116 = row not found (normal saat pertama kali)
-        console.warn('[Supabase] fetch error:', error.message);
-      }
+      if (error.code !== 'PGRST116') console.warn('[Supabase] fetch:', error.message);
       return null;
     }
 
-    // Jika data di Supabase masih kosong {} abaikan saja
-    if (!data?.data || Object.keys(data.data).length === 0) return null;
-
-    return data.data;
-  } catch (err) {
-    console.warn('[Supabase] fetch exception:', err);
+    const payload = data?.data;
+    if (!payload || Object.keys(payload).length === 0) return null;
+    return payload;
+  } catch (e) {
+    console.warn('[Supabase] fetch exception:', e.message);
     return null;
   }
 };
 
-// Debounce timer — hindari spam save saat user ketik
+// Debounce save — jangan spam saat user ketik
 let _saveTimer = null;
-// BUG FIX #3: flag untuk tidak save sampai initial fetch selesai
-let _initialFetchDone = false;
+let _readyToSave = false;   // guard: jangan save sebelum initial fetch selesai
 
-export const markInitialFetchDone = () => {
-  _initialFetchDone = true;
-};
+export const markInitialFetchDone = () => { _readyToSave = true; };
 
 /**
- * Save state ke Supabase (debounced 2.5 detik).
- * BUG FIX #3: Diabaikan sampai initial fetch selesai agar tidak overwrite data cloud.
- * @param {object} stateData - state to save
- * @param {boolean} force - bypass debounce dan initialFetch guard (untuk manual sync)
+ * Simpan state ke Supabase.
+ * @param {object} stateData
+ * @param {boolean} force   Lewati debounce & guard (untuk tombol manual sync)
+ * @returns {Promise<boolean>|void}
  */
 export const saveSupabaseState = (stateData, force = false) => {
-  const supabase = getSupabaseClient();
-  if (!supabase) return false;
+  const sb = getSupabaseClient();
+  if (!sb) return;
 
-  // Jangan save sebelum fetch initial selesai kecuali force=true
-  if (!_initialFetchDone && !force) return false;
+  if (!_readyToSave && !force) return; // belum boleh save
 
   if (_saveTimer) clearTimeout(_saveTimer);
 
   const doSave = async () => {
     try {
-      const clean = sanitizeForCloud(stateData);
-      if (!clean.aparat && !clean.berita && !clean.umkm) return false;
+      const clean = sanitize(stateData);
+      // Abaikan state kosong / default yang tidak bermakna
+      if (!clean.aparat?.length && !clean.berita?.length && !clean.umkm?.length) return false;
 
-      const { error } = await supabase
+      const { error } = await sb
         .from('desa_app_state')
-        .upsert(
-          { id: ROW_ID, data: clean, updated_at: new Date().toISOString() },
-          { onConflict: 'id' }
-        );
+        .upsert({ id: ROW_ID, data: clean, updated_at: new Date().toISOString() }, { onConflict: 'id' });
 
-      if (error) {
-        console.error('[Supabase] save error:', error.message);
-        return false;
-      }
+      if (error) { console.error('[Supabase] save:', error.message); return false; }
       return true;
-    } catch (err) {
-      console.error('[Supabase] save exception:', err);
+    } catch (e) {
+      console.error('[Supabase] save exception:', e.message);
       return false;
     }
   };
 
-  if (force) {
-    return doSave();
-  }
-
-  _saveTimer = setTimeout(doSave, 2500);
-  return true;
+  if (force) return doSave();           // await-able
+  _saveTimer = setTimeout(doSave, 2500); // debounced
 };
 
 /**
- * Subscribe ke realtime changes pada desa_app_state.
- * Returns unsubscribe function.
+ * Langganan realtime perubahan state dari perangkat lain.
+ * Returns fungsi unsubscribe.
  */
 export const subscribeSupabaseState = (onUpdate) => {
-  const supabase = getSupabaseClient();
-  if (!supabase) return () => {};
+  const sb = getSupabaseClient();
+  if (!sb) return () => {};
 
   try {
-    const channel = supabase
-      .channel('desa_state_realtime')
-      .on(
-        'postgres_changes',
-        {
-          event: 'UPDATE',
-          schema: 'public',
-          table: 'desa_app_state',
-          filter: `id=eq.${ROW_ID}`,
-        },
-        (payload) => {
-          if (payload.new?.data && Object.keys(payload.new.data).length > 0) {
-            onUpdate(payload.new.data);
-          }
-        }
-      )
+    const ch = sb
+      .channel('desa_realtime_state')
+      .on('postgres_changes', {
+        event: 'UPDATE', schema: 'public',
+        table: 'desa_app_state', filter: `id=eq.${ROW_ID}`,
+      }, (payload) => {
+        const d = payload.new?.data;
+        if (d && Object.keys(d).length > 0) onUpdate(d);
+      })
       .subscribe();
 
-    return () => { supabase.removeChannel(channel); };
-  } catch (err) {
-    console.warn('[Supabase] realtime subscribe error:', err);
+    return () => sb.removeChannel(ch);
+  } catch (e) {
+    console.warn('[Supabase] subscribe error:', e.message);
     return () => {};
   }
 };

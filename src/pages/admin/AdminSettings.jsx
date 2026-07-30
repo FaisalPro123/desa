@@ -18,8 +18,14 @@ const isValidSupabaseUrl = (val) =>
   /^https:\/\/[a-z0-9]+\.supabase\.co$/.test((val || '').trim());
 
 /* ─── helper: cek apakah string terlihat seperti JWT (anon key) ─── */
-const isValidAnonKey = (val) =>
-  /^eyJ/.test((val || '').trim()) && val.trim().length > 100;
+const isValidAnonKey = (val) => {
+  const key = (val || '').trim();
+
+  return (
+    (/^eyJ/.test(key) && key.length > 100) ||
+    key.startsWith('sb_publishable_')
+  );
+};
 
 export default function AdminSettings() {
   const appState = useApp();
@@ -51,7 +57,7 @@ export default function AdminSettings() {
     ? 'Harus berformat: https://xxxxxx.supabase.co'
     : null;
   const keyError = key && !isValidAnonKey(key)
-    ? 'Harus dimulai dengan "eyJ" dan panjang >100 karakter'
+    ? 'Gunakan Anon Key (eyJ...) atau Publishable Key (sb_publishable_...)'
     : null;
   const canSubmit = isValidSupabaseUrl(url) && isValidAnonKey(key);
 
@@ -277,7 +283,7 @@ VALUES ('parakan_state_v1', '{}') ON CONFLICT (id) DO NOTHING;`}
               type="url"
               value={url}
               onChange={e => { setUrl(e.target.value); setTestResult(null); }}
-              placeholder="https://qoxdualwelcpwuwwxmpy.supabase.co"
+              placeholder="https://nlwpwrjiillkkujndyauu.supabase.co"
               style={{
                 width:'100%',padding:'10px 14px',borderRadius:9,fontSize:14,boxSizing:'border-box',
                 border:`1.5px solid ${urlError ? '#f87171' : url && !urlError ? '#34d399' : '#d1d5db'}`,
@@ -300,7 +306,7 @@ VALUES ('parakan_state_v1', '{}') ON CONFLICT (id) DO NOTHING;`}
           <div style={{marginBottom:20}}>
             <label style={{display:'block',fontWeight:700,fontSize:13,color:'#374151',marginBottom:6}}>
               Anon Public Key
-              <span style={{color:'#9ca3af',fontWeight:400,marginLeft:6,fontSize:12}}>dimulai dengan "eyJ..."</span>
+              <span style={{color:'#9ca3af',fontWeight:400,marginLeft:6,fontSize:12}}>dimulai dengan "eyJ..." atau "sb_publishable_..."</span>
             </label>
             <div style={{position:'relative'}}>
               <input
@@ -443,7 +449,7 @@ VALUES ('parakan_state_v1', '{}') ON CONFLICT (id) DO NOTHING;`}
         </p>
         <div style={{background:'#0f172a',borderRadius:9,padding:'14px 16px',fontFamily:'monospace',fontSize:13,color:'#94a3b8',lineHeight:2.2}}>
           <div><span style={{color:'#f59e0b'}}>VITE_SUPABASE_URL</span>{' = '}
-            <span style={{color:'#86efac'}}>https://qoxdualwelcpwuwwxmpy.supabase.co</span>
+            <span style={{color:'#86efac'}}>https://nlwpwrjiillkkujndyauu.supabase.co</span>
           </div>
           <div><span style={{color:'#f59e0b'}}>VITE_SUPABASE_ANON_KEY</span>{' = '}
             <span style={{color:'#86efac'}}>eyJhbGci... (anon key dari Supabase → Settings → API)</span>
