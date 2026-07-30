@@ -32,6 +32,21 @@ const getConfig = () => {
   const url = envUrl || lsUrl;
   const key = envKey || lsKey;
 
+  // DEBUG: Log untuk memastikan tidak ada URL lama
+  if (typeof window !== 'undefined' && (url.includes('qoxdualwelcpwuwwxmpy') || lsUrl.includes('qoxdualwelcpwuwwxmpy'))) {
+    console.error('🚨 DETECTED OLD SUPABASE URL!');
+    console.log('envUrl:', envUrl);
+    console.log('lsUrl:', lsUrl);
+    console.log('final url:', url);
+    
+    // Auto-clear localStorage jika masih ada URL lama
+    if (lsUrl.includes('qoxdualwelcpwuwwxmpy')) {
+      console.log('🗑️ Auto-clearing old URL from localStorage');
+      localStorage.removeItem('desa_supabase_url');
+      localStorage.removeItem('desa_supabase_key');
+    }
+  }
+
   return { url, key, ok: Boolean(url && key) };
 };
 
