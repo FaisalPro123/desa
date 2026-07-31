@@ -33,7 +33,15 @@ function BeritaModal({ item, onClose }) {
         <button className="modal-close" onClick={onClose}><X size={20} /></button>
         {item.gambar && (
           <div className="modal-img">
-            <img src={item.gambar} alt={item.judul} />
+            <img
+              src={item.gambar}
+              alt={item.judul}
+              onError={(e) => {
+                e.target.style.display = 'none';
+                const wrap = e.target.parentElement;
+                if (wrap) wrap.style.display = 'none';
+              }}
+            />
           </div>
         )}
         <div className="modal-content">

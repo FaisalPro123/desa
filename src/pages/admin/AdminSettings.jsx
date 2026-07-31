@@ -1,10 +1,28 @@
 import { useState } from 'react';
-import { Settings, Database, FileCode2, Download, RotateCcw, Copy, Check } from 'lucide-react';
+import { Settings, Database, FileCode2, Download, RotateCcw, Copy, Check, Cloud, Upload } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { getSupabaseStatus } from '../../utils/supabase';
 
 export default function AdminSettings() {
   const appState = useApp();
   const [copied, setCopied] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('');
+
+  const supabaseStatus = getSupabaseStatus();
+
+  const handleSync = async () => {
+    setSyncing(true);
+    setSyncMessage('');
+    try {
+      const result = await appState.forceSync();
+      setSyncMessage(result.message);
+    } catch (error) {
+      setSyncMessage('Error: ' + error.message);
+    }
+    setSyncing(false);
+    setTimeout(() => setSyncMessage(''), 3000);
+  };
 
   const handleExport = () => {
     const data = JSON.stringify(appState, null, 2);
@@ -28,6 +46,19 @@ export default function AdminSettings() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     });
+  };
+
+  const handleSync = async () => {
+    setSyncing(true);
+    setSyncMessage('');
+    try {
+      const result = await appState.forceSync();
+      setSyncMessage(result.message);
+    } catch (error) {
+      setSyncMessage('Error: ' + error.message);
+    }
+    setSyncing(false);
+    setTimeout(() => setSyncMessage(''), 3000);
   };
 
   return (
@@ -109,16 +140,86 @@ export default function AdminSettings() {
         </div>
       </div>
 
+      {/* ── Supabase Sync ── */}
+      {supabaseStatus.isConfigured && (
+        <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #e2e8f0', marginBottom: 20, overflow: 'hidden' }}>
+          <div style={{ padding: '16px 20px', borderBottom: '1px solid #f1f5f9', background: '#f8fafc', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <NumBadge n={3} color="#10b981" />
+            <span style={{ fontWeight: 700, color: '#172033', fontSize: 15 }}>Supabase Cloud Sync</span>
+          </div>
+          <div style={{ padding: '18px 20px' }}>
+            <div style={{ marginBottom: 16 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+                <Cloud size={16} style={{ color: '#10b981' }} />
+                <span style={{ fontWeight: 600, fontSize: 14, color: '#172033' }}>
+                  Status: Terhubung ke {supabaseStatus.url?.replace(/https?:\/\//, '')?.split('.')[0]}
+                </span>
+              </div>
+              <p style={{ margin: 0, fontSize: 13, color: '#64748b', lineHeight: 1.6 }}>
+                Data akan otomatis tersinkronisasi antar perangkat. Gunakan tombol di bawah untuk force sync manual.
+              </p>
+            </div>
+            
+            <button 
+              onClick={handleSync}
+              disabled={syncing}
+              style={{
+                padding: '12px 20px', 
+                borderRadius: 9, 
+                border: 'none', 
+                cursor: syncing ? 'not-allowed' : 'pointer',
+                background: syncing ? '#94a3b8' : '#10b981', 
+                color: '#fff', 
+                fontWeight: 700, 
+                fontSize: 14,
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                gap: 8,
+                opacity: syncing ? 0.6 : 1
+              }}
+            >
+              <Upload size={16} />
+              {syncing ? 'Menyinkronisasi...' : 'Sync ke Cloud'}
+            </button>
+            
+            {syncMessage && (
+              <div style={{ 
+                marginTop: 12, 
+                padding: '10px 14px', 
+                borderRadius: 8, 
+                background: syncMessage.includes('Error') ? '#fef2f2' : '#f0fdf4',
+                border: `1px solid ${syncMessage.includes('Error') ? '#fecaca' : '#bbf7d0'}`,
+                color: syncMessage.includes('Error') ? '#dc2626' : '#16a34a',
+                fontSize: 13
+              }}>
+                {syncMessage}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* ── Catatan ── */}
       <div style={{ background: '#f0f9ff', borderRadius: 14, border: '1px solid #bae6fd', padding: '18px 20px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <Database size={18} style={{ color: '#0284c7' }} />
-          <span style={{ fontWeight: 700, fontSize: 15, color: '#0c4a6e' }}>Tidak Perlu Supabase Lagi</span>
+          <span style={{ fontWeight: 700, fontSize: 15, color: '#0c4a6e' }}>
+            {supabaseStatus.isConfigured ? 'Data Sync Aktif' : 'Mode Offline'}
+          </span>
         </div>
         <p style={{ margin: 0, fontSize: 13, color: '#0369a1', lineHeight: 1.7 }}>
-          Website ini kini berjalan tanpa database eksternal. Semua data sudah tertanam di dalam kode proyek,
-          sehingga saat di-deploy ke Vercel data tetap ada dan tampil — tidak pernah kosong.
-          Perubahan cukup dilakukan di VS Code lalu deploy ulang.
+          {supabaseStatus.isConfigured ? (
+            <>
+              Data website tersinkronisasi antar perangkat melalui Supabase Cloud. 
+              Perubahan yang dilakukan admin akan langsung terlihat di semua device.
+            </>
+          ) : (
+            <>
+              Website berjalan dalam mode offline. Data tersimpan di localStorage browser. 
+              Untuk sinkronisasi antar perangkat, setup credentials Supabase di file .env.local.
+            </>
+          )}
         </p>
       </div>
     </div>

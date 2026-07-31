@@ -1,19 +1,41 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { DEFAULT_STATE, DEFAULT_ACCOUNTS, DATA_VERSION } from '../data/initialData';
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import { DEFAULT_STATE, DEFAULT_ACCOUNTS, DATA_VERSION, getFieldSignatures } from '../data/initialData';
+import {
+  fetchSupabaseState,
+  saveSupabaseState,
+  subscribeSupabaseState,
+  markInitialFetchDone,
+} from '../utils/supabase';
 
 const LS_KEY = 'desa_parakan_state';
-const LS_VERSION = 'v11';
+const LS_VERSION = 'v13';
 
 function loadState() {
   try {
     const raw = localStorage.getItem(LS_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    // Jika versi aplikasi / data file berubah, hapus cache lama
-    // agar data baru dari src/data/initialData.js dipakai.
-    if (parsed.__version !== LS_VERSION || parsed.__dataVersion !== DATA_VERSION) {
+    // Jika versi aplikasi / skema berubah, hapus cache lama.
+    if (parsed.__version !== LS_VERSION) {
       localStorage.removeItem(LS_KEY);
       return null;
+    }
+
+    // Bandingkan signature tiap bagian dengan file data.
+    // Bagian yang berubah di src/data/initialData.js → tanda stale
+    // → nanti dipakai dari file (bukan dari cache).
+    const current = getFieldSignatures();
+    const savedSigs = parsed.__fieldSignatures || {};
+    let needsUpdate = false;
+    for (const key of Object.keys(current)) {
+      if (savedSigs[key] !== current[key]) {
+        needsUpdate = true;
+        delete parsed[key];
+      }
+    }
+    if (needsUpdate) {
+      const refreshed = { ...parsed, __fieldSignatures: current };
+      try { localStorage.setItem(LS_KEY, JSON.stringify(refreshed)); } catch { /* ignore */ }
     }
     return parsed;
   } catch {
@@ -26,6 +48,7 @@ function saveState(state) {
     localStorage.setItem(LS_KEY, JSON.stringify({
       __version: LS_VERSION,
       __dataVersion: DATA_VERSION,
+      __fieldSignatures: getFieldSignatures(),
       theme:     state.theme,
       user:      state.user,
       accounts:  state.accounts,
@@ -117,6 +140,8 @@ const AppContext = createContext(null);
 
 export const AppProvider = ({ children }) => {
   const [state, setState] = useState(buildInitial);
+  // BUG FIX: jangan save ke Supabase sampai initial fetch selesai
+  const readyToSave = useRef(false);
 
   // Sync data-theme attribute with state.theme
   useEffect(() => {
@@ -129,10 +154,63 @@ export const AppProvider = ({ children }) => {
     }
   }, [state.theme]);
 
-  // Persist ke localStorage (data dasar tetap berasal dari file data)
+  // Persist ke localStorage & Supabase (setelah initial fetch)
   useEffect(() => {
     saveState(state);
+    if (readyToSave.current) {
+      saveSupabaseState(state);
+    }
   }, [state]);
+
+  // Initial fetch from Supabase and realtime subscription
+  useEffect(() => {
+    let unsubscribe = null;
+    async function initSupabaseSync() {
+      const remoteState = await fetchSupabaseState();
+
+      if (remoteState && typeof remoteState === 'object' && Object.keys(remoteState).length > 0) {
+        setState(prev => ({
+          ...prev,
+          ...remoteState,
+          // Pastikan akun & auth tidak di-overwrite dari cloud
+          user: prev.user,
+          accounts: prev.accounts,
+          theme: prev.theme,
+          statistik: {
+            ...(prev.statistik || {}),
+            ...(remoteState.statistik || {}),
+          },
+        }));
+      }
+
+      // Setelah fetch selesai (berhasil atau tidak), baru izinkan save
+      readyToSave.current = true;
+      markInitialFetchDone();
+
+      // Mulai realtime subscription
+      unsubscribe = subscribeSupabaseState((updatedRemote) => {
+        if (updatedRemote && typeof updatedRemote === 'object' && Object.keys(updatedRemote).length > 0) {
+          setState(prev => ({
+            ...prev,
+            ...updatedRemote,
+            user: prev.user,
+            accounts: prev.accounts,
+            theme: prev.theme,
+            statistik: {
+              ...(prev.statistik || {}),
+              ...(updatedRemote.statistik || {}),
+            },
+          }));
+        }
+      });
+    }
+
+    initSupabaseSync();
+
+    return () => {
+      if (unsubscribe) unsubscribe();
+    };
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setState(prev => {
@@ -243,6 +321,20 @@ export const AppProvider = ({ children }) => {
   const deletePengajuanSubmission = useCallback((id) =>
     setState(p => ({ ...p, pengajuanSubmissions: p.pengajuanSubmissions.filter(s => s.id!==id) })), []);
 
+  // ── SUPABASE SYNC MANUAL ──────────────────────────────────────────
+  const forceSync = useCallback(async () => {
+    try {
+      // Upload current state ke Supabase
+      const success = await saveSupabaseState(state, true); // force = true
+      if (success) {
+        return { success: true, message: 'Data berhasil disinkronisasi ke cloud' };
+      }
+      return { success: false, message: 'Gagal menyinkronisasi ke cloud' };
+    } catch (error) {
+      return { success: false, message: error.message };
+    }
+  }, [state]);
+
   const value = {
     ...state,
     theme: state.theme || 'light',
@@ -264,6 +356,8 @@ export const AppProvider = ({ children }) => {
     addAlarmDarurat:  (data) => setState(p => ({ ...p, alarmDarurat: [...p.alarmDarurat, { ...data, id: Date.now() }] })),
     updateAlarmDarurat: (id, data) => setState(p => ({ ...p, alarmDarurat: p.alarmDarurat.map(a => a.id === id ? {...a, ...data} : a) })),
     deleteAlarmDarurat: (id) => setState(p => ({ ...p, alarmDarurat: p.alarmDarurat.filter(a => a.id !== id) })),
+    // Supabase sync
+    forceSync,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
