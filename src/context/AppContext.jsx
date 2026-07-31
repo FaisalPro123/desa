@@ -8,7 +8,7 @@ import {
 } from '../utils/supabase';
 
 const LS_KEY = 'desa_parakan_state';
-const LS_VERSION = 'v13';
+const LS_VERSION = 'v14'; // bump untuk clear cache lama - data admin vs user berbeda
 
 function loadState() {
   try {
