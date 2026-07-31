@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Settings, Database, FileCode2, Download, RotateCcw, Copy, Check, Cloud, Upload, Key, Link, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
-import { getSupabaseStatus, setSupabaseCredentials } from '../../utils/supabase';
+import { getSupabaseStatus, setSupabaseCredentials, getSupabaseClient } from '../../utils/supabase';
 
 export default function AdminSettings() {
   const appState = useApp();
@@ -35,7 +35,6 @@ export default function AdminSettings() {
     setTestingConn(true);
     setTestMessage('');
     try {
-      const { getSupabaseClient } = await import('../../utils/supabase');
       const sb = getSupabaseClient();
       if (!sb) {
         setTestMessage('❌ Client tidak terbentuk — pastikan URL dan Key sudah diisi.');
