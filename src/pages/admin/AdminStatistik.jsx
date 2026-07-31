@@ -1,10 +1,8 @@
 import { useState } from 'react';
-import { Save, Plus, Trash2, Download, TrendingUp, Heart, Shield, FileCheck, BarChart2, Users, UserCheck, Database, ExternalLink } from 'lucide-react';
+import { Save, Plus, Trash2, Download, TrendingUp, Heart, Shield, FileCheck, BarChart2, Users, UserCheck } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { exportCsv } from '../../utils/exportCsv';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
-import { getSupabaseStatus, saveSupabaseState } from '../../utils/supabase';
-import { useNavigate } from 'react-router-dom';
 
 function ArrayEditor({ label, data = [], onChange, valueKey = 'value', labelKey = 'label', extraKey, extraLabel }) {
   const add = () => {
@@ -80,13 +78,9 @@ export default function AdminStatistik() {
   const isAdmin = user?.role === 'admin';
   const [form, setForm] = useState({ ...statistik });
   const [saved, setSaved] = useState(false);
-  const navigate = useNavigate();
 
-  const supabaseStatus = getSupabaseStatus();
-
-  const handleSave = async () => {
+  const handleSave = () => {
     updateStatistik(form);
-    await saveSupabaseState({ statistik: form }, true);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
@@ -113,35 +107,10 @@ export default function AdminStatistik() {
           </button>
           {isAdmin && (
             <button className="btn-adm-primary" onClick={handleSave} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 1.25rem', borderRadius: '8px', background: '#6366f1', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer' }}>
-              <Save size={15} /> {saved ? 'Tersimpan & Sinkron!' : 'Simpan & Sync Supabase'}
+              <Save size={15} /> {saved ? 'Tersimpan!' : 'Simpan Perubahan'}
             </button>
           )}
         </div>
-      </div>
-
-      {/* SUPABASE STATUS BANNER */}
-      <div style={{ background: supabaseStatus.isConfigured ? '#f0fdf4' : '#fffbeb', border: `1px solid ${supabaseStatus.isConfigured ? '#bbf7d0' : '#fef3c7'}`, padding: '1rem 1.25rem', borderRadius: '12px', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <Database size={24} style={{ color: supabaseStatus.isConfigured ? '#16a34a' : '#d97706' }} />
-          <div>
-            <div style={{ fontWeight: '700', fontSize: '0.9rem', color: supabaseStatus.isConfigured ? '#15803d' : '#b45309' }}>
-              {supabaseStatus.isConfigured ? '✅ Supabase Terhubung — perubahan tersimpan ke cloud' : '⚠️ Belum terhubung ke Supabase'}
-            </div>
-            <div style={{ fontSize: '0.8rem', color: '#64748b' }}>
-              {supabaseStatus.isConfigured
-                ? 'Data statistik akan sinkron di semua perangkat secara otomatis.'
-                : 'Set VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY di Vercel, atau konfigurasi via halaman Pengaturan.'}
-            </div>
-          </div>
-        </div>
-        {!supabaseStatus.isConfigured && (
-          <button
-            onClick={() => navigate('/admin/settings')}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.45rem 1rem', borderRadius: '8px', background: '#6366f1', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer', fontSize: '0.85rem', whiteSpace: 'nowrap' }}
-          >
-            <ExternalLink size={14} /> Buka Pengaturan Supabase
-          </button>
-        )}
       </div>
 
       {/* Overview Numbers */}

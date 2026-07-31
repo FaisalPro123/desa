@@ -535,7 +535,7 @@ export default function App() {
               />
 
 
-              {/* PENGATURAN SUPABASE */}
+              {/* PENGATURAN DATA */}
 
               <Route
 
