@@ -100,49 +100,41 @@ const Profil = () => {
   );
 
 
-  /* ── education from warga ───────────────────────── */
-  const pendMap = {};
-  warga.forEach(w=>{ const p=w.pendidikan||'Tidak Sekolah'; pendMap[p]=(pendMap[p]||0)+1; });
-  const ORDER_PEND = ['SD','SMP','SMA','Diploma','Sarjana'];
-  const pendData = ORDER_PEND.filter(k=>pendMap[k])
-    .map(k=>({ name:k, value:pendMap[k] }));
+  /* ── education from admin s.pendidikan ───────────────────────── */
+  const pendData = (s.pendidikan || s.pendidikanDetail || []).map(p => ({
+    name: p.label || p.tingkat || '',
+    value: p.value || p.jumlah || 0
+  }));
 
-  /* ── jobs from warga ────────────────────────────── */
-  const jobMap = {};
-  warga.forEach(w=>{ const p=w.pekerjaan||'Lainnya'; jobMap[p]=(jobMap[p]||0)+1; });
-  const jobData = Object.entries(jobMap)
-    .map(([name,value])=>({name,value}))
-    .sort((a,b)=>b.value-a.value).slice(0,8);
+  /* ── jobs from admin s.pekerjaan ────────────────────────────── */
+  const jobData = (s.pekerjaan || s.pekerjaanDetail || []).map(p => ({
+    name: p.label || p.jenis || '',
+    value: p.value || p.jumlah || 0
+  }));
 
-  /* ── religion from warga ────────────────────────── */
+  /* ── religion ────────────────────────── */
   const agamaMap = {};
   warga.forEach(w=>{ const a=w.agama||'Islam'; agamaMap[a]=(agamaMap[a]||0)+1; });
   const agamaData = Object.entries(agamaMap)
     .map(([name,value])=>({name,value}));
 
-  /* ── marital status from warga ──────────────────── */
+  /* ── marital status ──────────────────── */
   const nikahMap = {};
   warga.forEach(w=>{ const sp=w.status_perkawinan||'Belum Menikah'; nikahMap[sp]=(nikahMap[sp]||0)+1; });
   const nikahData = Object.entries(nikahMap)
     .map(([name,value])=>({name,value}));
 
-  /* ── age group bar ──────────────────────────────── */
-  const ageData = [
-    { name:'Anak (<18)',    value:anak },
-    { name:'Dewasa (18-59)', value:dewasa },
-    { name:'Lansia (60+)',  value:lansia },
-  ];
-
-  /* ── pertumbuhan ────────────────────────────────── */
-  const growthBase = s.pertumbuhan && s.pertumbuhan.length
-    ? s.pertumbuhan
+  /* ── age group bar from admin s.usia ──────────────────────── */
+  const ageData = (s.usia && s.usia.length > 0)
+    ? s.usia.map(u => ({ name: u.label, value: u.value }))
     : [
-        { tahun:'2020', jumlah:Math.round(total*.83) },
-        { tahun:'2021', jumlah:Math.round(total*.88) },
-        { tahun:'2022', jumlah:Math.round(total*.92) },
-        { tahun:'2023', jumlah:Math.round(total*.96) },
-        { tahun:'2024', jumlah:total },
+        { name:'Anak (0-14)',    value: anak },
+        { name:'Dewasa (15-64)', value: dewasa },
+        { name:'Lansia (65+)',   value: lansia },
       ];
+
+  /* ── pertumbuhan from admin s.pertumbuhan ────────────────── */
+  const growthBase = (s.pertumbuhan || s.pertumbuhan5Tahun || []);
   const growthData = growthBase.map(g=>({
     tahun: g.tahun,
     'Total Penduduk': g.jumlah,
@@ -151,16 +143,15 @@ const Profil = () => {
   }));
 
   const genderData = [
-  { name: "Laki-laki", value: lk, color: "#3b82f6" },
-  { name: "Perempuan", value: pr, color: "#ec4899" },
-];
+    { name: "Laki-laki", value: lk, color: "#3b82f6" },
+    { name: "Perempuan", value: pr, color: "#ec4899" },
+  ];
 
-  /* ── kelengkapan admin (from s.kelengkapanAdmin) ── */
+  /* ── kelengkapan admin ── */
   const adminData = s.kelengkapanAdmin ? [
-    { name:'KTP',        value:s.kelengkapanAdmin.ktp       },
-    { name:'Kartu Keluarga', value:s.kelengkapanAdmin.kk    },
-    { name:'Akte Lahir', value:s.kelengkapanAdmin.akteLahir },
-    { name:'BPJS',       value:s.kelengkapanAdmin.bpjs      },
+    { name:'KTP',        value:s.kelengkapanAdmin.ktpCount || Math.round(total * 0.98) },
+    { name:'Kartu Keluarga', value:s.kelengkapanAdmin.kkCount || kk },
+    { name:'Akte Lahir', value:s.kelengkapanAdmin.akteCount || Math.round(total * 0.95) },
   ] : [];
 
   /* ── status sosial ──────────────────────────────── */
@@ -173,10 +164,13 @@ const Profil = () => {
 
   /* ── kesehatan ──────────────────────────────────── */
   const kes = s.kesehatan || {};
-  const kesehatanBpjs = [
+  const kesehatanBpjs = s.bpjsComposition ? s.bpjsComposition.map(b => ({
+    name: b.name, value: b.value, color: b.name.includes('Mandiri') ? '#06b6d4' : b.name.includes('KIS') ? '#10b981' : '#ef4444'
+  })) : [
     { name:'BPJS Aktif', value: kes.bpjs||0,   color:'#10b981' },
     { name:'Non BPJS',   value: kes.nonBpjs||0, color:'#ef4444' },
   ];
+
 
   return (
 <>

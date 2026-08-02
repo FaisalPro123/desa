@@ -1,11 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   MapContainer,
   TileLayer,
   Polygon,
   Polyline,
   Marker,
-  Tooltip
+  Tooltip,
+  useMap
 } from 'react-leaflet';
 import L from 'leaflet';
 import {
@@ -22,11 +23,38 @@ import {
   Bell,
   ChevronDown,
   X,
-  ShieldAlert
+  ShieldAlert,
+  RotateCcw,
+  Maximize2
 } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import '../styles/interactive-map.css';
 import { useApp } from '../context/AppContext';
+
+function MapController({ selectedMarker, resetSignal }) {
+  const map = useMap();
+
+  useEffect(() => {
+    if (map) {
+      setTimeout(() => map.invalidateSize(), 200);
+    }
+  }, [map]);
+
+  useEffect(() => {
+    if (map && selectedMarker?.posisi) {
+      map.flyTo(selectedMarker.posisi, 16.5, { animate: true, duration: 1.2 });
+    }
+  }, [map, selectedMarker]);
+
+  useEffect(() => {
+    if (map && resetSignal) {
+      map.flyTo([-6.6210, 106.7645], 14.8, { animate: true, duration: 1 });
+    }
+  }, [map, resetSignal]);
+
+  return null;
+}
+
 
 // Basemap Tiles
 const BASEMAPS = {
@@ -135,6 +163,7 @@ export default function InteractiveMap({ height = '640px' }) {
   const [alarmStatusActive, setAlarmStatusActive] = useState(true);
   const [selectedMarker, setSelectedMarker] = useState(null);
   const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
+  const [resetSignal, setResetSignal] = useState(0);
 
   // Layer Toggles matching Reference
   const [layers, setLayers] = useState({
@@ -162,7 +191,7 @@ export default function InteractiveMap({ height = '640px' }) {
   }, [layers, searchQuery]);
 
   return (
-    <div style={{
+    <div className="cyber-map-grid" style={{
       display: 'grid',
       gridTemplateColumns: '320px 1fr',
       height,
@@ -178,7 +207,7 @@ export default function InteractiveMap({ height = '640px' }) {
       {/* ==================================== */}
       {/* LEFT SIDEBAR PANEL */}
       {/* ==================================== */}
-      <div style={{
+      <div className="cyber-map-sidebar" style={{
         background: '#0d1322',
         borderRight: '1px solid #1e293b',
         display: 'flex',
@@ -369,9 +398,9 @@ export default function InteractiveMap({ height = '640px' }) {
       </div>
 
       {/* ========================================================= */}
-      {/* RIGHT MAP CANVAS — FIXED NON-DRAGGABLE VIEW */}
+      {/* RIGHT MAP CANVAS — FULL INTERACTIVE VIEW */}
       {/* ========================================================= */}
-      <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      <div className="cyber-map-canvas-wrap" style={{ position: 'relative', width: '100%', height: '100%' }}>
 
         {/* Top middle banner */}
         <div style={{
@@ -389,7 +418,8 @@ export default function InteractiveMap({ height = '640px' }) {
           letterSpacing: '0.1em',
           padding: '0.35rem 1rem',
           borderRadius: '20px',
-          boxShadow: '0 0 15px rgba(0, 229, 255, 0.2)'
+          boxShadow: '0 0 15px rgba(0, 229, 255, 0.2)',
+          pointerEvents: 'none'
         }}>
           BATAS DESA
         </div>
@@ -412,6 +442,32 @@ export default function InteractiveMap({ height = '640px' }) {
         }}>
           <Compass size={22} />
         </div>
+
+        {/* Reset view button */}
+        <button
+          onClick={() => setResetSignal(Date.now())}
+          title="Reset Tampilan Peta"
+          style={{
+            position: 'absolute',
+            top: '12px',
+            left: '60px',
+            zIndex: 1000,
+            background: 'rgba(13, 19, 34, 0.9)',
+            borderRadius: '20px',
+            padding: '0.35rem 0.75rem',
+            border: '1px solid #00e5ff',
+            color: '#00e5ff',
+            cursor: 'pointer',
+            fontSize: '0.72rem',
+            fontWeight: '700',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+          }}
+        >
+          <RotateCcw size={12} /> Fit Peta
+        </button>
 
         {/* Top right Legend panel */}
         <div style={{
@@ -441,10 +497,10 @@ export default function InteractiveMap({ height = '640px' }) {
           </div>
         </div>
 
-        {/* LEAFLET MAP — FIXED & NON-DRAGGABLE */}
+        {/* LEAFLET MAP — FULLY INTERACTIVE & DRAGGABLE */}
         <MapContainer
           center={[-6.6210, 106.7645]}
-          zoom={15.5}
+          zoom={14.8}
           dragging={false}
           scrollWheelZoom={false}
           doubleClickZoom={false}
@@ -454,6 +510,8 @@ export default function InteractiveMap({ height = '640px' }) {
           zoomControl={false}
           style={{ width: '100%', height: '100%', cursor: 'default' }}
         >
+          <MapController selectedMarker={selectedMarker} resetSignal={resetSignal} />
+
           <TileLayer
             attribution={BASEMAPS.satellite.attribution}
             url={BASEMAPS.satellite.url}

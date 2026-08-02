@@ -2,7 +2,7 @@ import {
   ArrowRight, Users, TrendingUp, Building2, Newspaper, MapPin, ChevronDown,
   Landmark, Award, BookOpen, Target, Store, Camera, MessageSquare,
   Navigation, Compass, ExternalLink, Wifi, WifiOff, MonitorOff,
-  Send, CheckCircle, AlertCircle, X, ChevronRight
+  Send, CheckCircle, AlertCircle, X, ChevronRight, Sprout
 } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
@@ -132,7 +132,8 @@ const Home = () => {
       <section className="sp-hero" style={{ backgroundImage: `url(${heroDesa})` }}>
         <div className="sp-hero-overlay" />
         <div className="sp-hero-content">
-         
+          
+          <div className="sp-hero-badge"><Sprout size={14} /> Portal Resmi Pemerintahan Desa</div>
           <h1>Selamat Datang di<br /><span>{infoDesa.nama || 'Desa Parakan Ciomas'}</span></h1>
           <p>{infoDesa.kecamatan}, {infoDesa.kota}, {infoDesa.provinsi}</p>
           <div className="sp-hero-btns">
@@ -173,7 +174,7 @@ const Home = () => {
       <section id="profil" className="sp-section sp-alt">
         <div className="sp-container">
           <div className="sp-sec-header">
-           
+            <span className="sp-badge"><Landmark size={14} /> Tentang Desa</span>
             <h2>Profil Desa</h2>
             <p>Informasi lengkap tentang {infoDesa.nama}</p>
           </div>
@@ -228,7 +229,7 @@ const Home = () => {
       <section id="anggota" className="sp-section">
         <div className="sp-container">
           <div className="sp-sec-header">
-            
+            <span className="sp-badge"><Users size={14} /> Struktur Pemerintahan</span>
             <h2>Perangkat Desa</h2>
             <p>Struktur organisasi pemerintahan {infoDesa.nama}</p>
           </div>
@@ -282,6 +283,7 @@ const Home = () => {
       <section id="peta" className="sp-section">
         <div className="sp-container">
           <div className="sp-sec-header">
+            <span className="sp-badge"><MapPin size={14} /> Wilayah Desa</span>
             <h2>Peta Desa Interaktif</h2>
             <p>Peta wilayah administrasi, batas RW, dan fasilitas {infoDesa.nama}</p>
           </div>

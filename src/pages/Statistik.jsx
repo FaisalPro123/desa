@@ -79,12 +79,12 @@ export default function Statistik({ embedded = false }) {
 
   /* ── Pendidikan from real data ──────────────────── */
   const pendidikanData = useMemo(() => {
-    // If statistik has pendidikan array with pct, use directly
-    if (s.pendidikan && s.pendidikan.length > 0) {
-      return s.pendidikan.map((item, i) => ({
+    const list = (s.pendidikan && s.pendidikan.length > 0) ? s.pendidikan : (s.pendidikanDetail || []);
+    if (list.length > 0) {
+      return list.map((item, i) => ({
         label: item.label || item.tingkat || '',
         value: item.value || item.jumlah || 0,
-        pct:   item.pct   || item.persentase || 0,
+        pct:   item.pct   || (total ? Math.round(((item.value||item.jumlah||0) / total) * 100) : 0),
         color: PENDIDIKAN_COLORS[i % PENDIDIKAN_COLORS.length],
       }));
     }
@@ -95,15 +95,16 @@ export default function Statistik({ embedded = false }) {
       label, value, pct: total ? Math.round((value / total) * 100) : 0,
       color: PENDIDIKAN_COLORS[i % PENDIDIKAN_COLORS.length],
     }));
-  }, [s.pendidikan, warga, total]);
+  }, [s.pendidikan, s.pendidikanDetail, warga, total]);
 
   /* ── Pekerjaan from real data ───────────────────── */
   const pekerjaanData = useMemo(() => {
-    if (s.pekerjaan && s.pekerjaan.length > 0) {
-      return s.pekerjaan.map((item, i) => ({
+    const list = (s.pekerjaan && s.pekerjaan.length > 0) ? s.pekerjaan : (s.pekerjaanDetail || []);
+    if (list.length > 0) {
+      return list.map((item, i) => ({
         label: item.label || item.jenis || '',
         value: item.value || item.jumlah || 0,
-        pct:   item.pct   || item.persentase || 0,
+        pct:   item.pct   || (total ? Math.round(((item.value||item.jumlah||0) / total) * 100) : 0),
         color: PEKERJAAN_COLORS[i % PEKERJAAN_COLORS.length],
       }));
     }
@@ -113,11 +114,12 @@ export default function Statistik({ embedded = false }) {
       label, value, pct: total ? Math.round((value / total) * 100) : 0,
       color: PEKERJAAN_COLORS[i % PEKERJAAN_COLORS.length],
     }));
-  }, [s.pekerjaan, warga, total]);
+  }, [s.pekerjaan, s.pekerjaanDetail, warga, total]);
 
   /* ── Growth Data ─────────────────────────────────── */
-  const pertumbuhanData = s.pertumbuhan && s.pertumbuhan.length > 0
-    ? s.pertumbuhan.map(g => ({ tahun: g.tahun, jumlah: g.jumlah }))
+  const listPertumbuhan = (s.pertumbuhan && s.pertumbuhan.length > 0) ? s.pertumbuhan : (s.pertumbuhan5Tahun || []);
+  const pertumbuhanData = listPertumbuhan.length > 0
+    ? listPertumbuhan.map(g => ({ tahun: g.tahun, jumlah: g.jumlah }))
     : [
         { tahun: '2022', jumlah: Math.round(total * 0.75) },
         { tahun: '2023', jumlah: Math.round(total * 0.85) },
@@ -142,15 +144,22 @@ export default function Statistik({ embedded = false }) {
   }));
 
   /* ── BPJS Composition ────────────────────────────── */
-  const bpjsComp = s.bpjs ? [
-    { name: 'Aktif Mandiri', value: s.bpjs.mandiriJiwa || 0, pct: s.bpjs.mandiriPct || 0, color: '#10b981' },
-    { name: 'PBI (KIS)',     value: s.bpjs.pbiJiwa     || 0, pct: s.bpjs.pbiPct     || 0, color: '#06b6d4' },
-    { name: 'Tidak Aktif',  value: s.bpjs.belumJiwa    || 0, pct: s.bpjs.belumPct   || 0, color: '#ef4444' },
-  ] : [
-    { name: 'Aktif KIS',    value: 35, pct: 33, color: '#10b981' },
-    { name: 'Aktif Mandiri',value: 35, pct: 33, color: '#06b6d4' },
-    { name: 'Tidak Aktif',  value: 35, pct: 33, color: '#ef4444' },
-  ];
+  const bpjsComp = s.bpjsComposition && s.bpjsComposition.length > 0
+    ? s.bpjsComposition.map((item, i) => ({
+        name: item.name || item.label || '',
+        value: item.value || 0,
+        pct: item.pct || 0,
+        color: BPJS_COLORS[i % BPJS_COLORS.length]
+      }))
+    : s.bpjs ? [
+        { name: 'Aktif Mandiri', value: s.bpjs.mandiriJiwa || 0, pct: s.bpjs.mandiriPct || 0, color: '#10b981' },
+        { name: 'PBI (KIS)',     value: s.bpjs.pbiJiwa     || 0, pct: s.bpjs.pbiPct     || 0, color: '#06b6d4' },
+        { name: 'Tidak Aktif',  value: s.bpjs.belumJiwa    || 0, pct: s.bpjs.belumPct   || 0, color: '#ef4444' },
+      ] : [
+        { name: 'Aktif KIS',    value: 35, pct: 33, color: '#10b981' },
+        { name: 'Aktif Mandiri',value: 35, pct: 33, color: '#06b6d4' },
+        { name: 'Tidak Aktif',  value: 35, pct: 33, color: '#ef4444' },
+      ];
 
   /* ── Kesehatan Progress List ─────────────────────── */
   const kes = s.kesehatan || {};

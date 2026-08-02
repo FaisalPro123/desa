@@ -1,14 +1,9 @@
-import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { DEFAULT_STATE, DEFAULT_ACCOUNTS, DATA_VERSION, getFieldSignatures } from '../data/initialData';
-import {
-  fetchSupabaseState,
-  saveSupabaseState,
-  subscribeSupabaseState,
-  markInitialFetchDone,
-} from '../utils/supabase';
+import { saveSupabaseState } from '../utils/supabase';
 
 const LS_KEY = 'desa_parakan_state';
-const LS_VERSION = 'v14'; // bump untuk clear cache lama - data admin vs user berbeda
+const LS_VERSION = 'v15'; // v15: data dari file selalu menang; cache browser lama dibuang
 
 function loadState() {
   try {
@@ -140,8 +135,6 @@ const AppContext = createContext(null);
 
 export const AppProvider = ({ children }) => {
   const [state, setState] = useState(buildInitial);
-  // BUG FIX: jangan save ke Supabase sampai initial fetch selesai
-  const readyToSave = useRef(false);
 
   // Sync data-theme attribute with state.theme
   useEffect(() => {
@@ -154,63 +147,10 @@ export const AppProvider = ({ children }) => {
     }
   }, [state.theme]);
 
-  // Persist ke localStorage & Supabase (setelah initial fetch)
+  // Persist ke localStorage (cloud hanya lewat tombol sinkron manual)
   useEffect(() => {
     saveState(state);
-    if (readyToSave.current) {
-      saveSupabaseState(state);
-    }
   }, [state]);
-
-  // Initial fetch from Supabase and realtime subscription
-  useEffect(() => {
-    let unsubscribe = null;
-    async function initSupabaseSync() {
-      const remoteState = await fetchSupabaseState();
-
-      if (remoteState && typeof remoteState === 'object' && Object.keys(remoteState).length > 0) {
-        setState(prev => ({
-          ...prev,
-          ...remoteState,
-          // Pastikan akun & auth tidak di-overwrite dari cloud
-          user: prev.user,
-          accounts: prev.accounts,
-          theme: prev.theme,
-          statistik: {
-            ...(prev.statistik || {}),
-            ...(remoteState.statistik || {}),
-          },
-        }));
-      }
-
-      // Setelah fetch selesai (berhasil atau tidak), baru izinkan save
-      readyToSave.current = true;
-      markInitialFetchDone();
-
-      // Mulai realtime subscription
-      unsubscribe = subscribeSupabaseState((updatedRemote) => {
-        if (updatedRemote && typeof updatedRemote === 'object' && Object.keys(updatedRemote).length > 0) {
-          setState(prev => ({
-            ...prev,
-            ...updatedRemote,
-            user: prev.user,
-            accounts: prev.accounts,
-            theme: prev.theme,
-            statistik: {
-              ...(prev.statistik || {}),
-              ...(updatedRemote.statistik || {}),
-            },
-          }));
-        }
-      });
-    }
-
-    initSupabaseSync();
-
-    return () => {
-      if (unsubscribe) unsubscribe();
-    };
-  }, []);
 
   const toggleTheme = useCallback(() => {
     setState(prev => {
