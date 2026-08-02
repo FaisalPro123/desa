@@ -80,16 +80,25 @@ export default function AdminStatistik() {
   const [saved, setSaved] = useState(false);
 
   const handleSave = () => {
-    updateStatistik(form);
+    const updatedForm = {
+      ...form,
+      pertumbuhan: form.pertumbuhan || form.pertumbuhan5Tahun,
+      pertumbuhan5Tahun: form.pertumbuhan || form.pertumbuhan5Tahun,
+      pendidikan: form.pendidikan || form.pendidikanDetail,
+      pendidikanDetail: form.pendidikan || form.pendidikanDetail,
+      pekerjaan: form.pekerjaan || form.pekerjaanDetail,
+      pekerjaanDetail: form.pekerjaan || form.pekerjaanDetail,
+    };
+    updateStatistik(updatedForm);
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
 
   const exportAll = () => {
     const rows = [
-      ...(form.pendidikanDetail || []).map(r => ({ ...r, kategori: 'Pendidikan' })),
-      ...(form.pekerjaanDetail  || []).map(r => ({ ...r, kategori: 'Pekerjaan'  })),
-      ...(form.pertumbuhan5Tahun || []).map(r => ({ ...r, kategori: 'Pertumbuhan' })),
+      ...(form.pendidikan || form.pendidikanDetail || []).map(r => ({ ...r, kategori: 'Pendidikan' })),
+      ...(form.pekerjaan  || form.pekerjaanDetail  || []).map(r => ({ ...r, kategori: 'Pekerjaan'  })),
+      ...(form.pertumbuhan || form.pertumbuhan5Tahun || []).map(r => ({ ...r, kategori: 'Pertumbuhan' })),
     ];
     exportCsv(rows, 'statistik_desa');
   };
@@ -147,21 +156,21 @@ export default function AdminStatistik() {
           {isAdmin && (
             <ArrayEditor
               label="Data Pertumbuhan (Tahun & Jumlah)"
-              data={form.pertumbuhan5Tahun || [
-                { tahun: 'Tahun 2020', jumlah: 5120 },
-                { tahun: 'Tahun 2021', jumlah: 5290 },
-                { tahun: 'Tahun 2022', jumlah: 5480 },
-                { tahun: 'Tahun 2023', jumlah: 5650 },
-                { tahun: 'Tahun 2024', jumlah: 5840 }
+              data={form.pertumbuhan || form.pertumbuhan5Tahun || [
+                { tahun: '2022', jumlah: 8200 },
+                { tahun: '2023', jumlah: 9450 },
+                { tahun: '2024', jumlah: 10800 },
+                { tahun: '2025', jumlah: 12100 },
+                { tahun: '2026', jumlah: 13645 }
               ]}
-              onChange={v => setForm({ ...form, pertumbuhan5Tahun: v })}
+              onChange={v => setForm({ ...form, pertumbuhan: v, pertumbuhan5Tahun: v })}
               valueKey="jumlah"
               labelKey="tahun"
             />
           )}
           <div style={{ width: '100%', height: 180 }}>
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={form.pertumbuhan5Tahun || []} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
+              <BarChart data={form.pertumbuhan || form.pertumbuhan5Tahun || []} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                 <XAxis dataKey="tahun" tick={{ fontSize: 11 }} />
                 <YAxis tick={{ fontSize: 11 }} />
@@ -177,15 +186,15 @@ export default function AdminStatistik() {
           {isAdmin && (
             <ArrayEditor
               label="Tingkat Pendidikan (Nama, Jumlah, Persen)"
-              data={form.pendidikanDetail || [
-                { label: 'SD / Sederajat', value: 1250, pct: 23 },
-                { label: 'SMP / Sederajat', value: 1180, pct: 22 },
-                { label: 'SMA / Sederajat', value: 1520, pct: 28 },
-                { label: 'Diploma (D1-D3)', value: 410, pct: 8 },
-                { label: 'Sarjana (S1)', value: 880, pct: 16 },
-                { label: 'Pascasarjana (S2/S3)', value: 220, pct: 4 }
+              data={form.pendidikan || form.pendidikanDetail || [
+                { label: 'D1 – D3', value: 2592, pct: 19.0 },
+                { label: 'SMA / SMK', value: 2415, pct: 17.7 },
+                { label: 'SD / Sederajat', value: 2333, pct: 17.1 },
+                { label: 'S1 / D4', value: 2074, pct: 15.2 },
+                { label: 'SMP / Sederajat', value: 2074, pct: 15.2 },
+                { label: 'Belum / Tidak Sekolah', value: 1897, pct: 13.9 }
               ]}
-              onChange={v => setForm({ ...form, pendidikanDetail: v })}
+              onChange={v => setForm({ ...form, pendidikan: v, pendidikanDetail: v })}
               valueKey="value"
               extraKey="pct"
               extraLabel="Persen %"
@@ -201,15 +210,15 @@ export default function AdminStatistik() {
           {isAdmin && (
             <ArrayEditor
               label="Mata Pencaharian (Nama, Jumlah, Persen)"
-              data={form.pekerjaanDetail || [
-                { label: 'Petani / Buruh Tani', value: 1400, pct: 24 },
-                { label: 'Pedagang & UMKM', value: 890, pct: 15 },
-                { label: 'Karyawan Swasta', value: 1110, pct: 19 },
-                { label: 'Wiraswasta / Jasa', value: 720, pct: 12 },
-                { label: 'PNS / TNI / Polri', value: 285, pct: 5 },
-                { label: 'Ibu Rumah Tangga / Lainnya', value: 1435, pct: 25 }
+              data={form.pekerjaan || form.pekerjaanDetail || [
+                { label: 'Karyawan Swasta', value: 3465, pct: 25.4 },
+                { label: 'Wiraswasta / UMKM', value: 3111, pct: 22.8 },
+                { label: 'Petani & Peternak', value: 2524, pct: 18.5 },
+                { label: 'Buruh Harian Lepas', value: 1937, pct: 14.2 },
+                { label: 'PNS / TNI / Polri', value: 1378, pct: 10.1 },
+                { label: 'Jasa & Lainnya', value: 1230, pct: 9.0 }
               ]}
-              onChange={v => setForm({ ...form, pekerjaanDetail: v })}
+              onChange={v => setForm({ ...form, pekerjaan: v, pekerjaanDetail: v })}
               valueKey="value"
               extraKey="pct"
               extraLabel="Persen %"
@@ -224,9 +233,9 @@ export default function AdminStatistik() {
             <ArrayEditor
               label="Komposisi BPJS (Kategori, Jumlah Warga, Persen)"
               data={form.bpjsComposition || [
-                { name: 'Aktif KIS', value: 35, pct: 33 },
-                { name: 'Aktif Mandiri', value: 35, pct: 33 },
-                { name: 'Tidak Aktif', value: 35, pct: 33 }
+                { name: 'Aktif KIS', value: form.bpjs?.pbiJiwa || 4571, pct: form.bpjs?.pbiPct || 33.5 },
+                { name: 'Aktif Mandiri', value: form.bpjs?.mandiriJiwa || 4666, pct: form.bpjs?.mandiriPct || 34.2 },
+                { name: 'Tidak Aktif', value: form.bpjs?.belumJiwa || 4408, pct: form.bpjs?.belumPct || 32.3 }
               ]}
               onChange={v => setForm({ ...form, bpjsComposition: v })}
               valueKey="value"
@@ -240,3 +249,4 @@ export default function AdminStatistik() {
     </div>
   );
 }
+

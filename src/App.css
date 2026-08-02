@@ -32,9 +32,9 @@ html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 body {
   font-family: var(--font-body, 'Inter', system-ui, sans-serif);
   color: var(--dark);
-  background-color: #f0f2f8;
+  background-color: #f2f6f3;
   background-image:
-    radial-gradient(circle at 1px 1px, rgba(99,102,241,0.08) 1px, transparent 0);
+    radial-gradient(circle at 1px 1px, rgba(16, 185, 129, 0.08) 1px, transparent 0);
   background-size: 28px 28px;
   line-height: 1.6; font-size: 16px;
   -webkit-font-smoothing: antialiased;
@@ -47,6 +47,66 @@ input, select, textarea { font-family: var(--font-body, inherit); }
 
 .app { min-height: 100vh; display: flex; flex-direction: column; position: relative; }
 .main-content { flex: 1; position: relative; z-index: 1; }
+
+/* ── AMBIENT VILLAGE DECOR ── */
+.bg-ambient-decor {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.bg-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.45;
+  transition: all 0.5s ease;
+}
+
+.bg-blob-nature-1 {
+  top: -10%;
+  left: -5%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.25) 0%, rgba(52, 211, 153, 0.05) 70%);
+}
+
+.bg-blob-nature-2 {
+  top: 40%;
+  right: -10%;
+  width: 45vw;
+  height: 45vw;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.18) 0%, rgba(251, 191, 36, 0.03) 70%);
+}
+
+.bg-blob-nature-3 {
+  bottom: -10%;
+  left: 20%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, rgba(16, 185, 129, 0.02) 70%);
+}
+
+.bg-mountain-silhouette {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 250px;
+  color: #10b981;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.bg-nature-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
 
 /* ══════════════════════════════════════════
    NAVBAR — MODERN & CLEAN
@@ -169,13 +229,17 @@ input, select, textarea { font-family: var(--font-body, inherit); }
    DARK MODE OVERRIDES
    ══════════════════════════════════════════ */
 [data-theme="dark"], body.dark-mode {
-  background-color: #0b0f19 !important;
+  background-color: #0b1120 !important;
   color: #f1f5f9 !important;
-  background-image: radial-gradient(circle at 1px 1px, rgba(99, 102, 241, 0.15) 1px, transparent 0) !important;
+  background-image: radial-gradient(circle at 1px 1px, rgba(16, 185, 129, 0.15) 1px, transparent 0) !important;
+}
+
+[data-theme="dark"] .profil-page {
+  background: #0b1120 !important;
 }
 
 [data-theme="dark"] .nb--solid {
-  background: rgba(11, 15, 25, 0.96) !important;
+  background: rgba(11, 17, 32, 0.96) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
 
@@ -184,6 +248,8 @@ input, select, textarea { font-family: var(--font-body, inherit); }
   border-color: rgba(255, 255, 255, 0.08) !important;
 }
 
+[data-theme="dark"] .pc,
+[data-theme="dark"] .sw,
 [data-theme="dark"] .sp-stat-card,
 [data-theme="dark"] .sp-aparat-card,
 [data-theme="dark"] .sp-berita-card,
@@ -197,11 +263,53 @@ input, select, textarea { font-family: var(--font-body, inherit); }
 [data-theme="dark"] .modal-box,
 [data-theme="dark"] .stat-card,
 [data-theme="dark"] .admin-card,
-[data-theme="dark"] .w-card {
-  background: #151c2c !important;
+[data-theme="dark"] .w-card,
+[data-theme="dark"] .member-card {
+  background: #152033 !important;
   color: #f1f5f9 !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+[data-theme="dark"] .id-item,
+[data-theme="dark"] .sw-head,
+[data-theme="dark"] .koor-box,
+[data-theme="dark"] .peta-fbar,
+[data-theme="dark"] .pfbtn,
+[data-theme="dark"] .peta-leg {
+  background: #1e293b !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .id-item p,
+[data-theme="dark"] .sw-val,
+[data-theme="dark"] .koor-box span,
+[data-theme="dark"] .misi-block h3,
+[data-theme="dark"] .member-body h3 {
+  color: #ffffff !important;
+}
+
+[data-theme="dark"] .id-item label,
+[data-theme="dark"] .sw-label,
+[data-theme="dark"] .koor-box strong,
+[data-theme="dark"] .sejarah-text,
+[data-theme="dark"] .misi-list li,
+[data-theme="dark"] .leg-item {
+  color: #94a3b8 !important;
+}
+
+[data-theme="dark"] .visi-box {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(139, 92, 246, 0.15)) !important;
+  border-color: rgba(99, 102, 241, 0.3) !important;
+}
+
+[data-theme="dark"] .visi-text {
+  color: #e2e8f0 !important;
+}
+
+[data-theme="dark"] .sw-row {
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
 }
 
 [data-theme="dark"] .sp-sec-header h2,
@@ -254,6 +362,7 @@ input, select, textarea { font-family: var(--font-body, inherit); }
   background: #070a12 !important;
   border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
 }
+
 
 /* ══════════════════════════════════════════
    SINGLE PAGE STRUCTURE

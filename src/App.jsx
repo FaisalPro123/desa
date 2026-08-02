@@ -216,23 +216,12 @@ export default function App() {
             />
 
 
-            {/* ANGGOTA / APARAT DESA */}
-
+            {/* ANGGOTA (REDIRECT TO PROFIL) */}
             <Route
-
               path="/anggota"
-
-              element={
-
-                <PublicLayout>
-
-                  <Anggota />
-
-                </PublicLayout>
-
-              }
-
+              element={<Navigate to="/profil" replace />}
             />
+
 
 
             {/* STATISTIK */}

@@ -3,7 +3,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 
 const MENU = [
   { id: 'profil',    label: 'Profil' },
-  { id: 'anggota',   label: 'Anggota' },
   { id: 'statistik', label: 'Statistik' },
   { id: 'peta',      label: 'Peta' },
   { id: 'berita',    label: 'Berita' },

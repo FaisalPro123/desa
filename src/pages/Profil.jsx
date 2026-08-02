@@ -2,11 +2,12 @@ import {
   MapPin, Users, Calendar, Award, BookOpen, Target, Landmark,
   Maximize2, Map, Building2, Camera, TrendingUp, BarChart3,
   GraduationCap, Heart, Briefcase, Home, Activity, UserCheck,
-  Baby, Layers, ShieldCheck, Droplets
+  Baby, Layers, ShieldCheck, Droplets, Mail, Phone, UserX
 } from 'lucide-react';
 import PageHeaderPhoto from '../components/PageHeaderPhoto';
 import { useApp } from '../context/AppContext';
 import InteractiveMap from '../components/InteractiveMap';
+
 import {
   BarChart, Bar, PieChart as RechartsPie, Pie, Cell,
   ResponsiveContainer, Legend, Tooltip, XAxis, YAxis,
@@ -79,20 +80,25 @@ const MiniStat = ({ label, value, color, icon }) => (
    MAIN COMPONENT
 ═══════════════════════════════════════════════════════ */
 const Profil = () => {
-  const { infoDesa, statistik, warga } = useApp();
+  const { infoDesa, statistik, warga, aparat } = useApp();
   const d = infoDesa || {};
   const s = statistik || {};
 
-  /* ── derive stats from warga sample ─────────────── */
-  const total   = warga.length || s.totalPenduduk || 0;
-  const lk      = warga.filter(w=>w.jenis_kelamin==='Laki-laki').length   || s.lakiLaki  || 0;
-  const pr      = warga.filter(w=>w.jenis_kelamin==='Perempuan').length   || s.perempuan || 0;
+  /* ── derive stats: prioritaskan data statistik admin s ─────────────── */
+  const total   = s.totalPenduduk || warga.length || 0;
+  const lk      = s.lakiLaki  || warga.filter(w=>w.jenis_kelamin==='Laki-laki').length   || 0;
+  const pr      = s.perempuan || warga.filter(w=>w.jenis_kelamin==='Perempuan').length   || 0;
   const curYear = new Date().getFullYear();
   const getAge  = w => curYear - parseInt(w.tanggal_lahir?.split('-')[0]||'1990');
-  const anak    = warga.filter(w=>getAge(w)<18).length;
-  const dewasa  = warga.filter(w=>getAge(w)>=18&&getAge(w)<60).length;
-  const lansia  = warga.filter(w=>getAge(w)>=60).length;
+  const anak    = s.usia?.find(u=>u.label?.includes('0-14'))?.value || warga.filter(w=>getAge(w)<18).length;
+  const dewasa  = s.usia?.find(u=>u.label?.includes('15-64'))?.value || warga.filter(w=>getAge(w)>=18&&getAge(w)<60).length;
+  const lansia  = s.usia?.find(u=>u.label?.includes('65+'))?.value || warga.filter(w=>getAge(w)>=60).length;
   const kk      = s.kk || Math.floor(total/4);
+
+  const sortedAparat = [...(aparat || [])].sort(
+    (a, b) => (a.rank || a.urutan || 99) - (b.rank || b.urutan || 99)
+  );
+
 
   /* ── education from warga ───────────────────────── */
   const pendMap = {};
@@ -316,6 +322,78 @@ const Profil = () => {
             <p className="sejarah-text">{d.sejarah||'-'}</p>
           </div>
         </div>
+
+        {/* PERANGKAT DESA / ANGGOTA */}
+        <div className="pc" id="perangkat-desa">
+          <SecHead
+            icon={<Users size={18}/>}
+            title="Perangkat Desa"
+            sub="Struktur organisasi & aparat pemerintah desa Parakan Ciomas"
+            color="#8b5cf6"
+          />
+          <div style={{padding:'22px'}}>
+            {sortedAparat.length === 0 ? (
+              <div style={{textAlign:'center', padding:'2rem', color:'#64748b'}}>
+                <UserX size={40} style={{marginBottom:'0.5rem', opacity:0.5}} />
+                <p>Data perangkat desa belum tersedia.</p>
+              </div>
+            ) : (
+              <div className="members-grid" style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(240px, 1fr))', gap:'1.25rem'}}>
+                {sortedAparat.map((m, idx) => {
+                  const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+                  const color = COLORS[idx % COLORS.length];
+                  return (
+                    <div key={m.id} className="member-card" style={{background:'#fff', borderRadius:14, border:'1px solid #e2e8f0', overflow:'hidden', boxShadow:'0 3px 12px rgba(0,0,0,0.04)', display:'flex', flexDirection:'column'}}>
+                      <div style={{position:'relative', width:'100%', height:200, background:color, overflow:'hidden'}}>
+                        {m.foto ? (
+                          <img
+                            src={m.foto}
+                            alt={m.nama}
+                            style={{width:'100%', height:'100%', objectFit:'cover'}}
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          />
+                        ) : (
+                          <div style={{display:'flex', alignItems:'center', justifyContent:'center', height:'100%', fontSize:'2.5rem', fontWeight:800, color:'#fff'}}>
+                            {(m.nama || 'A')[0].toUpperCase()}
+                          </div>
+                        )}
+                        <span style={{position:'absolute', bottom:10, left:10, right:10, background:'rgba(15,23,42,0.85)', backdropFilter:'blur(4px)', color:'#fff', fontSize:11, fontWeight:700, padding:'4px 10px', borderRadius:20, textAlign:'center'}}>
+                          {m.jabatan}
+                        </span>
+                      </div>
+                      <div style={{padding:16, flex:1, display:'flex', flexDirection:'column', justifyContent:'space-between'}}>
+                        <div>
+                          <h4 style={{margin:'0 0 4px', fontSize:14, fontWeight:700, color:'#0f172a'}}>{m.nama}</h4>
+                          <p style={{margin:0, fontSize:12, color, fontWeight:600}}>{m.jabatan}</p>
+                        </div>
+                        <div style={{marginTop:12, paddingTop:10, borderTop:'1px solid #f1f5f9', display:'flex', flexDirection:'column', gap:6, fontSize:11, color:'#64748b'}}>
+                          {m.email && (
+                            <div style={{display:'flex', alignItems:'center', gap:6}}>
+                              <Mail size={12} style={{color}} />
+                              <span style={{overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap'}}>{m.email}</span>
+                            </div>
+                          )}
+                          {m.telp && (
+                            <div style={{display:'flex', alignItems:'center', gap:6}}>
+                              <Phone size={12} style={{color}} />
+                              <span>{m.telp}</span>
+                            </div>
+                          )}
+                          {m.nip && (
+                            <div style={{fontSize:10, color:'#94a3b8', marginTop:2}}>
+                              NIP: {m.nip}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+
 
 
         {/* ══════════════════════════════════════════════
