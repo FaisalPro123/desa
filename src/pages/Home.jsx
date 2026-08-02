@@ -229,7 +229,7 @@ const Home = () => {
       <section id="anggota" className="sp-section">
         <div className="sp-container">
           <div className="sp-sec-header">
-            <span className="sp-badge"><Users size={14} /> Struktur Pemerintahan</span>
+           
             <h2>Perangkat Desa</h2>
             <p>Struktur organisasi pemerintahan {infoDesa.nama}</p>
           </div>
@@ -283,7 +283,7 @@ const Home = () => {
       <section id="peta" className="sp-section">
         <div className="sp-container">
           <div className="sp-sec-header">
-            <span className="sp-badge"><MapPin size={14} /> Wilayah Desa</span>
+         
             <h2>Peta Desa Interaktif</h2>
             <p>Peta wilayah administrasi, batas RW, dan fasilitas {infoDesa.nama}</p>
           </div>
