@@ -1,11 +1,10 @@
 import {
-  ArrowRight, Users, TrendingUp, Building2, Newspaper, MapPin, ChevronDown,
+  ArrowRight, Users, Building2, Newspaper, MapPin, ChevronDown,
   Landmark, Award, BookOpen, Target, Store, Camera, MessageSquare,
-  Navigation, Compass, ExternalLink, Wifi, WifiOff, MonitorOff,
+  Navigation, Wifi, WifiOff, MonitorOff,
   Send, CheckCircle, AlertCircle, X, ChevronRight, Sprout
 } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
-import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
 import { useApp } from '../context/AppContext';
 import InteractiveMap from '../components/InteractiveMap';
 import Statistik from './Statistik';
@@ -97,24 +96,6 @@ const Home = () => {
     if (statsRef.current) obs.observe(statsRef.current);
     return () => obs.disconnect();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const genderData = [
-    { name: 'Laki-laki', value: statistik.lakiLaki || 0, color: '#6366f1' },
-    { name: 'Perempuan', value: statistik.perempuan || 0, color: '#ec4899' },
-  ];
-  const pendidikanData = (statistik.pendidikan || []).map((it, i) => ({
-    name: it.tingkat || it.label, value: it.jumlah ?? it.value ?? 0,
-    color: ['#8b5cf6','#6366f1','#3b82f6','#06b6d4','#10b981','#f59e0b'][i % 6],
-  }));
-  const pekerjaanData = (statistik.pekerjaan || []).map((it, i) => ({
-    name: it.jenis || it.label, value: it.jumlah ?? it.value ?? 0,
-    color: ['#f59e0b','#ef4444','#ec4899','#a855f7','#6366f1','#14b8a6'][i % 6],
-  }));
-
-  const lat = infoDesa.koordinat?.lat || -6.5621;
-  const lng = infoDesa.koordinat?.lng || 106.7831;
-  const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${lng-0.015},${lat-0.015},${lng+0.015},${lat+0.015}&layer=mapnik&marker=${lat},${lng}`;
-  const gmapUrl = `https://www.google.com/maps?q=${lat},${lng}`;
 
   const handlePengaduan = (e) => {
     e.preventDefault();

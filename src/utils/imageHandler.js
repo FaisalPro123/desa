@@ -125,6 +125,6 @@ export async function handleImageUpload(file, maxWidth = 1200, maxHeight = 1200)
     const base64 = await compressImage(file, maxWidth, maxHeight, 0.8);
     return base64;
   } catch (error) {
-    throw new Error(`Image processing failed: ${error.message}`);
+    throw new Error(`Image processing failed: ${error.message}`, { cause: error });
   }
 }

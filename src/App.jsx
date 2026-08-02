@@ -28,8 +28,6 @@ import Home from './pages/Home';
 
 import Profil from './pages/Profil';
 
-import Anggota from './pages/Anggota';
-
 import Statistik from './pages/Statistik';
 
 import Berita from './pages/Berita';

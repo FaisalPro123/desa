@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Upload, X, Check, AlertCircle } from 'lucide-react';
 import { handleImageUpload } from '../utils/imageHandler';
 
@@ -15,6 +15,8 @@ export default function ImageUploader({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [preview, setPreview] = useState(currentImage);
+  const uploaderId = useId();
+  const editId = useId();
 
   const handleFileChange = async (e) => {
     const file = e.target.files?.[0];
@@ -78,10 +80,10 @@ export default function ImageUploader({
             accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={handleFileChange}
             disabled={uploading}
-            id={`uploader-${Math.random()}`}
+            id={uploaderId}
             style={{ display: 'none' }}
           />
-          <label htmlFor={`uploader-${Math.random()}`} className="uploader-drop-label">
+          <label htmlFor={uploaderId} className="uploader-drop-label">
             <Upload size={28} />
             <span>Click atau drag gambar di sini</span>
             <small>JPG, PNG, WebP, GIF (Max 5MB)</small>
@@ -107,7 +109,7 @@ export default function ImageUploader({
       {/* Edit Button */}
       {preview && (
         <div className="uploader-actions">
-          <label htmlFor={`uploader-edit-${Math.random()}`} className="uploader-edit-btn">
+          <label htmlFor={editId} className="uploader-edit-btn">
             Ubah Gambar
           </label>
           <input
@@ -115,7 +117,7 @@ export default function ImageUploader({
             accept="image/jpeg,image/png,image/webp,image/gif"
             onChange={handleFileChange}
             disabled={uploading}
-            id={`uploader-edit-${Math.random()}`}
+            id={editId}
             style={{ display: 'none' }}
           />
         </div>

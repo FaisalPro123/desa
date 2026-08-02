@@ -50,3 +50,6 @@ Thumbs.db
 # Backup files
 *.bak
 *~
+
+# Sinkronisasi data (watch:data state)
+scripts/.watch-state.json

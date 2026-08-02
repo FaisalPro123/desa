@@ -183,9 +183,6 @@ export default function Statistik({ embedded = false }) {
     { label: '65+ Tahun',   value: Math.round(total * 0.11) },
   ];
 
-  /* ── Infra ───────────────────────────────────────── */
-  const infra = s.infrastruktur || { sekolah: 12, puskesmas: 2, posyandu: 8, balaiDesa: 1 };
-
   const desaName = infoDesa.nama || 'Desa Parakan Ciomas';
 
   return (

@@ -16,10 +16,13 @@
 //  1. Edit data lewat halaman admin → tersimpan otomatis ke cloud.
 //  2. Web (localhost & Vercel) menampilkan perubahan secara realtime.
 //
-//  DARI ADMIN (BROWSER) → FILE VS CODE:
-//  1. Di terminal VS Code jalankan: npm run pull:data
-//  2. Data cloud (hasil edit admin) ditulis ke file ini.
-//  3. Commit & push agar Vercel deploy ikut update.
+//  DARI ADMIN (BROWSER) → FILE VS CODE (OTOMATIS):
+//  1. Di terminal VS Code jalankan: npm run watch:data (biarkan terbuka)
+//  2. Setiap kali data diubah lewat halaman admin, file ini ikut
+//     diperbarui secara otomatis — tanpa perlu perintah manual.
+//  3. Setelah selesai: tekan Ctrl+C lalu commit & push agar Vercel
+//     deploy ikut menampilkan data terbaru.
+//     Alternatif manual (sekali jalan): npm run pull:data
 //
 //  CATATAN:
 //  - Untuk gambar, cukup ganti string URL-nya dengan link GAMBAR
@@ -31,8 +34,6 @@
 
 // (opsional, tidak wajib diubah lagi — sistem signature otomatis)
 export const DATA_VERSION = 6;
-
-const SITI_FOTO_URL = new URL('../assets/image.png', import.meta.url).href;
 
 // 100 warga (50 perempuan, 50 laki-laki) — di-generate otomatis
 const generateWarga = () => {

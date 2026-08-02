@@ -10,7 +10,6 @@ const PengajuanDokumen = () => {
   });
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
-  const [showList, setShowList] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();

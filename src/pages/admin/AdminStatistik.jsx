@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Save, Plus, Trash2, Download, TrendingUp, Heart, Shield, FileCheck, BarChart2, Users, UserCheck } from 'lucide-react';
+import { Save, Plus, Trash2, Download, TrendingUp, Heart, Shield, BarChart2, Users, UserCheck } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { exportCsv } from '../../utils/exportCsv';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line, CartesianGrid } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 function ArrayEditor({ label, data = [], onChange, valueKey = 'value', labelKey = 'label', extraKey, extraLabel }) {
   const add = () => {

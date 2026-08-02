@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings, Database, FileCode2, Download, RotateCcw, Copy, Check, Cloud, Upload, Key, Link, AlertTriangle, CheckCircle } from 'lucide-react';
+import { Settings, Database, FileCode2, Download, RotateCcw, Copy, Check, Upload, Key, Link, AlertTriangle, CheckCircle } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { getSupabaseStatus, setSupabaseCredentials, getSupabaseClient } from '../../utils/supabase';
 
@@ -312,14 +312,17 @@ export default function AdminSettings() {
             </div>
             <p style={{ margin: 0, fontSize: 13, color: '#166534', lineHeight: 1.6 }}>
               Browser tidak bisa menulis langsung ke file di komputer Anda. Untuk menarik perubahan admin dari cloud ke{' '}
-              <code style={{ background: '#dcfce7', padding: '1px 5px', borderRadius: 5 }}>initialData.js</code>,
-              buka terminal di VS Code lalu jalankan:
+              <code style={{ background: '#dcfce7', padding: '1px 5px', borderRadius: 5 }}>initialData.js</code>{' '}
+              secara <strong>otomatis</strong>, buka terminal di VS Code lalu jalankan dan biarkan terbuka:
               <br />
               <code style={{ display: 'inline-block', marginTop: 6, background: '#052e16', color: '#bbf7d0', padding: '6px 10px', borderRadius: 6, fontWeight: 700 }}>
-                npm run pull:data
+                npm run watch:data
               </code>
               <br />
-              Lalu commit &amp; push agar Vercel deploy ikut ter-update.
+              Setiap edit di halaman ini langsung ditulis ke file. Setelah selesai tekan Ctrl+C, lalu commit &amp; push agar Vercel deploy ikut ter-update.
+              <br />
+              <span style={{ opacity: 0.8 }}>Alternatif manual (sekali jalan):{' '}</span>
+              <code style={{ background: '#dcfce7', padding: '1px 5px', borderRadius: 5 }}>npm run pull:data</code>
             </p>
           </div>
           <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 10, padding: '12px 16px', marginTop: 14 }}>

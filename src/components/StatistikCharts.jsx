@@ -26,23 +26,12 @@ const COLORS = [
 ];
 
 export default function StatistikCharts({
-  total,
   lk,
   pr,
-  anak,
-  dewasa,
-  lansia,
-  kk,
   growthData,
   pendData,
   jobData,
-  ageData,
-  agamaData,
-  nikahData,
-  adminData,
-  sosialData,
-  kesehatanBpjs,
-  statistik
+  ageData
 }) {
 
   const genderData = [

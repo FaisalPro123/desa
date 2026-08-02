@@ -24,8 +24,7 @@ import {
   ChevronDown,
   X,
   ShieldAlert,
-  RotateCcw,
-  Maximize2
+  RotateCcw
 } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
 import '../styles/interactive-map.css';
@@ -65,7 +64,7 @@ const BASEMAPS = {
   }
 };
 
-export const MAP_CATEGORIES = [
+const MAP_CATEGORIES = [
   { id: 'alarm', label: 'Titik Alarm Warga', color: '#ff3b30', icon: AlertTriangle },
   { id: 'asset', label: 'Aset Desa', color: '#007aff', icon: Building2 },
   { id: 'lapangan', label: 'Lapangan', color: '#34c759', icon: Trees },

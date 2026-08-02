@@ -571,9 +571,9 @@ export default function AdminPeta() {
                     </td>
 
                     <td>
-                      {new Date(
-                        a.tanggal || Date.now()
-                      ).toLocaleString('id-ID')}
+                      {a.tanggal
+                        ? new Date(a.tanggal).toLocaleString('id-ID')
+                        : '-'}
                     </td>
 
                     {isAdmin && (

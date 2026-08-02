@@ -18,8 +18,6 @@ export default function AdminCctv() {
 
   const add = () => setList(prev => [...prev, { id: Date.now(), lokasi:'Lokasi Baru', url:'', status:'nonaktif' }]);
 
-  const setField = (id, key, val) => setList(prev => prev.map(c => c.id === id ? { ...c, [key]: val } : c));
-
   const startEdit = (cam) => {
     setEditingId(cam.id);
     setEditForm({ lokasi: cam.lokasi, url: cam.url || '' });
