@@ -5,18 +5,28 @@
 //  SEMUA teks, gambar, dan angka yang tampil di website (halaman user
 //  maupun halaman admin) diambil dari file ini.
 //
-//  CARA MENGUBAH KONTEN:
+//  CARA MENGUBAH KONTEN (alur sinkronisasi 2 arah):
+//
+//  DARI VS CODE → WEB:
 //  1. Ubah teks / ganti URL gambar di file ini (VS Code).
-//  2. Simpan, lalu refresh browser. Data baru otomatis terpakai —
-//     TIDAK perlu mengubah DATA_VERSION lagi.
+//  2. Simpan, lalu commit & push ke GitHub (Vercel auto-deploy).
+//  3. Buka web → data file MENANG otomatis, cloud ikut di-seed ulang.
+//
+//  DARI ADMIN (BROWSER) → WEB:
+//  1. Edit data lewat halaman admin → tersimpan otomatis ke cloud.
+//  2. Web (localhost & Vercel) menampilkan perubahan secara realtime.
+//
+//  DARI ADMIN (BROWSER) → FILE VS CODE:
+//  1. Di terminal VS Code jalankan: npm run pull:data
+//  2. Data cloud (hasil edit admin) ditulis ke file ini.
+//  3. Commit & push agar Vercel deploy ikut update.
 //
 //  CATATAN:
 //  - Untuk gambar, cukup ganti string URL-nya dengan link GAMBAR
 //    LANGSUNG (berakhiran .jpg, .png, .webp, atau .gif). Contoh:
 //      foto: 'https://contoh.com/gambar.jpg'
 //  - Kalau gambar kosong (''), website memakai gambar default.
-//  - Pengeditan lewat halaman admin (upload/link) tersimpan di
-//    browser. Saat file ini diubah, perubahan file yang menang.
+//  - Tidak wajib mengubah DATA_VERSION — sistem signature otomatis.
 // ═══════════════════════════════════════════════════════════════════
 
 // (opsional, tidak wajib diubah lagi — sistem signature otomatis)

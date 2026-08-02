@@ -15,6 +15,7 @@
  */
 
 import { createClient } from '@supabase/supabase-js';
+import { getFieldSignatures } from '../data/initialData';
 
 // ─────────────────────────────────────────────────────────────
 // Config resolver
@@ -161,7 +162,11 @@ export const saveSupabaseState = (stateData, force = false) => {
 
   const doSave = async () => {
     try {
-      const clean = sanitize(stateData);
+      // Stempel tanda tangan baseline file (src/data/initialData.js).
+      // Dipakai app saat load untuk tahu bagian mana yang berubah di file
+      // sejak cloud terakhir di-seed → bagian itu memakai file (dan di-reseed).
+      const stamped = { ...stateData, __seedSignatures: getFieldSignatures() };
+      const clean = sanitize(stamped);
       // Abaikan state kosong / default yang tidak bermakna
       if (!clean.aparat?.length && !clean.berita?.length && !clean.umkm?.length) {
         console.log('⚠️ Skip save - state masih kosong');

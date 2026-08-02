@@ -277,7 +277,8 @@ export default function AdminSettings() {
 
             <div style={{ marginTop: 14, padding: '10px 14px', borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0', fontSize: 12, color: '#64748b' }}>
               <strong>Cara kerja sinkronisasi:</strong><br />
-              Admin edit data → tersimpan otomatis ke Supabase (2.5 detik debounce) → user di semua perangkat menerima update realtime.
+              Edit admin → tersimpan otomatis ke cloud (2.5 detik debounce) → semua perangkat & deployment Vercel menerima update realtime.
+              Edit file <code>initialData.js</code> + deploy → data file menang & cloud di-seed ulang otomatis.
             </div>
           </div>
         </div>
@@ -303,8 +304,24 @@ export default function AdminSettings() {
               di VS Code.
             </li>
             <li>Ubah teks atau ganti URL gambar (Berita, UMKM, Aparat, Profil Desa, dll).</li>
-            <li>Simpan, lalu deploy ke Vercel. Data baru langsung tampil.</li>
+            <li>Simpan, lalu deploy ke Vercel. Data baru langsung tampil (file menang atas cloud).</li>
           </ol>
+          <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '12px 16px', marginTop: 14 }}>
+            <div style={{ fontWeight: 700, fontSize: 13, color: '#065f46', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <Download size={14} /> Membawa edit admin ke file VS Code
+            </div>
+            <p style={{ margin: 0, fontSize: 13, color: '#166534', lineHeight: 1.6 }}>
+              Browser tidak bisa menulis langsung ke file di komputer Anda. Untuk menarik perubahan admin dari cloud ke{' '}
+              <code style={{ background: '#dcfce7', padding: '1px 5px', borderRadius: 5 }}>initialData.js</code>,
+              buka terminal di VS Code lalu jalankan:
+              <br />
+              <code style={{ display: 'inline-block', marginTop: 6, background: '#052e16', color: '#bbf7d0', padding: '6px 10px', borderRadius: 6, fontWeight: 700 }}>
+                npm run pull:data
+              </code>
+              <br />
+              Lalu commit &amp; push agar Vercel deploy ikut ter-update.
+            </p>
+          </div>
           <div style={{ background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 10, padding: '12px 16px', marginTop: 14 }}>
             <div style={{ fontWeight: 700, fontSize: 13, color: '#1e40af', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
               <FileCode2 size={14} /> Catatan Penting

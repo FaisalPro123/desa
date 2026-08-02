@@ -1,6 +1,11 @@
-import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import { DEFAULT_STATE, DEFAULT_ACCOUNTS, DATA_VERSION, getFieldSignatures } from '../data/initialData';
-import { saveSupabaseState } from '../utils/supabase';
+import {
+  fetchSupabaseState,
+  saveSupabaseState,
+  subscribeSupabaseState,
+  markInitialFetchDone,
+} from '../utils/supabase';
 
 const LS_KEY = 'desa_parakan_state';
 const LS_VERSION = 'v15'; // v15: data dari file selalu menang; cache browser lama dibuang
@@ -135,6 +140,8 @@ const AppContext = createContext(null);
 
 export const AppProvider = ({ children }) => {
   const [state, setState] = useState(buildInitial);
+  // Guard: jangan auto-save ke cloud sebelum initial fetch selesai
+  const readyToSave = useRef(false);
 
   // Sync data-theme attribute with state.theme
   useEffect(() => {
@@ -147,10 +154,87 @@ export const AppProvider = ({ children }) => {
     }
   }, [state.theme]);
 
-  // Persist ke localStorage (cloud hanya lewat tombol sinkron manual)
+  // Persist ke localStorage; ke cloud hanya setelah initial fetch selesai
   useEffect(() => {
     saveState(state);
+    if (readyToSave.current) {
+      saveSupabaseState(state);
+    }
   }, [state]);
+
+  /* ─────────────────────────────────────────────
+     SINKRONISASI CLOUD (Supabase)
+     Aturan prioritas per-bagian:
+     - Bagian yang BERUBAH di src/data/initialData.js (signature file ≠
+       signature seed cloud) → FILE yang menang, lalu cloud di-seed ulang.
+       (Ini membuat edit file + deploy selalu tampil, tanpa ditimpa data lama.)
+     - Bagian lain → data CLOUD (hasil edit admin di browser) yang menang,
+       dan tersebar realtime ke semua perangkat & deployment.
+     - user / accounts / theme selalu milik sesi browser ini.
+  ───────────────────────────────────────────── */
+  useEffect(() => {
+    let unsubscribe = null;
+    let cancelled = false;
+
+    const shouldUseFile = (key, seedSigs) => {
+      const fileSig = getFieldSignatures()[key];
+      if (fileSig === undefined) return false;
+      // Seed tidak ada / tidak sama dengan file → file lebih baru → file menang
+      return seedSigs[key] !== fileSig;
+    };
+
+    const mergeRemote = (base, remote) => {
+      const seedSigs = remote.__seedSignatures || {};
+      const next = { ...base };
+      let changed = false;
+      for (const key of Object.keys(remote)) {
+        if (key === '__seedSignatures') continue;
+        if (['user', 'accounts', 'theme'].includes(key)) continue;
+        if (shouldUseFile(key, seedSigs)) continue;
+        if (remote[key] === undefined) continue;
+        next[key] = remote[key];
+        changed = true;
+      }
+      return changed ? next : base;
+    };
+
+    const applyRemote = (remote) => {
+      if (!remote || typeof remote !== 'object') return;
+      setState(prev => mergeRemote(prev, remote));
+    };
+
+    async function initSupabaseSync() {
+      const remote = await fetchSupabaseState();
+
+      if (remote && Object.keys(remote).length > 0) {
+        const seedSigs = remote.__seedSignatures || {};
+        const fileSigs = getFieldSignatures();
+        setState(prev => {
+          const next = mergeRemote(prev, remote);
+          // Reseed: kalau ada bagian yang berubah di file sejak cloud terakhir
+          // disimpan → push state (file menang) ke cloud agar baseline baru.
+          const needReseed = Object.keys(fileSigs).some(k => seedSigs[k] !== fileSigs[k]);
+          if (needReseed) {
+            setTimeout(() => saveSupabaseState(next, true), 0);
+          }
+          return next;
+        });
+      }
+
+      readyToSave.current = true;
+      markInitialFetchDone();
+
+      if (cancelled) return;
+      unsubscribe = subscribeSupabaseState(applyRemote);
+    }
+
+    initSupabaseSync();
+
+    return () => {
+      cancelled = true;
+      if (unsubscribe) unsubscribe();
+    };
+  }, []);
 
   const toggleTheme = useCallback(() => {
     setState(prev => {
