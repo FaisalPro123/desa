@@ -126,18 +126,10 @@ function buildInitial() {
   };
 }
 
-const DEMO_ACCOUNT_EMAILS = [
-  'admin@desaparakanciomas.id',
-  'petugas@desaparakanciomas.id',
-];
-
 function mergeAccounts(defaults, saved) {
   const map = {};
   defaults.forEach(a => { map[a.email] = a; });
-  saved.forEach(a => {
-    if (DEMO_ACCOUNT_EMAILS.includes((a.email || '').toLowerCase())) return;
-    map[a.email] = a;
-  });
+  saved.forEach(a => { map[a.email] = a; });
   return Object.values(map);
 }
 

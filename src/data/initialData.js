@@ -80,7 +80,10 @@ const generateWarga = () => {
   return warga;
 };
 
-export const DEFAULT_ACCOUNTS = [];
+export const DEFAULT_ACCOUNTS = [
+  { id: 1, name: 'Admin Desa', email: 'admin@desaparakanciomas.id', password: 'admin123', role: 'admin' },
+  { id: 2, name: 'Petugas',    email: 'petugas@desaparakanciomas.id', password: 'petugas123', role: 'viewer' },
+];
 
 export const DEFAULT_STATE = {
   theme: 'light',
