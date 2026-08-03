@@ -114,7 +114,7 @@ const Home = () => {
         <div className="sp-hero-overlay" />
         <div className="sp-hero-content">
           
-          <div className="sp-hero-badge"><Sprout size={14} /> Portal Resmi Pemerintahan Desa</div>
+          
           <h1>Selamat Datang di<br /><span>{infoDesa.nama || 'Desa Parakan Ciomas'}</span></h1>
           <p>{infoDesa.kecamatan}, {infoDesa.kota}, {infoDesa.provinsi}</p>
           <div className="sp-hero-btns">
@@ -155,7 +155,7 @@ const Home = () => {
       <section id="profil" className="sp-section sp-alt">
         <div className="sp-container">
           <div className="sp-sec-header">
-            <span className="sp-badge"><Landmark size={14} /> Tentang Desa</span>
+           
             <h2>Profil Desa</h2>
             <p>Informasi lengkap tentang {infoDesa.nama}</p>
           </div>

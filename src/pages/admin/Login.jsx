@@ -57,8 +57,11 @@ export default function Login() {
     const result = register(regForm.name, regForm.email, regForm.password);
     setLoading(false);
     if (result.ok) {
-      // akun baru selalu role 'user' → ke halaman utama
-      navigate('/');
+      if (result.user?.role === 'admin' || result.user?.role === 'viewer') {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/');
+      }
     } else {
       setError(result.message);
     }
@@ -197,14 +200,8 @@ export default function Login() {
             <button type="submit" className="btn-login" disabled={loading}>
               {loading ? <span className="login-spinner"></span> : <><UserPlus size={18} /> Daftar & Masuk</>}
             </button>
-            <p className="reg-note">Akun baru akan dibuat dengan role <strong>User</strong>. Upgrade ke Admin dilakukan oleh super admin.</p>
+            <p className="reg-note">Akun baru akan dibuat dengan role <strong>User</strong>. Akun pertama yang didaftarkan otomatis menjadi <strong>Admin</strong>.</p>
           </form>
-        )}
-
-        {tab === 'login' && (
-          <div className="login-hint">
-            <p>Demo admin: <code>admin@desaparakanciomas.id</code> / <code>admin123</code></p>
-          </div>
         )}
       </div>
     </div>

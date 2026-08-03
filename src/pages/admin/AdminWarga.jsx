@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Plus, Pencil, Trash2, Search, Download, X, Save } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { exportCsv } from '../../utils/exportCsv';
@@ -17,12 +17,20 @@ const EMPTY = {
 };
 
 export default function AdminWarga() {
-  const { warga, addWarga, updateWarga, deleteWarga, user } = useApp();
+  const { warga, statistik, addWarga, updateWarga, deleteWarga, user } = useApp();
   const isAdmin = user?.role === 'admin';
   const [search, setSearch] = useState('');
   const [modal, setModal] = useState(null); // null | { mode:'add'|'edit', data }
   const [form, setForm] = useState(EMPTY);
   const [confirm, setConfirm] = useState(null);
+
+  const pekerjaanOptions = useMemo(() => {
+    const set = new Set();
+    (statistik?.pekerjaan || []).forEach(p => { if (p?.label) set.add(p.label); });
+    warga.forEach(w => { if (w?.pekerjaan) set.add(w.pekerjaan); });
+    if (form.pekerjaan) set.add(form.pekerjaan);
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+  }, [statistik, warga, form.pekerjaan]);
 
   const filtered = warga.filter(w =>
     w.nama?.toLowerCase().includes(search.toLowerCase()) ||
@@ -138,7 +146,10 @@ export default function AdminWarga() {
                 </div>
                 <div className="adm-form-group">
                   <label>Pekerjaan</label>
-                  <input type="text" value={form.pekerjaan} onChange={e => setForm({...form, pekerjaan: e.target.value})} />
+                  <select value={form.pekerjaan} onChange={e => setForm({...form, pekerjaan: e.target.value})}>
+                    <option value="">— Pilih Pekerjaan —</option>
+                    {pekerjaanOptions.map(p => <option key={p} value={p}>{p}</option>)}
+                  </select>
                 </div>
                 <div className="adm-form-group">
                   <label>Agama</label>

@@ -126,10 +126,18 @@ function buildInitial() {
   };
 }
 
+const DEMO_ACCOUNT_EMAILS = [
+  'admin@desaparakanciomas.id',
+  'petugas@desaparakanciomas.id',
+];
+
 function mergeAccounts(defaults, saved) {
   const map = {};
   defaults.forEach(a => { map[a.email] = a; });
-  saved.forEach(a => { map[a.email] = a; });
+  saved.forEach(a => {
+    if (DEMO_ACCOUNT_EMAILS.includes((a.email || '').toLowerCase())) return;
+    map[a.email] = a;
+  });
   return Object.values(map);
 }
 
@@ -268,11 +276,13 @@ export const AppProvider = ({ children }) => {
   const register = useCallback((name, email, password) => {
     const exists = state.accounts.find(a => a.email.toLowerCase() === email.toLowerCase());
     if (exists) return { ok: false, message: 'Email sudah terdaftar.' };
-    const newAccount = { id: Date.now(), name, email, password, role: 'user' };
+    // Akun pertama (setelah akun demo dihapus) otomatis menjadi Admin.
+    const role = state.accounts.length === 0 ? 'admin' : 'user';
+    const newAccount = { id: Date.now(), name, email, password, role };
     setState(prev => ({
       ...prev,
       accounts: [...prev.accounts, newAccount],
-      user: { id: newAccount.id, name, email, role: 'user' },
+      user: { id: newAccount.id, name, email, role },
     }));
     return { ok: true };
   }, [state.accounts]);

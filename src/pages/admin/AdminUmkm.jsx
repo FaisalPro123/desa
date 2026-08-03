@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Plus,
   Pencil,
@@ -26,7 +26,7 @@ const EMPTY = {
   status: 'aktif'
 };
 
-const KATEGORI = [
+const DEFAULT_KATEGORI = [
   'Kuliner',
   'Kerajinan',
   'Retail',
@@ -56,6 +56,13 @@ export default function AdminUmkm() {
   const [modal, setModal] = useState(null);
   const [form, setForm] = useState(EMPTY);
   const [confirm, setConfirm] = useState(null);
+
+  const kategoriOptions = useMemo(() => {
+    const set = new Set(DEFAULT_KATEGORI);
+    umkm.forEach(u => { if (u?.kategori) set.add(u.kategori); });
+    if (form.kategori) set.add(form.kategori);
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'id'));
+  }, [umkm, form.kategori]);
 
   const openAdd = () => {
     setForm({ ...EMPTY });
@@ -383,7 +390,7 @@ export default function AdminUmkm() {
                       })
                     }
                   >
-                    {KATEGORI.map((k) => (
+                    {kategoriOptions.map((k) => (
                       <option key={k}>
                         {k}
                       </option>

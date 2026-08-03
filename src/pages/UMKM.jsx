@@ -21,9 +21,8 @@ const UMKM = () => {
   const filtered = filter === 'all' ? aktif : aktif.filter(u => u.kategori === filter);
   
   // Kategori yang digunakan
-  const usedCats = ['all', ...new Set(aktif.map(u => u.kategori).filter(Boolean))];
-  const categories = ['all', 'Kuliner', 'Makanan & Minuman', 'Kerajinan', 'Retail', 'Jasa', 'Pertanian'];
-  const visibleCats = categories.filter(c => usedCats.includes(c));
+  const categories = ['all', ...new Set(aktif.map(u => u.kategori).filter(Boolean))];
+  const visibleCats = categories;
 
   return (
     <div className="umkm-page">

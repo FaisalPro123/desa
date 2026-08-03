@@ -85,14 +85,8 @@ import AdminLaporan
 import AdminCctv
   from './pages/admin/AdminCctv';
 
-import AdminPengajuanDokumen
-  from './pages/admin/AdminPengajuanDokumen';
-
 import AdminPeta
   from './pages/admin/AdminPeta';
-
-import AdminSettings
-  from './pages/admin/AdminSettings';
 
 
 // ======================================================
@@ -492,21 +486,6 @@ export default function App() {
               />
 
 
-              {/* PENGAJUAN DOKUMEN ADMIN */}
-
-              <Route
-
-                path="pengajuan-dokumen"
-
-                element={
-
-                  <AdminPengajuanDokumen />
-
-                }
-
-              />
-
-
               {/* PETA ADMIN */}
 
               <Route
@@ -516,21 +495,6 @@ export default function App() {
                 element={
 
                   <AdminPeta />
-
-                }
-
-              />
-
-
-              {/* PENGATURAN DATA */}
-
-              <Route
-
-                path="settings"
-
-                element={
-
-                  <AdminSettings />
 
                 }
 
