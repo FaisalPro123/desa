@@ -65,6 +65,8 @@ function saveState(state) {
       petaAset:  state.petaAset,
       dataRW:    state.dataRW,
       alarmDarurat: state.alarmDarurat,
+      galeriOrganik: state.galeriOrganik,
+      katalogPanen: state.katalogPanen,
     }));
   } catch { /* quota exceeded – ignore */ }
 }
@@ -123,6 +125,8 @@ function buildInitial() {
     petaAset: (saved.petaAset && saved.petaAset.length > 0) ? saved.petaAset : DEFAULT_STATE.petaAset,
     dataRW: (saved.dataRW && saved.dataRW.length > 0) ? saved.dataRW : DEFAULT_STATE.dataRW,
     alarmDarurat: saved.alarmDarurat || [],
+    galeriOrganik: (saved.galeriOrganik && saved.galeriOrganik.length > 0) ? saved.galeriOrganik : DEFAULT_STATE.galeriOrganik,
+    katalogPanen: (saved.katalogPanen && saved.katalogPanen.length > 0) ? saved.katalogPanen : DEFAULT_STATE.katalogPanen,
   };
 }
 
@@ -336,6 +340,28 @@ export const AppProvider = ({ children }) => {
   const updateLaporan = useCallback((id, data) =>
     setState(p => ({ ...p, laporan: p.laporan.map(l => l.id===id ? {...l,...data} : l) })), []);
 
+  // ── GALERI ORGANIK CRUD ──────────────────────────────────────────
+  const addGaleriOrganik = useCallback((data) => {
+    const item = { ...data, id: Date.now() };
+    setState(p => ({ ...p, galeriOrganik: [...(p.galeriOrganik || []), item] }));
+    return item;
+  }, []);
+  const updateGaleriOrganik = useCallback((id, data) =>
+    setState(p => ({ ...p, galeriOrganik: (p.galeriOrganik || []).map(g => g.id===id ? {...g,...data} : g) })), []);
+  const deleteGaleriOrganik = useCallback((id) =>
+    setState(p => ({ ...p, galeriOrganik: (p.galeriOrganik || []).filter(g => g.id!==id) })), []);
+
+  // ── KATALOG PANEN CRUD ──────────────────────────────────────────
+  const addKatalogPanen = useCallback((data) => {
+    const item = { ...data, id: Date.now() };
+    setState(p => ({ ...p, katalogPanen: [...(p.katalogPanen || []), item] }));
+    return item;
+  }, []);
+  const updateKatalogPanen = useCallback((id, data) =>
+    setState(p => ({ ...p, katalogPanen: (p.katalogPanen || []).map(k => k.id===id ? {...k,...data} : k) })), []);
+  const deleteKatalogPanen = useCallback((id) =>
+    setState(p => ({ ...p, katalogPanen: (p.katalogPanen || []).filter(k => k.id!==id) })), []);
+
   // ── PENGAJUAN SUBMISSION ──────────────────────────────────────────
   const addPengajuanSubmission = useCallback((data) => {
     const item = { ...data, id: Date.now(), tanggal: new Date().toISOString().slice(0,10), status: 'pending', balasan: '' };
@@ -373,6 +399,8 @@ export const AppProvider = ({ children }) => {
     addUmkm, updateUmkm, deleteUmkm,
     addLaporan, replyLaporan, deleteLaporan, updateLaporan,
     addPengajuanSubmission, updatePengajuanSubmission, deletePengajuanSubmission,
+    addGaleriOrganik, updateGaleriOrganik, deleteGaleriOrganik,
+    addKatalogPanen, updateKatalogPanen, deleteKatalogPanen,
     updateInfoDesa:  (data) => setState(p => ({ ...p, infoDesa:  { ...p.infoDesa,  ...data } })),
     updateStatistik: (data) => setState(p => ({ ...p, statistik: { ...p.statistik, ...data } })),
     updateCctv:      (data) => setState(p => ({ ...p, cctv: data })),

@@ -88,6 +88,9 @@ import AdminCctv
 import AdminPeta
   from './pages/admin/AdminPeta';
 
+import AdminKatalogBumi
+  from './pages/admin/AdminKatalogBumi';
+
 
 // ======================================================
 // GLOBAL CSS
@@ -495,6 +498,21 @@ export default function App() {
                 element={
 
                   <AdminPeta />
+
+                }
+
+              />
+
+
+              {/* KATALOG BUMI */}
+
+              <Route
+
+                path="katalog-bumi"
+
+                element={
+
+                  <AdminKatalogBumi />
 
                 }
 

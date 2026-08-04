@@ -378,33 +378,173 @@ export const DEFAULT_STATE = {
     { id: 3, nama: 'RW 03', rt: ['RT 07', 'RT 08'], ketua: 'Pak Mahmud', telp: '081356789012', batas: 'Utara: Sawah, Selatan: Hutan', gambar: '' },
   ],
 
-  alarmDarurat: [],
+  // ── PERTANIAN ORGANIK DESA PARAKAN CIOMAS ─────────────────────────
+  sertifikasiOrganik: {
+    noSertifikat: '048/SNI-ORGANIK/LSO-INOFICE/2025',
+    standar: 'SNI 6729:2016 Sistem Pertanian Organik',
+    penerbit: 'INOFICE (Indonesian Organic Inspection and Certification)',
+    masaBerlaku: '2025 - 2028',
+    status: 'Terverifikasi 100% Organik',
+    luasLahan: '142 Hektar Lahan Terverifikasi',
+    bebasKimia: '100% Bebas Pestisida & Pupuk Sintetis Kimia',
+    logoUrl: 'https://images.unsplash.com/photo-1595855759920-86582396756a?auto=format&fit=crop&w=600&q=80',
+  },
+
+  galeriOrganik: [
+    {
+      id: 1,
+      judul: 'Padi Pandanwangi Organik Ciomas',
+      kategori: 'Pangan Utama',
+      deskripsi: 'Beras pandanwangi aromatik alami tanpa pestisida kimia yang ditanam di persawahan pegunungan Ciomas.',
+      gambar: 'https://images.unsplash.com/photo-1586201375761-83865001e8ac?auto=format&fit=crop&w=800&q=80',
+      lokasi: 'Kelompok Tani Tunas Harapan, RW 01',
+    },
+    {
+      id: 2,
+      judul: 'Sayuran Hijau Segar & Bebas Kimia',
+      kategori: 'Hortikultura',
+      deskripsi: 'Pilihan bayam, kangkung, pakcoy, dan bayam merah yang dipanen langsung dari kebun organik warga setiap pagi.',
+      gambar: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
+      lokasi: 'Kebun Organik RW 02',
+    },
+    {
+      id: 3,
+      judul: 'Alpukat Aligator Organik Unggulan',
+      kategori: 'Buah-Buahan',
+      deskripsi: 'Alpukat berdaging tebal, gurih manis tanpa residu kimia, dipelihara dengan pupuk kandang matang.',
+      gambar: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80',
+      lokasi: 'Perkebunan Buah Desa, RW 03',
+    },
+    {
+      id: 4,
+      judul: 'Pupuk Kompos & Mol Hayati Lokal',
+      kategori: 'Bahan Organik',
+      deskripsi: 'Inovasi pupuk hayati buatan warga memanfaatkan jerami sawah dan mikroorganisme lokal (MOL).',
+      gambar: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=800&q=80',
+      lokasi: 'Rumah Kompos Mandiri Desa',
+    },
+  ],
+
+  metodeTanamSehat: [
+    {
+      id: 1,
+      judul: 'Kompos Alami & MOL Organik',
+      deskripsi: 'Menggunakan olahan kompos hijauan, kotoran ternak matang, dan Mikroorganisme Lokal (MOL) untuk menutrisi tanah secara alami.',
+      icon: 'Sprout',
+      point: 'Memperbaiki struktur fisik & keanekaragaman mikroba tanah',
+    },
+    {
+      id: 2,
+      judul: 'Rotasi Tanaman & Tumpangsari',
+      deskripsi: 'Menanam komoditas berselang-seling (padi - kacang-kacangan - palawija) untuk menghentikan siklus hama & menjaga kesuburan.',
+      icon: 'RefreshCw',
+      point: 'Mencegah pembiasaan populasi hama serta kelelahan unsur hara',
+    },
+    {
+      id: 3,
+      judul: 'Pengendalian Hama Terpadu (PHT)',
+      deskripsi: 'Memanfaatkan musuh alami, agens hayati, dan penanaman bunga Refugia di pinggir sawah tanpa pestisida sintetik.',
+      icon: 'ShieldCheck',
+      point: 'Menjaga keseimbangan rantai makanan & ekosistem sawah',
+    },
+    {
+      id: 4,
+      judul: 'Irigasi Mata Air Pegunungan',
+      deskripsi: 'Air irigasi diawasi ketat dan bersumber langsung dari hulu mata air pegunungan Ciomas yang jernih dan bebas polutan limbah.',
+      icon: 'Droplets',
+      point: 'Menjamin kualitas air siraman segar & kaya mineral alami',
+    },
+    {
+      id: 5,
+      judul: 'Konservasi Lahan Minim Olah Tanah',
+      deskripsi: 'Teknik pengolahan tanah ramah lingkungan untuk menjaga cacing tanah & jaring makanan mikroskopis tetap subur.',
+      icon: 'Sun',
+      point: 'Mengurangi emisi karbon & erosi tanah persawahan',
+    },
+  ],
+
+  katalogPanen: [
+    {
+      id: 1,
+      nama: 'Beras Organik Pandanwangi (5 Kg)',
+      petani: 'Kelompok Tani Sri Rejeki (Pak Suwandi)',
+      kategori: 'Beras Organik',
+      harga: 'Rp 85.000',
+      satuan: 'Pacak 5 Kg',
+      statusPanen: 'Panen Siap Kirim',
+      kontakWA: '6281234567890',
+      gambar: 'https://images.unsplash.com/photo-1586201375761-83865001e8ac?auto=format&fit=crop&w=800&q=80',
+      deskripsi: 'Beras putih varietas pandanwangi khas Parakan Ciomas. Harum alami, mekar, 100% bebas pestisida.',
+    },
+    {
+      id: 2,
+      nama: 'Beras Merah Organik Ciomas (5 Kg)',
+      petani: 'Kelompok Tani Tunas Harapan (Pak Suryanto)',
+      kategori: 'Beras Organik',
+      harga: 'Rp 90.000',
+      satuan: 'Pacak 5 Kg',
+      statusPanen: 'Ready Stock',
+      kontakWA: '6281298765432',
+      gambar: 'https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=80',
+      deskripsi: 'Kaya serat & antioksidan. Dipanen dari lahan terverifikasi sertifikasi organik SNI.',
+    },
+    {
+      id: 3,
+      nama: 'Paket Sayur Hidroponik & Organik Fresh',
+      petani: 'Ibu Heni & KWT Subur Asri',
+      kategori: 'Sayuran Segar',
+      harga: 'Rp 25.000',
+      satuan: 'Paket 1 Kg (3 Jenis)',
+      statusPanen: 'Panen Setiap Hari',
+      kontakWA: '6281356789012',
+      gambar: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
+      deskripsi: 'Kombinasi bayam organik, pakcoy segar, dan kangkung dipetik saat ada pemesanan.',
+    },
+    {
+      id: 4,
+      nama: 'Alpukat Aligator Super Organik',
+      petani: 'Pak Mahmud & Perkebunan RW 03',
+      kategori: 'Buah Organik',
+      harga: 'Rp 35.000',
+      satuan: 'Per Kg (2-3 Buah)',
+      statusPanen: 'Musim Panen Raya',
+      kontakWA: '6281456789012',
+      gambar: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80',
+      deskripsi: 'Alpukat berdaging mentega lezat tanpa pembuahan zat kimia sintesis.',
+    },
+  ],
 
   // ── PROFIL DESA (halaman Profil) ─────────────────────────────────
   infoDesa: {
     nama: 'Desa Parakan Ciomas',
-    kecamatan: 'Parung Panjang',
-    kota: 'Kota Bogor',
+    kecamatan: 'Ciomas',
+    kota: 'Kabupaten Bogor',
     provinsi: 'Jawa Barat',
-    kodePos: '16360',
-    luas: '485 Ha',
+    kodePos: '16610',
+    luas: '485 Ha (142 Ha Lahan Pertanian Organik)',
     tahunBerdiri: '1982',
     kepala: 'Drs. H. Ahmad Sudrajat',
-    visi: ' Mewujudkan tata kehidupan masyarakat Desa Parakan yang maju, religius, tertib, dan sejahtera berbasis pelayanan publik yang prima..',
+    visi: 'Mewujudkan Desa Parakan Ciomas Mandiri Berbasis Pertanian Organik, Pelayanan Digital Prima, dan Kearifan Lokal Berkelanjutan.',
     misi: [
-      'Meningkatkan kualitas penyelenggaraan pemerintahan desa yang akuntabel dan transparan.',
-      'Mengoptimalkan pembangunan infrastruktur dan fasilitas lingkungan yang tepat sasaran.',
-      'Meningkatkan perekonomian serta pemberdayaan potensi lokal warga desa.',
-      'Memelihara ketertiban, keamanan, serta nilai-nilai keagamaan dan sosial budaya di tengah masyarakat',
-      
+      'Mengembangkan kawasan pertanian dan perkebunan organik bersertifikasi SNI yang ramah lingkungan.',
+      'Meningkatkan kualitas pelayanan publik berbasis digital e-Desa secara cepat, transparan, dan akuntabel.',
+      'Meningkatkan kesejahteraan para petani dan UMKM lokal melalui pemasaran digital hasil bumi.',
+      'Melestarikan nilai-nilai sejarah, gotong royong, dan keanekaragaman hayati tanah Desa Parakan Ciomas.',
     ],
-    sejarah: 'Desa Parakan di Kecamatan Ciomas, Kabupaten Bogor, memiliki akar sejarah yang kuat sejak tahun 1885 saat tiga wilayah mandiri—Desa Blimbing, Desa Parakan, dan Desa Cangkring—sepakat melebur menjadi satu kesatuan desa utuh di bawah kepemimpinan kepala desa pertama, Bapak Suradi. Dinamika historis desa ini juga berkelindan erat dengan heroisme lokal kawasan Ciomas dalam perlawanan petani terhadap kolonial Belanda pada tahun 1886, serta diperkaya oleh warisan peradaban klasik seperti situs purbakala Petilasan Taman Sri Bagenda dan Sumur Jalatunda yang disinyalir sebagai tempat peristirahat para bangsawan tempo dulu. Perpaduan antara semangat persatuan, nilai perjuangan, dan kelestarian budaya inilah yang kini menjadi fondasi utama bagi Desa Parakan untuk terus bertumbuh menjadi wilayah yang maju dan modern tanpa kehilangan jati diri luhurnya.',
-    koordinat: { lat: -6.5621, lng: 106.7831 },
-    batasDesa: { utara: 'Desa Sukamaju', selatan: 'Desa Parung', timur: 'Desa Ciomas Harapan', barat: 'Desa Cibadak' },
-    alamat: 'Jl. Parakan Ciomas, Kota Bogor, Jawa Barat 16360',
+    sejarah: 'Desa Parakan di Kecamatan Ciomas, Kabupaten Bogor, memiliki akar sejarah yang kuat sejak tahun 1885 saat tiga wilayah mandiri—Desa Blimbing, Desa Parakan, dan Desa Cangkring—sepakat melebur menjadi satu kesatuan desa utuh di bawah kepemimpinan kepala desa pertama, Bapak Suradi. Dinamika historis desa ini juga berkelindan erat dengan heroisme lokal kawasan Ciomas dalam perlawanan petani terhadap kolonial Belanda pada tahun 1886, serta diperkaya oleh warisan peradaban klasik seperti situs purbakala Petilasan Taman Sri Bagenda dan Sumur Jalatunda yang disinyalir sebagai tempat peristirahat para bangsawan tempo dulu. Perpaduan antara semangat persatuan, nilai perjuangan, dan kelestarian budaya inilah yang kini menjadi fondasi utama bagi Desa Parakan untuk terus bertumbuh menjadi wilayah desa digital dan pusat pertanian organik unggulan di Kabupaten Bogor.',
+    koordinat: { lat: -6.6021, lng: 106.7581 },
+    batasDesa: { utara: 'Desa Sukamaju', selatan: 'Desa Ciomas Rahayu', timur: 'Desa Laladon', barat: 'Desa Pagelaran' },
+    alamat: 'Jl. Raya Parakan No. 01, Kecamatan Ciomas, Kabupaten Bogor, Jawa Barat 16610',
     telp: '(0251) 8345-6789',
     email: 'info@desaparakanciomas.id',
-    petaStaticUrl: '',
+    jamOperasional: {
+      hariKerja: 'Senin - Jumat',
+      jamKerja: '08:00 - 15:30 WIB',
+      akhirPekan: 'Sabtu - Minggu',
+      statusAkhirPekan: 'Tutup (Petugas Piket & Layanan Online 24 Jam)',
+      catatan: 'Layanan Mandiri e-Desa & Pengaduan Darurat Beroperasi 24 Jam Setiap Hari',
+    },
+    petaStaticUrl: 'https://images.unsplash.com/photo-1524661135-423995f22d0b?auto=format&fit=crop&w=1600&q=90',
   },
 };
 
@@ -412,11 +552,6 @@ export const DEFAULT_STATISTIK = DEFAULT_STATE.statistik;
 
 // ─────────────────────────────────────────────────────────────────
 //  SIGNATURE OTOMATIS PER-BAGIAN
-//  Setiap kali salah satu bagian data di file ini diubah, signature
-//  bagian itu ikut berubah. Saat aplikasi dibuka, bagian yang
-//  signature-nya beda dengan yang tersimpan di browser otomatis
-//  diambil dari file ini — bagian lain yang diubah lewat admin
-//  tetap aman. Jadi TIDAK perlu mengubah DATA_VERSION manual.
 // ─────────────────────────────────────────────────────────────────
 function stableStringify(value) {
   if (Array.isArray(value)) {
@@ -447,6 +582,10 @@ const CONTENT_FIELDS = [
   'petaAset',
   'dataRW',
   'cctv',
+  'sertifikasiOrganik',
+  'galeriOrganik',
+  'metodeTanamSehat',
+  'katalogPanen',
 ];
 
 export function getFieldSignatures() {
@@ -456,3 +595,4 @@ export function getFieldSignatures() {
   }
   return sig;
 }
+

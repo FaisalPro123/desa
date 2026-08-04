@@ -4334,3 +4334,771 @@ button[aria-label="Close"]:empty::before {
     align-items: center !important;
     justify-content: center !important;
 }
+
+/* ═══════════════════════════════════════════════════════════════════
+   EARTHY ORGANIC DESIGN SYSTEM — DESA PARAKAN CIOMAS
+   Nuansa Cokelat Tanah (#6d4c41), Hijau Pastel (#4a7c59), Background Putih (#ffffff)
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  --earth-brown: #6d4c41;
+  --earth-brown-dark: #4e342e;
+  --earth-brown-light: #f5f0eb;
+  --earth-terracotta: #8c5319;
+  --pastel-green: #4a7c59;
+  --pastel-green-dark: #2e5339;
+  --pastel-green-light: #eef7f2;
+  --pastel-green-border: #d4e8db;
+  --sage-green: #689f38;
+  --bg-clean: #ffffff;
+  --bg-soft-white: #fafbf9;
+  --card-border: #e2ece6;
+  --text-main: #1f2937;
+  --text-muted: #6b7280;
+}
+
+/* Base Body Override for Earthy Clean Modern Look */
+body {
+  background-color: var(--bg-soft-white) !important;
+  color: var(--text-main);
+}
+
+.sp-section {
+  background-color: var(--bg-clean);
+  padding: 5rem 0;
+  border-bottom: 1px solid #f0f4f1;
+}
+
+.sp-section.sp-alt {
+  background-color: var(--bg-soft-white);
+  border-top: 1px solid var(--card-border);
+  border-bottom: 1px solid var(--card-border);
+}
+
+/* Uniform 16:9 Aspect Ratio Utilities */
+.img-aspect-16-9,
+.sp-berita-img img,
+.sp-umkm-img img,
+.sp-aparat-photo,
+.sp-galeri-img img,
+.sp-katalog-img img,
+.sp-peta-statik-img {
+  aspect-ratio: 16 / 9 !important;
+  object-fit: cover !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.sp-berita-img,
+.sp-umkm-img,
+.sp-galeri-img,
+.sp-katalog-img {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  position: relative;
+  border-radius: 12px 12px 0 0;
+  background-color: var(--pastel-green-light);
+}
+
+/* Header Section Earthy Styling */
+.sp-sec-header h2 {
+  color: var(--earth-brown-dark);
+  font-family: var(--font-brand);
+  position: relative;
+  display: inline-block;
+}
+
+.sp-sec-header h2::after {
+  content: '';
+  display: block;
+  width: 48px;
+  height: 3px;
+  background: linear-gradient(90deg, var(--pastel-green), var(--earth-brown));
+  border-radius: 2px;
+  margin: 6px auto 0;
+}
+
+.sp-sec-header p {
+  color: var(--text-muted);
+}
+
+/* Organic Badge in Hero */
+.sp-organic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--pastel-green-dark);
+  font-weight: 700;
+  font-size: 0.88rem;
+  border-radius: 50px;
+  border: 1.5px solid var(--pastel-green);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  margin-bottom: 1.25rem;
+}
+
+.sp-organic-badge svg {
+  color: var(--pastel-green);
+}
+
+/* ── CARTU TRIO: SEJARAH, VISI MISI, LAYANAN DIGITAL ── */
+.sp-card-trio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+  margin-top: 2rem;
+}
+
+.sp-card-modern {
+  background: var(--bg-clean);
+  border: 1.5px solid var(--card-border);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 8px 24px rgba(74, 124, 89, 0.06);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.sp-card-modern:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(109, 76, 65, 0.12);
+  border-color: var(--pastel-green);
+}
+
+.sp-card-header-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+  font-size: 1.5rem;
+}
+
+.sp-card-modern.history .sp-card-header-icon {
+  background: var(--earth-brown-light);
+  color: var(--earth-brown);
+}
+
+.sp-card-modern.vision .sp-card-header-icon {
+  background: var(--pastel-green-light);
+  color: var(--pastel-green);
+}
+
+.sp-card-modern.digital .sp-card-header-icon {
+  background: #eef2ff;
+  color: #4f46e5;
+}
+
+.sp-card-modern h3 {
+  font-size: 1.3rem;
+  color: var(--earth-brown-dark);
+  margin-bottom: 0.75rem;
+}
+
+.sp-card-modern p {
+  color: var(--text-main);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.sp-digital-services-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.sp-digital-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg-soft-white);
+  border-radius: 10px;
+  border: 1px solid #edf2ee;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.sp-digital-item svg {
+  color: var(--pastel-green);
+  flex-shrink: 0;
+}
+
+/* ── SERTIFIKASI ORGANIK BANNER ── */
+.sp-cert-card {
+  background: linear-gradient(135deg, #ffffff 0%, var(--pastel-green-light) 100%);
+  border: 2px solid var(--pastel-green-border);
+  border-radius: 24px;
+  padding: 2.5rem;
+  box-shadow: 0 12px 36px rgba(74, 124, 89, 0.1);
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 2rem;
+  align-items: center;
+}
+
+.sp-cert-badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: var(--pastel-green);
+  color: #fff;
+  border-radius: 50px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.sp-cert-info h3 {
+  font-size: 1.8rem;
+  color: var(--earth-brown-dark);
+  margin-bottom: 0.5rem;
+  font-family: var(--font-brand);
+}
+
+.sp-cert-info p {
+  color: var(--text-main);
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 1.5rem;
+}
+
+.sp-cert-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem;
+}
+
+.sp-cert-meta-item {
+  background: #ffffff;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--card-border);
+}
+
+.sp-cert-meta-item label {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.sp-cert-meta-item span {
+  font-size: 0.92rem;
+  color: var(--earth-brown-dark);
+  font-weight: 700;
+}
+
+.sp-cert-seal-box {
+  background: var(--bg-clean);
+  border: 2px dashed var(--pastel-green);
+  border-radius: 20px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.sp-cert-seal-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--pastel-green-light);
+  color: var(--pastel-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.sp-cert-seal-box h4 {
+  font-size: 1.1rem;
+  color: var(--earth-brown-dark);
+  margin-bottom: 4px;
+}
+
+.sp-cert-seal-box p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0;
+}
+
+/* ── GALERI HASIL BUMI ORGANIK ── */
+.sp-galeri-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.sp-galeri-card {
+  background: var(--bg-clean);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-galeri-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(109, 76, 65, 0.1);
+  border-color: var(--pastel-green);
+}
+
+.sp-galeri-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.sp-galeri-kat {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--pastel-green);
+  background: var(--pastel-green-light);
+  padding: 4px 10px;
+  border-radius: 50px;
+  margin-bottom: 8px;
+  align-self: flex-start;
+}
+
+.sp-galeri-body h4 {
+  font-size: 1.1rem;
+  color: var(--earth-brown-dark);
+  margin-bottom: 6px;
+}
+
+.sp-galeri-body p {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 10px;
+  flex: 1;
+}
+
+.sp-galeri-loc {
+  font-size: 0.8rem;
+  color: var(--earth-brown);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ── GALERI SCROLLABLE HORIZONTAL ── */
+.sp-galeri-scroll {
+  display: flex;
+  gap: 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding: 0.5rem 0 1.5rem;
+  scrollbar-width: none;
+}
+
+.sp-galeri-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.sp-galeri-scroll-card {
+  flex: 0 0 320px;
+  scroll-snap-align: start;
+  background: var(--bg-clean);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-galeri-scroll-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(109, 76, 65, 0.1);
+  border-color: var(--pastel-green);
+}
+
+.sp-galeri-scroll-card--katalog {
+  border-left: 3px solid var(--earth-brown);
+}
+
+.sp-galeri-scroll-card--katalog:hover {
+  border-color: var(--earth-brown);
+}
+
+@media (max-width: 768px) {
+  .sp-galeri-scroll-card {
+    flex: 0 0 280px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sp-galeri-scroll-card {
+    flex: 0 0 260px;
+  }
+}
+
+/* ── METODE TANAM SEHAT ── */
+.sp-metode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.sp-metode-card {
+  background: var(--bg-clean);
+  border: 1.5px solid var(--card-border);
+  border-radius: 18px;
+  padding: 1.75rem;
+  box-shadow: 0 6px 20px rgba(74, 124, 89, 0.05);
+  transition: all 0.3s ease;
+}
+
+.sp-metode-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--pastel-green);
+  box-shadow: 0 12px 28px rgba(74, 124, 89, 0.12);
+}
+
+.sp-metode-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--pastel-green-light);
+  color: var(--pastel-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.sp-metode-card h4 {
+  font-size: 1.15rem;
+  color: var(--earth-brown-dark);
+  margin-bottom: 0.5rem;
+}
+
+.sp-metode-card p {
+  font-size: 0.9rem;
+  color: var(--text-main);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.sp-metode-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--pastel-green-dark);
+  background: var(--pastel-green-light);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.sp-metode-point svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ── KATALOG PRODUK PANEN WARGA ── */
+.sp-katalog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.sp-katalog-card {
+  background: var(--bg-clean);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.sp-katalog-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 36px rgba(109, 76, 65, 0.12);
+  border-color: var(--pastel-green);
+}
+
+.sp-katalog-body {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.sp-katalog-status {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: var(--pastel-green);
+  padding: 4px 10px;
+  border-radius: 50px;
+  margin-bottom: 8px;
+  align-self: flex-start;
+}
+
+.sp-katalog-body h4 {
+  font-size: 1.15rem;
+  color: var(--earth-brown-dark);
+  margin-bottom: 4px;
+}
+
+.sp-katalog-petani {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+
+.sp-katalog-price-tag {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 10px;
+  background: var(--earth-brown-light);
+  border-radius: 10px;
+}
+
+.sp-katalog-price {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--earth-brown-dark);
+}
+
+.sp-katalog-satuan {
+  font-size: 0.8rem;
+  color: var(--earth-brown);
+  font-weight: 600;
+}
+
+.sp-katalog-btn {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  background: var(--pastel-green);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: 10px;
+  border: none;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.sp-katalog-btn:hover {
+  background: var(--pastel-green-dark);
+  color: #ffffff;
+}
+
+/* ── PETA STATIK & JAM OPERASIONAL BALAI DESA ── */
+.sp-peta-statik-section {
+  background: var(--bg-soft-white);
+  padding: 4.5rem 0;
+  border-top: 2px solid var(--card-border);
+}
+
+.sp-peta-statik-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: stretch;
+}
+
+.sp-peta-statik-wrapper {
+  background: var(--bg-clean);
+  border: 1.5px solid var(--card-border);
+  border-radius: 20px;
+  padding: 1.25rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sp-peta-statik-img-container {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  position: relative;
+}
+
+.sp-peta-statik-img {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  transition: transform 0.4s ease;
+  display: block;
+}
+
+.sp-peta-statik-img-container:hover .sp-peta-statik-img {
+  transform: scale(1.03);
+}
+
+.sp-peta-statik-caption {
+  margin-top: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.sp-peta-statik-caption a {
+  color: var(--pastel-green);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sp-balai-info-card {
+  background: var(--bg-clean);
+  border: 1.5px solid var(--card-border);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.sp-balai-header h3 {
+  font-size: 1.4rem;
+  color: var(--earth-brown-dark);
+  margin-bottom: 4px;
+  font-family: var(--font-brand);
+}
+
+.sp-balai-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.sp-balai-details-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.sp-balai-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sp-balai-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--pastel-green-light);
+  color: var(--pastel-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sp-balai-text label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.sp-balai-text p, .sp-balai-text span {
+  font-size: 0.95rem;
+  color: var(--text-main);
+  font-weight: 600;
+  margin: 0;
+}
+
+.sp-jam-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  background: var(--pastel-green-light);
+  color: var(--pastel-green-dark);
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.sp-jam-note {
+  font-size: 0.8rem;
+  color: var(--earth-brown);
+  background: var(--earth-brown-light);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 4px;
+}
+
+/* ── RESPONSIVE MEDIA QUERIES FOR EARTHY COMPONENTS ── */
+@media (max-width: 1024px) {
+  .sp-card-trio-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-cert-card {
+    grid-template-columns: 1fr;
+  }
+  .sp-galeri-grid,
+  .sp-katalog-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sp-metode-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-peta-statik-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .sp-galeri-grid,
+  .sp-katalog-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-cert-meta-grid {
+    grid-template-columns: 1fr;
+  }
+  .sp-peta-statik-caption {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+}

@@ -3,7 +3,7 @@ import { NavLink, useNavigate, Outlet } from 'react-router-dom';
 import {
   LayoutDashboard, Users, UserCog, BarChart2, Newspaper,
   Store, Camera, MessageSquare, LogOut, Menu, X, ChevronRight,
-  Building2, MapPin
+  Building2, MapPin, Sprout
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import '../../admin.css';
@@ -18,6 +18,7 @@ const NAV = [
   { to: '/admin/laporan',      label: 'Laporan Warga',      icon: <MessageSquare size={18} /> },
   { to: '/admin/cctv',         label: 'CCTV',               icon: <Camera size={18} /> },
   { to: '/admin/peta',         label: 'Kelola Peta',        icon: <MapPin size={18} /> },
+  { to: '/admin/katalog-bumi', label: 'Katalog Bumi',       icon: <Sprout size={18} /> },
 ];
 
 export default function AdminLayout() {
