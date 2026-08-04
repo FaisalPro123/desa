@@ -1018,6 +1018,21 @@ input, select, textarea { font-family: var(--font-body, inherit); }
   transition: background .2s;
 }
 .modal-close:hover { background: rgba(0,0,0,.7); }
+@media (max-width: 768px) {
+  .modal-backdrop { padding: 1rem; }
+  .modal-box { max-height: 85vh; }
+  .modal-close { top: .5rem; right: .5rem; width: 32px; height: 32px; }
+  .modal-img { height: 200px; }
+  .modal-content { padding: 1.25rem; }
+  .modal-title { font-size: 1.25rem !important; }
+}
+@media (max-width: 480px) {
+  .modal-backdrop { padding: .5rem; }
+  .modal-close { top: .35rem; right: .35rem; width: 30px; height: 30px; }
+  .modal-img { height: 160px; }
+  .modal-content { padding: 1rem; }
+  .modal-title { font-size: 1.1rem !important; }
+}
 .modal-img {
   width: 100%; height: 300px; overflow: hidden;
   background: var(--gray-1);
@@ -4238,3 +4253,84 @@ grid-template-columns:1fr;
 [data-theme="dark"] ::-webkit-scrollbar-thumb { background: #334155 !important; }
 [data-theme="dark"] ::-webkit-scrollbar-track { background: #0f172a !important; }
 
+/* ======================================================= */
+/* PAKSA MEMUNCULKAN ICON SILANG (X) PADA MODAL GAMBAR     */
+/* ======================================================= */
+
+.modal-close,
+button[aria-label="Tutup"],
+button[aria-label="Close"] {
+    position: absolute !important;
+    top: 1rem !important;
+    right: 1rem !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: rgba(0, 0, 0, 0.65) !important;
+    backdrop-filter: blur(8px) !important;
+    color: #ffffff !important;
+    border: 2px solid rgba(255, 255, 255, 0.3) !important;
+    z-index: 99999 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    line-height: 1 !important;
+    font-size: 20px !important;
+    font-weight: bold !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+    transition: all 0.2s ease !important;
+}
+
+.modal-close:hover,
+button[aria-label="Tutup"]:hover,
+button[aria-label="Close"]:hover {
+    background: rgba(0, 0, 0, 0.9) !important;
+    transform: scale(1.08) !important;
+    border-color: #ffffff !important;
+}
+
+/* Pastikan elemen SVG dan SVG line/path di modal-close ditampilkan sempurna */
+.modal-close svg,
+button[aria-label="Tutup"] svg,
+button[aria-label="Close"] svg {
+    width: 20px !important;
+    height: 20px !important;
+    stroke: #ffffff !important;
+    stroke-width: 2.5px !important;
+    color: #ffffff !important;
+    fill: none !important;
+    display: inline-block !important;
+    pointer-events: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+.modal-close svg line,
+.modal-close svg path,
+button[aria-label="Tutup"] svg line,
+button[aria-label="Tutup"] svg path,
+button[aria-label="Close"] svg line,
+button[aria-label="Close"] svg path {
+    stroke: #ffffff !important;
+    stroke-width: 2.5px !important;
+    fill: none !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+/* Fallback jika tombol modal close tidak memiliki isi */
+.modal-close:empty::before,
+button[aria-label="Tutup"]:empty::before,
+button[aria-label="Close"]:empty::before {
+    content: "\2715" !important;
+    color: #ffffff !important;
+    font-size: 20px !important;
+    font-weight: bold !important;
+    line-height: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}

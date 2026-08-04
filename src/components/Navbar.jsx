@@ -44,11 +44,8 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (open) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setOpen(false);
-    }
-  }, [location, open]);
+    setOpen(false);
+  }, [location]);
 
   return (
     <>

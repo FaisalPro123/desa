@@ -29,7 +29,9 @@ function BeritaModal({ item, onClose }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal-box" onClick={e => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose}><X size={20} /></button>
+        <button className="modal-close" onClick={onClose} aria-label="Tutup">
+          <span style={{ color: '#ffffff', fontSize: '20px', fontWeight: 'bold', lineHeight: '1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>&#10005;</span>
+        </button>
         {item.gambar && (
           <div className="modal-img">
             <img

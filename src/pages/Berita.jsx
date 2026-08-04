@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Calendar, User, ArrowRight, ArrowLeft, Newspaper, Clock, FileText } from 'lucide-react';
+import { Calendar, User, ArrowRight, ArrowLeft, Newspaper, Clock, FileText, X } from 'lucide-react';
 import PageHeaderPhoto from '../components/PageHeaderPhoto';
 import { useApp } from '../context/AppContext';
 
@@ -30,11 +30,43 @@ const Berita = () => {
         />
         <div className="page-body">
           <div className="page-container">
-            <button className="back-btn" onClick={() => setSelected(null)}>
-              <ArrowLeft size={16} /> Kembali ke Berita
-            </button>
+            {/* Bagian Tombol Kembali */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', marginBottom: '1.5rem' }}>
+              <button className="back-btn" onClick={() => setSelected(null)}>
+                <ArrowLeft size={16} /> Kembali ke Berita
+              </button>
+            </div>
+            
             <article className="news-art">
-              <div className="news-art-img">
+              <div className="news-art-img" style={{ position: 'relative' }}>
+                
+                {/* TOMBOL X ATAS GAMBAR */}
+                <button 
+                  onClick={() => setSelected(null)} 
+                  aria-label="Tutup"
+                  className="modal-close"
+                  style={{
+                    position: 'absolute',
+                    top: '16px',
+                    right: '16px',
+                    width: '40px',
+                    height: '40px',
+                    backgroundColor: 'rgba(0, 0, 0, 0.7)',
+                    color: '#ffffff',
+                    borderRadius: '50%',
+                    border: '2px solid rgba(255, 255, 255, 0.3)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    zIndex: 99999,
+                    padding: 0,
+                    lineHeight: 1
+                  }}
+                >
+                  <span style={{ color: '#ffffff', fontSize: '20px', fontWeight: 'bold', lineHeight: '1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>&#10005;</span>
+                </button>
+
                 {img ? (
                   <img
                     src={img}
@@ -60,6 +92,7 @@ const Berita = () => {
                   </span>
                 </div>
               </div>
+              
               <div className="news-art-body">
                 <h1>{selected.judul || selected.title}</h1>
                 <div className="news-art-meta">
@@ -120,7 +153,6 @@ const Berita = () => {
                       />
                     ) : null}
                     
-                    {/* Fallback icon jika tidak ada foto */}
                     <div style={{
                       display: img ? 'none' : 'flex',
                       position: 'absolute', inset: 0,
