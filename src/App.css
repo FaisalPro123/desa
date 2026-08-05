@@ -1917,6 +1917,14 @@ input, select, textarea { font-family: var(--font-body, inherit); }
 .back-btn:hover {
   background: var(--primary); color: #fff; border-color: var(--primary);
 }
+.close-berita-btn {
+  background: rgba(239,68,68,.08);
+  border-color: #f87171;
+  color: #dc2626;
+}
+.close-berita-btn:hover {
+  background: #dc2626; color: #fff; border-color: #dc2626;
+}
 
 .news-art {
   background: #ffffff;
@@ -4009,6 +4017,15 @@ grid-template-columns:1fr;
   background: #152033 !important;
   border-color: rgba(255,255,255,.1) !important;
   color: #e2e8f0 !important;
+}
+[data-theme="dark"] .close-berita-btn {
+  background: rgba(239,68,68,.15) !important;
+  border-color: #ef4444 !important;
+  color: #fca5a5 !important;
+}
+[data-theme="dark"] .close-berita-btn:hover {
+  background: #dc2626 !important;
+  color: #fff !important;
 }
 [data-theme="dark"] .news-art,
 [data-theme="dark"] .news-card,

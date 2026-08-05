@@ -30,10 +30,13 @@ const Berita = () => {
         />
         <div className="page-body">
           <div className="page-container">
-            {/* Bagian Tombol Kembali */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', marginBottom: '1.5rem' }}>
+            {/* Bagian Tombol Kembali & Tutup */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '.75rem', marginBottom: '1.5rem', flexWrap: 'wrap' }}>
               <button className="back-btn" onClick={() => setSelected(null)}>
                 <ArrowLeft size={16} /> Kembali ke Berita
+              </button>
+              <button className="back-btn close-berita-btn" onClick={() => setSelected(null)} aria-label="Tutup berita">
+                <X size={16} /> Tutup Berita
               </button>
             </div>
             
