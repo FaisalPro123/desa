@@ -1,14 +1,15 @@
-import {
+﻿import {
   ArrowRight, Users, Building2, Newspaper, MapPin, ChevronDown,
-  Landmark, Award, BookOpen, Target, Store, Camera, MessageSquare,
-  Navigation, Wifi, WifiOff, MonitorOff,
-  Send, CheckCircle, AlertCircle, X, ChevronRight, Sprout,
+  Award, BookOpen, Target, Store, Camera, MessageSquare,
+  Wifi, WifiOff, MonitorOff,
+  Send, CheckCircle, AlertCircle, ChevronRight, Sprout,
   ShieldCheck, Droplets, RefreshCw, Sun, ShoppingBag, Leaf, Clock,
-  PhoneCall, ExternalLink, FileText, CheckCircle2
+  PhoneCall, CheckCircle2
 } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 import { useApp } from '../context/AppContext';
 import InteractiveMap from '../components/InteractiveMap';
+import ScrollGallery from '../components/ScrollGallery';
 import Statistik from './Statistik';
 import heroDesa from '../assets/hero-desa.png';
 
@@ -421,7 +422,7 @@ const Home = () => {
             <p>Potret keaslian dan kesegaran produk pertanian dari tanah subur Desa Parakan Ciomas</p>
           </div>
 
-          <div className="sp-galeri-scroll">
+          <ScrollGallery ariaLabel="Galeri Hasil Bumi">
             {galeriList.map((item) => (
               <div className="sp-galeri-scroll-card" key={`galeri-${item.id}`}>
                 <div className="sp-galeri-img">
@@ -444,7 +445,7 @@ const Home = () => {
                 </div>
               </div>
             ))}
-          </div>
+          </ScrollGallery>
 
           {/* ── KATALOG PANEN DI BAWAH GALERI (bisa digeser) ── */}
           <div className="sp-sec-header text-center" style={{ textAlign: 'center', margin: '2.75rem 0 1.75rem' }}>
@@ -452,7 +453,7 @@ const Home = () => {
             <p>Produk hasil bumi warga yang siap dipesan langsung</p>
           </div>
 
-          <div className="sp-galeri-scroll">
+          <ScrollGallery ariaLabel="Katalog Panen dan Harga">
             {katalogList.map((item) => (
               <div className="sp-galeri-scroll-card sp-galeri-scroll-card--katalog" key={`katalog-${item.id}`}>
                 <div className="sp-galeri-img">
@@ -488,7 +489,7 @@ const Home = () => {
                 </div>
               </div>
             ))}
-          </div>
+          </ScrollGallery>
         </div>
       </section>
 

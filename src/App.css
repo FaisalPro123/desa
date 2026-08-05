@@ -4417,6 +4417,12 @@ body {
   background-color: var(--pastel-green-light);
 }
 
+/* Galeri & Katalog Panen: rasio seragam 4:3 agar semua foto sama tinggi/lebar */
+.sp-galeri-img {
+  aspect-ratio: 4 / 3;
+  flex-shrink: 0;
+}
+
 /* Header Section Earthy Styling */
 .sp-sec-header h2 {
   color: var(--earth-brown-dark);
@@ -4700,6 +4706,11 @@ body {
   font-size: 1.1rem;
   color: var(--earth-brown-dark);
   margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.7em;
 }
 
 .sp-galeri-body p {
@@ -4708,6 +4719,10 @@ body {
   line-height: 1.5;
   margin-bottom: 10px;
   flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .sp-galeri-loc {
@@ -4736,6 +4751,7 @@ body {
 
 .sp-galeri-scroll-card {
   flex: 0 0 320px;
+  flex-shrink: 0;
   scroll-snap-align: start;
   background: var(--bg-clean);
   border: 1px solid var(--card-border);
@@ -4771,6 +4787,59 @@ body {
   .sp-galeri-scroll-card {
     flex: 0 0 260px;
   }
+}
+
+/* ── NAVIGASI PANAH GALERI/KATALOG (SLIDE) ── */
+.sp-scroller {
+  position: relative;
+}
+
+.sp-scroller-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 6;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--card-border);
+  background: var(--bg-clean);
+  color: var(--earth-brown);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.sp-scroller-arrow--prev { left: -14px; }
+.sp-scroller-arrow--next { right: -14px; }
+
+.sp-scroller-arrow:hover:not(:disabled) {
+  background: var(--pastel-green);
+  border-color: var(--pastel-green);
+  color: #ffffff;
+  transform: translateY(-50%) scale(1.08);
+}
+
+.sp-scroller-arrow:active:not(:disabled) {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.sp-scroller-arrow:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .sp-scroller-arrow {
+    width: 36px;
+    height: 36px;
+  }
+  .sp-scroller-arrow--prev { left: -8px; }
+  .sp-scroller-arrow--next { right: -8px; }
 }
 
 /* ── METODE TANAM SEHAT ── */
@@ -4884,6 +4953,11 @@ body {
   font-size: 1.15rem;
   color: var(--earth-brown-dark);
   margin-bottom: 4px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.6em;
 }
 
 .sp-katalog-petani {
@@ -4966,6 +5040,8 @@ body {
 .sp-peta-statik-img-container {
   aspect-ratio: 16 / 9;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   border-radius: 14px;
   overflow: hidden;
   border: 1px solid var(--card-border);

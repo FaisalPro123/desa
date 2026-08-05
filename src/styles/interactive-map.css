@@ -10,10 +10,17 @@
 
 .cyber-map-grid {
   max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .cyber-map-sidebar,
 .cyber-map-canvas-wrap {
+  min-width: 0;
+}
+
+.leaflet-container {
+  max-width: 100%;
   min-width: 0;
 }
 
