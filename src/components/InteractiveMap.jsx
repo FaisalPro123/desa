@@ -402,7 +402,9 @@ export default function InteractiveMap({ height = '640px' }) {
       <div className="cyber-map-canvas-wrap" style={{ position: 'relative', width: '100%', height: '100%' }}>
 
         {/* Top middle banner */}
-        <div style={{
+        <div
+          className="map-overlay-banner"
+          style={{
           position: 'absolute',
           top: '12px',
           left: '50%',
@@ -424,7 +426,9 @@ export default function InteractiveMap({ height = '640px' }) {
         </div>
 
         {/* Top left compass */}
-        <div style={{
+        <div
+          className="map-overlay-compass"
+          style={{
           position: 'absolute',
           top: '12px',
           left: '12px',
@@ -446,6 +450,7 @@ export default function InteractiveMap({ height = '640px' }) {
         <button
           onClick={() => setResetSignal(Date.now())}
           title="Reset Tampilan Peta"
+          className="map-overlay-reset"
           style={{
             position: 'absolute',
             top: '12px',
@@ -469,7 +474,9 @@ export default function InteractiveMap({ height = '640px' }) {
         </button>
 
         {/* Top right Legend panel */}
-        <div style={{
+        <div
+          className="map-overlay-legend"
+          style={{
           position: 'absolute',
           top: '12px',
           right: '12px',
