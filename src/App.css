@@ -5314,3 +5314,37 @@ html {
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Perbaikan mobile: hero tidak kepotong & tombol silang modal selalu terlihat ── */
+@media (max-width: 768px) {
+  .sp-hero {
+    min-height: auto;
+    padding: 6.5rem 1.25rem 4.5rem;
+    align-items: center;
+  }
+  .sp-hero::after { height: 48px; }
+
+  .modal-close,
+  button[aria-label="Tutup"],
+  button[aria-label="Close"] {
+    top: .5rem !important;
+    right: .5rem !important;
+    width: 32px !important;
+    height: 32px !important;
+    z-index: 100000 !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .sp-hero { padding: 6rem .75rem 3rem; }
+  .sp-hero::after { height: 40px; }
+
+  .modal-close,
+  button[aria-label="Tutup"],
+  button[aria-label="Close"] {
+    top: .35rem !important;
+    right: .35rem !important;
+    width: 30px !important;
+    height: 30px !important;
+  }
+}

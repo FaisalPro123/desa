@@ -474,6 +474,10 @@
     max-height: 280px;
     overflow-y: auto;
   }
+
+  .cyber-map-canvas-wrap {
+    height: 420px !important;
+  }
 }
 
 @media (max-width: 480px) {
@@ -485,6 +489,10 @@
   .cyber-map-sidebar {
     max-height: 220px;
     padding: 0.8rem !important;
+  }
+
+  .cyber-map-canvas-wrap {
+    height: 380px !important;
   }
 }
 
