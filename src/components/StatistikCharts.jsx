@@ -42,7 +42,7 @@ export default function StatistikCharts({
   return (
     <div style={{
       display:"grid",
-      gridTemplateColumns:"repeat(auto-fit,minmax(450px,1fr))",
+      gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,450px),1fr))",
       gap:"20px"
     }}>
 

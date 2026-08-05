@@ -4,12 +4,12 @@ import { Menu, X, LogOut, LogIn, LayoutDashboard, Sun, Moon } from 'lucide-react
 import { useApp } from '../context/AppContext';
 
 const MENU = [
-  { id: 'profil',    label: 'Profil' },
+  { id: 'profil-organik', label: 'Profil' },
   { id: 'statistik', label: 'Statistik' },
-  { id: 'peta',      label: 'Peta' },
-  { id: 'berita',    label: 'Berita' },
-  { id: 'umkm',      label: 'UMKM' },
-  { id: 'cctv',      label: 'CCTV' },
+  { id: 'peta', label: 'Peta' },
+  { id: 'berita', label: 'Berita' },
+  { id: 'umkm', label: 'UMKM' },
+  { id: 'cctv', label: 'CCTV' },
   { id: 'pengaduan', label: 'Pengaduan' },
 ];
 

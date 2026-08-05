@@ -64,7 +64,7 @@ function BeritaModal({ item, onClose }) {
 const Home = () => {
   const {
     statistik, umkm, berita, infoDesa, aparat, cctv,
-    sertifikasiOrganik, galeriOrganik, metodeTanamSehat, katalogPanen
+    sertifikasiOrganik, galeriOrganik, katalogPanen, metodeTanamSehat
   } = useApp();
 
   const [activeBerita, setActiveBerita] = useState(null);
@@ -124,6 +124,53 @@ const Home = () => {
     },
   ];
 
+  const katalogList = katalogPanen && katalogPanen.length > 0 ? katalogPanen : [
+    {
+      id: 1,
+      nama: 'Beras Organik Pandanwangi (5 Kg)',
+      petani: 'Kelompok Tani Sri Rejeki (Pak Suwandi)',
+      kategori: 'Beras Organik',
+      harga: 'Rp 85.000',
+      satuan: 'Pacak 5 Kg',
+      statusPanen: 'Panen Siap Kirim',
+      kontakWA: '6281234567890',
+      gambar: 'https://images.unsplash.com/photo-1586201375761-83865001e8ac?auto=format&fit=crop&w=800&q=80',
+    },
+    {
+      id: 2,
+      nama: 'Beras Merah Organik Ciomas (5 Kg)',
+      petani: 'Kelompok Tani Tunas Harapan (Pak Suryanto)',
+      kategori: 'Beras Organik',
+      harga: 'Rp 90.000',
+      satuan: 'Pacak 5 Kg',
+      statusPanen: 'Ready Stock',
+      kontakWA: '6281298765432',
+      gambar: 'https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=80',
+    },
+    {
+      id: 3,
+      nama: 'Paket Sayur Hidroponik & Organik Fresh',
+      petani: 'Ibu Heni & KWT Subur Asri',
+      kategori: 'Sayuran Segar',
+      harga: 'Rp 25.000',
+      satuan: 'Paket 1 Kg (3 Jenis)',
+      statusPanen: 'Panen Setiap Hari',
+      kontakWA: '6281356789012',
+      gambar: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
+    },
+    {
+      id: 4,
+      nama: 'Alpukat Aligator Super Organik',
+      petani: 'Pak Mahmud & Perkebunan RW 03',
+      kategori: 'Buah Organik',
+      harga: 'Rp 35.000',
+      satuan: 'Per Kg (2-3 Buah)',
+      statusPanen: 'Musim Panen Raya',
+      kontakWA: '6281456789012',
+      gambar: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80',
+    },
+  ];
+
   const metodeList = metodeTanamSehat && metodeTanamSehat.length > 0 ? metodeTanamSehat : [
     {
       id: 1,
@@ -159,57 +206,6 @@ const Home = () => {
       deskripsi: 'Teknik pengolahan tanah ramah lingkungan untuk menjaga cacing tanah & jaring makanan mikroskopis tetap subur.',
       icon: 'Sun',
       point: 'Mengurangi emisi karbon & erosi tanah persawahan',
-    },
-  ];
-
-  const katalogList = katalogPanen && katalogPanen.length > 0 ? katalogPanen : [
-    {
-      id: 1,
-      nama: 'Beras Organik Pandanwangi (5 Kg)',
-      petani: 'Kelompok Tani Sri Rejeki (Pak Suwandi)',
-      kategori: 'Beras Organik',
-      harga: 'Rp 85.000',
-      satuan: 'Pacak 5 Kg',
-      statusPanen: 'Panen Siap Kirim',
-      kontakWA: '6281234567890',
-      gambar: 'https://images.unsplash.com/photo-1586201375761-83865001e8ac?auto=format&fit=crop&w=800&q=80',
-      deskripsi: 'Beras putih varietas pandanwangi khas Parakan Ciomas. Harum alami, mekar, 100% bebas pestisida.',
-    },
-    {
-      id: 2,
-      nama: 'Beras Merah Organik Ciomas (5 Kg)',
-      petani: 'Kelompok Tani Tunas Harapan (Pak Suryanto)',
-      kategori: 'Beras Organik',
-      harga: 'Rp 90.000',
-      satuan: 'Pacak 5 Kg',
-      statusPanen: 'Ready Stock',
-      kontakWA: '6281298765432',
-      gambar: 'https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?auto=format&fit=crop&w=800&q=80',
-      deskripsi: 'Kaya serat & antioksidan. Dipanen dari lahan terverifikasi sertifikasi organik SNI.',
-    },
-    {
-      id: 3,
-      nama: 'Paket Sayur Hidroponik & Organik Fresh',
-      petani: 'Ibu Heni & KWT Subur Asri',
-      kategori: 'Sayuran Segar',
-      harga: 'Rp 25.000',
-      satuan: 'Paket 1 Kg (3 Jenis)',
-      statusPanen: 'Panen Setiap Hari',
-      kontakWA: '6281356789012',
-      gambar: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
-      deskripsi: 'Kombinasi bayam organik, pakcoy segar, dan kangkung dipetik saat ada pemesanan.',
-    },
-    {
-      id: 4,
-      nama: 'Alpukat Aligator Super Organik',
-      petani: 'Pak Mahmud & Perkebunan RW 03',
-      kategori: 'Buah Organik',
-      harga: 'Rp 35.000',
-      satuan: 'Per Kg (2-3 Buah)',
-      statusPanen: 'Musim Panen Raya',
-      kontakWA: '6281456789012',
-      gambar: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?auto=format&fit=crop&w=800&q=80',
-      deskripsi: 'Alpukat berdaging mentega lezat tanpa pembuahan zat kimia sintesis.',
     },
   ];
 
@@ -268,13 +264,14 @@ const Home = () => {
       {activeBerita && <BeritaModal item={activeBerita} onClose={() => setActiveBerita(null)} />}
 
       {/* ══════════ HERO SECTION ══════════ */}
-      <section className="sp-hero" style={{ backgroundImage: `url(${heroDesa})` }}>
+      <section className="sp-hero" style={{ backgroundImage: `url('https://seputarbirokrasi.com/wp-content/uploads/2023/10/desa-indonesia-1.jpg')` }}>
         <div className="sp-hero-overlay" />
         <div className="sp-hero-content">
           <div className="sp-organic-badge">
-            <Sprout size={16} />
-            <span>Desa Pertanian Organik &amp; Desa Digital</span>
+  
+            <span>Desa Pertanian Organik</span>
           </div>
+
 
           <h1>Selamat Datang di<br /><span>{infoDesa.nama || 'Desa Parakan Ciomas'}</span></h1>
           <p>{infoDesa.kecamatan}, {infoDesa.kota}, {infoDesa.provinsi}<br />
@@ -285,7 +282,7 @@ const Home = () => {
               Eksplor Desa Organik <ArrowRight size={16} />
             </button>
             <button className="sp-btn-glass" onClick={() => scrollTo('galeri-organik')}>
-              <ShoppingBag size={16} /> Katalog & Galeri Bumi
+              <ShoppingBag size={16} /> Galeri Bumi
             </button>
           </div>
         </div>
@@ -416,11 +413,11 @@ const Home = () => {
         </div>
       </section>
 
-      {/* ══════════ KATALOG & GALERI HASIL BUMI (SCROLLABLE) ══════════ */}
+      {/* ══════════ GALERI HASIL BUMI (SCROLLABLE) ══════════ */}
       <section id="galeri-organik" className="sp-section">
         <div className="sp-container">
           <div className="sp-sec-header text-center" style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-            <h2>Katalog & Galeri Hasil Bumi</h2>
+            <h2>Galeri Hasil Bumi</h2>
             <p>Potret keaslian dan kesegaran produk pertanian dari tanah subur Desa Parakan Ciomas</p>
           </div>
 
@@ -447,27 +444,47 @@ const Home = () => {
                 </div>
               </div>
             ))}
+          </div>
 
-            {katalogList.map((p) => (
-              <div className="sp-galeri-scroll-card sp-galeri-scroll-card--katalog" key={`katalog-${p.id}`}>
+          {/* ── KATALOG PANEN DI BAWAH GALERI (bisa digeser) ── */}
+          <div className="sp-sec-header text-center" style={{ textAlign: 'center', margin: '2.75rem 0 1.75rem' }}>
+            <h2 style={{ fontSize: '1.55rem' }}>Katalog Panen &amp; Harga</h2>
+            <p>Produk hasil bumi warga yang siap dipesan langsung</p>
+          </div>
+
+          <div className="sp-galeri-scroll">
+            {katalogList.map((item) => (
+              <div className="sp-galeri-scroll-card sp-galeri-scroll-card--katalog" key={`katalog-${item.id}`}>
                 <div className="sp-galeri-img">
                   <img
-                    src={p.gambar}
-                    alt={`Produk Panen Organik: ${p.nama}`}
+                    src={item.gambar}
+                    alt={`Katalog Panen: ${item.nama}`}
                     className="img-aspect-16-9"
                     onError={(e) => {
-                      e.target.src = 'https://images.unsplash.com/photo-1586201375761-83865001e8ac?auto=format&fit=crop&w=800&q=80';
+                      e.target.src = 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80';
                     }}
                   />
                 </div>
-                <div className="sp-galeri-body">
-                  <span className="sp-galeri-kat" style={{ background: 'var(--earth-brown-light)', color: 'var(--earth-brown)' }}>{p.statusPanen}</span>
-                  <h4>{p.nama}</h4>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', marginBottom: '6px' }}>Petani: {p.petani}</p>
-                  <div className="sp-katalog-price-tag">
-                    <span className="sp-katalog-price">{p.harga}</span>
-                    <span className="sp-katalog-satuan">/ {p.satuan}</span>
+                <div className="sp-katalog-body" style={{ padding: '1.25rem' }}>
+                  <span className="sp-katalog-status">{item.statusPanen || 'Siap Panen'}</span>
+                  <h4>{item.nama}</h4>
+                  <div className="sp-katalog-petani">
+                    <Users size={12} /> {item.petani || 'Hasil Bumi Warga'}
                   </div>
+                  <div className="sp-katalog-price-tag">
+                    <span className="sp-katalog-price">{item.harga || 'Rp 0'}</span>
+                    <span className="sp-katalog-satuan">/ {item.satuan}</span>
+                  </div>
+                  {item.kontakWA && (
+                    <a
+                      className="sp-katalog-btn"
+                      href={`https://wa.me/${String(item.kontakWA).replace(/[^0-9]/g, '')}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      <MessageSquare size={15} /> Pesan via WhatsApp
+                    </a>
+                  )}
                 </div>
               </div>
             ))}

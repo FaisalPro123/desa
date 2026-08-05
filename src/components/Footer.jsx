@@ -2,7 +2,7 @@ import { useApp } from '../context/AppContext';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 const MENU = [
-  { id: 'profil',    label: 'Profil' },
+  { id: 'profil-organik', label: 'Profil' },
   { id: 'statistik', label: 'Statistik' },
   { id: 'peta',      label: 'Peta' },
   { id: 'berita',    label: 'Berita' },

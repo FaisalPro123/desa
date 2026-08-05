@@ -40,18 +40,18 @@ const DonutGauge = ({ percentage = 0, label = '', detail = '', color = '#007043'
     <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
       <div style={{ position: 'relative', width: 92, height: 92 }}>
         <svg height="92" width="92" viewBox="0 0 92 92" style={{ transform: 'rotate(-90deg)' }}>
-          <circle stroke="#e2e8f0" fill="transparent" strokeWidth={sw} r={norm} cx="46" cy="46" />
+          <circle stroke="var(--stat-border)" fill="transparent" strokeWidth={sw} r={norm} cx="46" cy="46" />
           <circle stroke={color} fill="transparent" strokeWidth={sw}
             strokeDasharray={`${circ} ${circ}`}
             style={{ strokeDashoffset: offset, transition: 'stroke-dashoffset 0.8s ease' }}
             strokeLinecap="round" r={norm} cx="46" cy="46" />
         </svg>
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem', fontWeight: '800', color: '#0f172a' }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.1rem', fontWeight: '800', color: 'var(--stat-heading)' }}>
           {percentage}%
         </div>
       </div>
-      <div style={{ marginTop: '0.5rem', fontWeight: '700', fontSize: '0.85rem', color: '#0f172a' }}>{label}</div>
-      {detail && <div style={{ fontSize: '0.7rem', color: '#64748b', marginTop: '2px' }}>{detail}</div>}
+      <div style={{ marginTop: '0.5rem', fontWeight: '700', fontSize: '0.85rem', color: 'var(--stat-heading)' }}>{label}</div>
+      {detail && <div style={{ fontSize: '0.7rem', color: 'var(--stat-muted)', marginTop: '2px' }}>{detail}</div>}
     </div>
   );
 };
@@ -186,7 +186,7 @@ export default function Statistik({ embedded = false }) {
   const desaName = infoDesa.nama || 'Desa Parakan Ciomas';
 
   return (
-    <div style={{ background: '#f6f8fc', minHeight: embedded ? undefined : '100vh', paddingBottom: '4rem' }}>
+    <div style={{ background: 'var(--stat-page-bg)', minHeight: embedded ? undefined : '100vh', paddingBottom: '4rem' }}>
       {!embedded && (
         <PageHeaderPhoto
           badgeIcon={<BarChart2 size={14} />}
@@ -199,10 +199,10 @@ export default function Statistik({ embedded = false }) {
 
         {/* ── TITLE ── */}
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: '#0f172a', margin: 0, letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: '800', color: 'var(--stat-heading)', margin: 0, letterSpacing: '-0.02em' }}>
             Statistik Kependudukan
           </h2>
-          <p style={{ color: '#64748b', fontSize: '0.95rem', margin: '0.4rem 0 0 0', fontStyle: 'italic' }}>
+          <p style={{ color: 'var(--stat-muted)', fontSize: '0.95rem', margin: '0.4rem 0 0 0', fontStyle: 'italic' }}>
             Visualisasi data demografi warga {desaName}
           </p>
         </div>
@@ -210,18 +210,18 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* 4 METRIC CARDS */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
           {[
             { label: 'Total Penduduk',   value: total,  color: '#6366f1' },
             { label: 'Laki-laki',        value: male,   color: '#3b82f6' },
             { label: 'Perempuan',        value: female, color: '#ec4899' },
             { label: 'Kepala Keluarga',  value: kk,     color: '#10b981' },
           ].map(({ label, value, color }) => (
-            <div key={label} style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', borderLeft: `5px solid ${color}`, boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+            <div key={label} style={{ background: 'var(--stat-card-bg)', borderRadius: '16px', padding: '1.5rem', borderLeft: `5px solid ${color}`, boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
               <div style={{ fontSize: '2.2rem', fontWeight: '800', color, lineHeight: 1 }}>
                 {value.toLocaleString('id-ID')}
               </div>
-              <div style={{ fontSize: '0.85rem', fontWeight: '600', color: '#64748b', marginTop: '0.4rem' }}>{label}</div>
+              <div style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--stat-muted)', marginTop: '0.4rem' }}>{label}</div>
             </div>
           ))}
         </div>
@@ -229,10 +229,10 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* 3 PIE CHARTS */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(320px,1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,320px),1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
           {/* Gender Pie */}
-          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #f1f5f9' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: '0 0 1rem 0' }}>Distribusi Gender</h3>
+          <div style={{ background: 'var(--stat-card-bg)', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid var(--stat-border-soft)' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--stat-heading)', margin: '0 0 1rem 0' }}>Distribusi Gender</h3>
             <div style={{ height: 200 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChartRC>
@@ -250,8 +250,8 @@ export default function Statistik({ embedded = false }) {
           </div>
 
           {/* Pendidikan Pie */}
-          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #f1f5f9' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: '0 0 1rem 0' }}>Tingkat Pendidikan</h3>
+          <div style={{ background: 'var(--stat-card-bg)', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid var(--stat-border-soft)' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--stat-heading)', margin: '0 0 1rem 0' }}>Tingkat Pendidikan</h3>
             <div style={{ height: 200 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChartRC>
@@ -272,8 +272,8 @@ export default function Statistik({ embedded = false }) {
           </div>
 
           {/* Pekerjaan Pie */}
-          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #f1f5f9' }}>
-            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: '#0f172a', margin: '0 0 1rem 0' }}>Jenis Pekerjaan</h3>
+          <div style={{ background: 'var(--stat-card-bg)', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid var(--stat-border-soft)' }}>
+            <h3 style={{ fontSize: '1rem', fontWeight: '700', color: 'var(--stat-heading)', margin: '0 0 1rem 0' }}>Jenis Pekerjaan</h3>
             <div style={{ height: 200 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <PieChartRC>
@@ -297,13 +297,13 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* TREN PERTUMBUHAN + KELAHIRAN vs KEMATIAN */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(480px,1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
-          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,480px),1fr))', gap: '1.5rem', marginBottom: '2.5rem' }}>
+          <div style={{ background: 'var(--stat-card-bg)', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid var(--stat-border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: '800', color: '#0f172a', textTransform: 'uppercase' }}>
+              <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: '800', color: 'var(--stat-heading)', textTransform: 'uppercase' }}>
                 TREN LAJU PERTUMBUHAN TOTAL
               </h3>
-              <span style={{ background: '#dcfce7', color: '#15803d', fontWeight: '700', padding: '0.25rem 0.65rem', borderRadius: '999px', fontSize: '0.75rem' }}>
+              <span style={{ background: 'var(--stat-badge-bg)', color: 'var(--stat-badge-text)', fontWeight: '700', padding: '0.25rem 0.65rem', borderRadius: '999px', fontSize: '0.75rem' }}>
                 {total.toLocaleString('id-ID')} Jiwa
               </span>
             </div>
@@ -316,9 +316,9 @@ export default function Statistik({ embedded = false }) {
                       <stop offset="95%" stopColor="#007043" stopOpacity={0.02} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="tahun" tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--stat-border)" />
+                  <XAxis dataKey="tahun" tick={{ fill: 'var(--stat-muted)', fontSize: 11 }} />
+                  <YAxis tick={{ fill: 'var(--stat-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`, 'Populasi']} />
                   <Area type="monotone" dataKey="jumlah" stroke="#007043" strokeWidth={3} fill="url(#growthGrad)" dot={{ r: 4, fill: '#007043' }} />
                 </AreaChart>
@@ -326,9 +326,9 @@ export default function Statistik({ embedded = false }) {
             </div>
           </div>
 
-          <div style={{ background: '#fff', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid #e2e8f0' }}>
+          <div style={{ background: 'var(--stat-card-bg)', borderRadius: '16px', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)', border: '1px solid var(--stat-border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: '800', color: '#0f172a', textTransform: 'uppercase' }}>
+              <h3 style={{ margin: 0, fontSize: '0.88rem', fontWeight: '800', color: 'var(--stat-heading)', textTransform: 'uppercase' }}>
                 KELAHIRAN VS KEMATIAN
               </h3>
               <div style={{ display: 'flex', gap: '0.7rem', fontSize: '0.75rem', fontWeight: '700' }}>
@@ -339,9 +339,9 @@ export default function Statistik({ embedded = false }) {
             <div style={{ height: 220 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={kelahiranKematianData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }} barGap={4}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                  <XAxis dataKey="tahun" tick={{ fill: '#64748b', fontSize: 11 }} />
-                  <YAxis tick={{ fill: '#64748b', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--stat-border)" />
+                  <XAxis dataKey="tahun" tick={{ fill: 'var(--stat-muted)', fontSize: 11 }} />
+                  <YAxis tick={{ fill: 'var(--stat-muted)', fontSize: 11 }} axisLine={false} tickLine={false} />
                   <Tooltip />
                   <Bar dataKey="kelahiran" name="Kelahiran" fill="#007043" radius={[5,5,0,0]} />
                   <Bar dataKey="kematian"  name="Kematian"  fill="#ff2d55" radius={[5,5,0,0]} />
@@ -354,29 +354,29 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* PERTUMBUHAN 5 TAHUN + RASIO GENDER */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+        <div style={{ background: 'var(--stat-card-bg)', borderRadius: '18px', border: '1px solid var(--stat-border)', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--stat-border-soft)', paddingBottom: '0.75rem' }}>
             <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(59,130,246,0.1)', color: '#3b82f6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <TrendingUp size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--stat-heading)' }}>
                 Pertumbuhan Penduduk 5 Tahun Terakhir &amp; Rasio Jenis Kelamin
               </h3>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--stat-muted)' }}>
                 Grafik populasi 5 tahun terakhir — {male.toLocaleString('id-ID')} Pria vs {female.toLocaleString('id-ID')} Perempuan
               </p>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(420px,1fr))', gap: '1.5rem' }}>
-            <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: '14px', border: '1px solid #e2e8f0' }}>
-              <h4 style={{ margin: '0 0 0.85rem 0', fontSize: '0.85rem', fontWeight: '700', color: '#334155' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,420px),1fr))', gap: '1.5rem' }}>
+            <div style={{ background: 'var(--stat-card-bg2)', padding: '1.25rem', borderRadius: '14px', border: '1px solid var(--stat-border)' }}>
+              <h4 style={{ margin: '0 0 0.85rem 0', fontSize: '0.85rem', fontWeight: '700', color: 'var(--stat-sub-heading)' }}>
                 📈 Grafik Pertumbuhan Penduduk
               </h4>
               <div style={{ height: 185 }}>
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={pertumbuhan5Tahun} margin={{ top: 5, right: 5, left: -15, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--stat-border)" />
                     <XAxis dataKey="tahun" tick={{ fontSize: 10 }} />
                     <YAxis tick={{ fontSize: 10 }} />
                     <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`, 'Populasi']} />
@@ -384,12 +384,12 @@ export default function Statistik({ embedded = false }) {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <div style={{ marginTop: '0.75rem', background: '#dcfce7', color: '#15803d', padding: '0.35rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: '700', textAlign: 'center' }}>
+              <div style={{ marginTop: '0.75rem', background: 'var(--stat-badge-bg)', color: 'var(--stat-badge-text)', padding: '0.35rem 0.75rem', borderRadius: '999px', fontSize: '0.75rem', fontWeight: '700', textAlign: 'center' }}>
                 ▲ Rata-rata Laju Pertumbuhan: +2.3% per tahun
               </div>
             </div>
-            <div style={{ background: '#f8fafc', padding: '1.25rem', borderRadius: '14px', border: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', fontWeight: '700', color: '#334155', alignSelf: 'flex-start' }}>
+            <div style={{ background: 'var(--stat-card-bg2)', padding: '1.25rem', borderRadius: '14px', border: '1px solid var(--stat-border)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+              <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem', fontWeight: '700', color: 'var(--stat-sub-heading)', alignSelf: 'flex-start' }}>
                 ⏱ Rasio Jenis Kelamin
               </h4>
               <div style={{ width: '100%', height: 175 }}>
@@ -414,46 +414,46 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* PENDIDIKAN + PEKERJAAN PROGRESS BARS */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+        <div style={{ background: 'var(--stat-card-bg)', borderRadius: '18px', border: '1px solid var(--stat-border)', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--stat-border-soft)', paddingBottom: '0.75rem' }}>
             <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(16,185,129,0.1)', color: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <GraduationCap size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--stat-heading)' }}>
                 Tingkat Pendidikan &amp; Mata Pencaharian Utama
               </h3>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>Profil kualitas SDM dan sektor pekerjaan warga desa</p>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--stat-muted)' }}>Profil kualitas SDM dan sektor pekerjaan warga desa</p>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(380px,1fr))', gap: '2rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,380px),1fr))', gap: '2rem' }}>
             <div>
-              <h4 style={{ fontSize: '0.85rem', fontWeight: '700', color: '#334155', marginBottom: '1rem' }}>🎓 Tingkat Pendidikan</h4>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--stat-sub-heading)', marginBottom: '1rem' }}>🎓 Tingkat Pendidikan</h4>
               {pendidikanData.map((item, i) => (
                 <div key={i} style={{ marginBottom: '0.75rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '600', color: '#1e293b', marginBottom: '0.2rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '600', color: 'var(--stat-text)', marginBottom: '0.2rem' }}>
                     <span>{item.label}</span>
                     <span>{item.value.toLocaleString('id-ID')}</span>
                   </div>
-                  <div style={{ height: '7px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
+                  <div style={{ height: '7px', background: 'var(--stat-border-soft)', borderRadius: '999px', overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${item.pct}%`, background: item.color, borderRadius: '999px', transition: 'width 0.6s ease' }} />
                   </div>
-                  <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--stat-faint)', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
                 </div>
               ))}
             </div>
             <div>
-              <h4 style={{ fontSize: '0.85rem', fontWeight: '700', color: '#334155', marginBottom: '1rem' }}>💼 Mata Pencaharian Utama</h4>
+              <h4 style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--stat-sub-heading)', marginBottom: '1rem' }}>💼 Mata Pencaharian Utama</h4>
               {pekerjaanData.map((item, i) => (
                 <div key={i} style={{ marginBottom: '0.75rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '600', color: '#1e293b', marginBottom: '0.2rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '600', color: 'var(--stat-text)', marginBottom: '0.2rem' }}>
                     <span>{item.label}</span>
                     <span>{item.value.toLocaleString('id-ID')}</span>
                   </div>
-                  <div style={{ height: '7px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
+                  <div style={{ height: '7px', background: 'var(--stat-border-soft)', borderRadius: '999px', overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${item.pct}%`, background: item.color, borderRadius: '999px', transition: 'width 0.6s ease' }} />
                   </div>
-                  <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--stat-faint)', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
                 </div>
               ))}
             </div>
@@ -463,33 +463,33 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* STATUS SOSIAL & KESEHATAN + BPJS DONUT */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+        <div style={{ background: 'var(--stat-card-bg)', borderRadius: '18px', border: '1px solid var(--stat-border)', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--stat-border-soft)', paddingBottom: '0.75rem' }}>
             <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(239,68,68,0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Heart size={20} />
             </div>
             <div>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>Status Sosial &amp; Kesehatan Warga</h3>
-              <p style={{ margin: 0, fontSize: '0.78rem', color: '#64748b' }}>Cakupan jaminan kesehatan dan layanan kesejahteraan masyarakat</p>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--stat-heading)' }}>Status Sosial &amp; Kesehatan Warga</h3>
+              <p style={{ margin: 0, fontSize: '0.78rem', color: 'var(--stat-muted)' }}>Cakupan jaminan kesehatan dan layanan kesejahteraan masyarakat</p>
             </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(380px,1fr))', gap: '2rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,380px),1fr))', gap: '2rem' }}>
             <div>
               {kesehatanList.map((item, i) => (
                 <div key={i} style={{ marginBottom: '0.85rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '700', color: '#1e293b', marginBottom: '0.25rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', fontWeight: '700', color: 'var(--stat-text)', marginBottom: '0.25rem' }}>
                     <span>{item.label}</span>
                     <span>{item.count}</span>
                   </div>
-                  <div style={{ height: '7px', background: '#f1f5f9', borderRadius: '999px', overflow: 'hidden' }}>
+                  <div style={{ height: '7px', background: 'var(--stat-border-soft)', borderRadius: '999px', overflow: 'hidden' }}>
                     <div style={{ height: '100%', width: `${item.pct}%`, background: item.color, borderRadius: '999px' }} />
                   </div>
-                  <div style={{ fontSize: '0.68rem', color: '#94a3b8', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
+                  <div style={{ fontSize: '0.68rem', color: 'var(--stat-faint)', fontWeight: '600', marginTop: '2px', textAlign: 'right' }}>{item.pct}%</div>
                 </div>
               ))}
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <h4 style={{ margin: '0 0 0.4rem 0', fontSize: '0.85rem', fontWeight: '700', color: '#334155', alignSelf: 'flex-start' }}>
+              <h4 style={{ margin: '0 0 0.4rem 0', fontSize: '0.85rem', fontWeight: '700', color: 'var(--stat-sub-heading)', alignSelf: 'flex-start' }}>
                 ⏱ Komposisi BPJS Kesehatan
               </h4>
               <div style={{ width: '100%', height: 175 }}>
@@ -514,14 +514,14 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* KELOMPOK USIA (BAR) */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
-          <h3 style={{ margin: '0 0 1.25rem 0', fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>
+        <div style={{ background: 'var(--stat-card-bg)', borderRadius: '18px', border: '1px solid var(--stat-border)', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <h3 style={{ margin: '0 0 1.25rem 0', fontSize: '1rem', fontWeight: '800', color: 'var(--stat-heading)' }}>
             📊 Distribusi Kelompok Usia
           </h3>
           <div style={{ height: 200 }}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={usia} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--stat-border)" />
                 <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                 <YAxis tick={{ fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`, 'Jumlah']} />
@@ -538,12 +538,12 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* KELENGKAPAN ADMIN GAUGES */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
+        <div style={{ background: 'var(--stat-card-bg)', borderRadius: '18px', border: '1px solid var(--stat-border)', padding: '1.5rem', marginBottom: '2.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem', borderBottom: '1px solid var(--stat-border-soft)', paddingBottom: '0.75rem' }}>
             <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(0,112,67,0.1)', color: '#007043', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <FileCheck size={20} />
             </div>
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>Kelengkapan Administrasi Publik</h3>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--stat-heading)' }}>Kelengkapan Administrasi Publik</h3>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap', gap: '1rem', padding: '0.5rem 0' }}>
             <DonutGauge percentage={adminData.ktpPct || 98}  label="KTP Elektronik"  detail={`${(adminData.ktpCount || 13372).toLocaleString('id-ID')} Terdaftar`} color="#007043" />
@@ -555,14 +555,14 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         {/* BPJS / AGAMA / GOLDAR 3-COLUMN */}
         {/* ════════════════════════════════════════════ */}
-        <div style={{ background: '#fff', borderRadius: '18px', border: '1px solid #e2e8f0', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
+        <div style={{ background: 'var(--stat-card-bg)', borderRadius: '18px', border: '1px solid var(--stat-border)', padding: '1.5rem', boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1.25rem' }}>
             <div style={{ width: 36, height: 36, borderRadius: '10px', background: 'rgba(0,112,67,0.1)', color: '#007043', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <Shield size={20} />
             </div>
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: '#0f172a' }}>Status Sosial, BPJS &amp; Golongan Darah</h3>
+            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: '800', color: 'var(--stat-heading)' }}>Status Sosial, BPJS &amp; Golongan Darah</h3>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: '1rem' }}>
             <div>
               <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#007043', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '0.03em' }}>
                 KEPESERTAAN BPJS KESEHATAN
@@ -572,13 +572,13 @@ export default function Statistik({ embedded = false }) {
                 { label: 'PBI (Subsidi APBN)', val: `${bpjsData.pbiPct}%  (${((bpjsData.pbiJiwa)||4571).toLocaleString('id-ID')} Jiwa)` },
                 { label: 'Belum Terdaftar',    val: `${bpjsData.belumPct}%  (${((bpjsData.belumJiwa)||4408).toLocaleString('id-ID')} Jiwa)` },
               ].map(row => (
-                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: '#1e293b', display: 'flex', justifyContent: 'space-between' }}>
+                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: 'var(--stat-text)', display: 'flex', justifyContent: 'space-between' }}>
                   <span>{row.label}</span>
                   <strong>{row.val}</strong>
                 </div>
               ))}
             </div>
-            <div style={{ borderLeft: '1px solid #f1f5f9', borderRight: '1px solid #f1f5f9', padding: '0 1rem' }}>
+            <div style={{ borderLeft: '1px solid var(--stat-border-soft)', borderRight: '1px solid var(--stat-border-soft)', padding: '0 1rem' }}>
               <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#007043', textTransform: 'uppercase', marginBottom: '0.75rem', letterSpacing: '0.03em' }}>
                 DISTRIBUSI AGAMA WARGA
               </div>
@@ -587,7 +587,7 @@ export default function Statistik({ embedded = false }) {
                 { label: 'Kristen / Katholik',    val: `${agamaData.kristenPct}%` },
                 { label: 'Lainnya (Hindu/Budha)', val: `${agamaData.lainnyaPct}%` },
               ].map(row => (
-                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: '#1e293b', display: 'flex', justifyContent: 'space-between' }}>
+                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: 'var(--stat-text)', display: 'flex', justifyContent: 'space-between' }}>
                   <span>{row.label}</span>
                   <strong>{row.val}</strong>
                 </div>
@@ -603,7 +603,7 @@ export default function Statistik({ embedded = false }) {
                 { label: 'Golongan B',  val: `${goldarData.bPct}%` },
                 { label: 'Golongan AB', val: `${goldarData.abPct}%` },
               ].map(row => (
-                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: '#1e293b', display: 'flex', justifyContent: 'space-between' }}>
+                <div key={row.label} style={{ fontSize: '0.8rem', marginBottom: '0.4rem', color: 'var(--stat-text)', display: 'flex', justifyContent: 'space-between' }}>
                   <span>{row.label}</span>
                   <strong>{row.val}</strong>
                 </div>

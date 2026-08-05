@@ -11,13 +11,13 @@ import StatistikCharts from "../components/StatistikCharts";
 
 /* ── section header ─────────────────────────────────── */
 const SecHead = ({ icon, title, sub, color='#6366f1' }) => (
-  <div style={{display:'flex',alignItems:'center',gap:12,padding:'18px 22px',borderBottom:'1px solid #eef0f5',background:'#f8fafc'}}>
+  <div style={{display:'flex',alignItems:'center',gap:12,padding:'18px 22px',borderBottom:'1px solid var(--ph-sechead-border)',background:'var(--ph-sechead-bg)'}}>
     <div style={{width:38,height:38,borderRadius:10,background:`${color}18`,color,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
       {icon}
     </div>
     <div>
-      <div style={{fontWeight:700,fontSize:15,color:'#172033'}}>{title}</div>
-      {sub && <div style={{fontSize:12,color:'#64748b',marginTop:2}}>{sub}</div>}
+      <div style={{fontWeight:700,fontSize:15,color:'var(--ph-sechead-title)'}}>{title}</div>
+      {sub && <div style={{fontSize:12,color:'var(--ph-sechead-sub)',marginTop:2}}>{sub}</div>}
     </div>
   </div>
 );
@@ -234,7 +234,7 @@ const Profil = () => {
           />
           <div style={{padding:'22px'}}>
             {sortedAparat.length === 0 ? (
-              <div style={{textAlign:'center', padding:'2rem', color:'#64748b'}}>
+              <div style={{textAlign:'center', padding:'2rem', color:'var(--stat-muted)'}}>
                 <UserX size={40} style={{marginBottom:'0.5rem', opacity:0.5}} />
                 <p>Data perangkat desa belum tersedia.</p>
               </div>
@@ -244,7 +244,7 @@ const Profil = () => {
                   const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
                   const color = COLORS[idx % COLORS.length];
                   return (
-                    <div key={m.id} className="member-card" style={{background:'#fff', borderRadius:14, border:'1px solid #e2e8f0', overflow:'hidden', boxShadow:'0 3px 12px rgba(0,0,0,0.04)', display:'flex', flexDirection:'column'}}>
+                    <div key={m.id} className="member-card" style={{background:'var(--stat-card-bg)', borderRadius:14, border:'1px solid var(--stat-border)', overflow:'hidden', boxShadow:'0 3px 12px rgba(0,0,0,0.04)', display:'flex', flexDirection:'column'}}>
                       <div style={{position:'relative', width:'100%', height:200, background:color, overflow:'hidden'}}>
                         {m.foto ? (
                           <img
@@ -264,10 +264,10 @@ const Profil = () => {
                       </div>
                       <div style={{padding:16, flex:1, display:'flex', flexDirection:'column', justifyContent:'space-between'}}>
                         <div>
-                          <h4 style={{margin:'0 0 4px', fontSize:14, fontWeight:700, color:'#0f172a'}}>{m.nama}</h4>
+                          <h4 style={{margin:'0 0 4px', fontSize:14, fontWeight:700, color:'var(--stat-heading)'}}>{m.nama}</h4>
                           <p style={{margin:0, fontSize:12, color, fontWeight:600}}>{m.jabatan}</p>
                         </div>
-                        <div style={{marginTop:12, paddingTop:10, borderTop:'1px solid #f1f5f9', display:'flex', flexDirection:'column', gap:6, fontSize:11, color:'#64748b'}}>
+                        <div style={{marginTop:12, paddingTop:10, borderTop:'1px solid var(--stat-border-soft)', display:'flex', flexDirection:'column', gap:6, fontSize:11, color:'var(--stat-muted)'}}>
                           {m.email && (
                             <div style={{display:'flex', alignItems:'center', gap:6}}>
                               <Mail size={12} style={{color}} />
@@ -281,7 +281,7 @@ const Profil = () => {
                             </div>
                           )}
                           {m.nip && (
-                            <div style={{fontSize:10, color:'#94a3b8', marginTop:2}}>
+                            <div style={{fontSize:10, color:'var(--stat-faint)', marginTop:2}}>
                               NIP: {m.nip}
                             </div>
                           )}

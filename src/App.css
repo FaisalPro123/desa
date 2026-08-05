@@ -5102,3 +5102,215 @@ body {
     gap: 4px;
   }
 }
+
+/* ═════════════════════════════════════════════════════════════════════
+   DARK MODE — EARTHY ORGANIC + STATISTIK + PROFIL + MOBILE SAFETY
+   (blok ini sengaja diletakkan di akhir file agar menang atas rule terang)
+   ═════════════════════════════════════════════════════════════════════ */
+
+/* Token tambahan halaman Statistik & Profil (nilai terang/default) */
+:root {
+  --stat-page-bg: #f6f8fc;
+  --stat-card-bg: #ffffff;
+  --stat-card-bg2: #f8fafc;
+  --stat-border: #e2e8f0;
+  --stat-border-soft: #f1f5f9;
+  --stat-heading: #0f172a;
+  --stat-sub-heading: #334155;
+  --stat-text: #1e293b;
+  --stat-muted: #64748b;
+  --stat-faint: #94a3b8;
+  --stat-badge-bg: #dcfce7;
+  --stat-badge-text: #15803d;
+  --ph-sechead-bg: #f8fafc;
+  --ph-sechead-border: #eef0f5;
+  --ph-sechead-title: #172033;
+  --ph-sechead-sub: #64748b;
+}
+
+/* ── Remap token Earthy Organic + Statistik/Profil saat mode gelap ── */
+[data-theme="dark"] {
+  --earth-brown: #b59a8a;
+  --earth-brown-dark: #ecdfd3;
+  --earth-brown-light: #2a211b;
+  --pastel-green: #7cc295;
+  --pastel-green-dark: #b6e3c2;
+  --pastel-green-light: #16241c;
+  --pastel-green-border: #26402f;
+  --sage-green: #a8cd87;
+  --bg-clean: #0f172a;
+  --bg-soft-white: #111b2c;
+  --card-border: #223046;
+  --text-main: #dbe4f0;
+  --text-muted: #94a3b8;
+
+  --stat-page-bg: #0b1220;
+  --stat-card-bg: #111c2e;
+  --stat-card-bg2: #0e1929;
+  --stat-border: #22304a;
+  --stat-border-soft: #1a2740;
+  --stat-heading: #e6edf7;
+  --stat-sub-heading: #cbd5e1;
+  --stat-text: #cbd5e1;
+  --stat-muted: #94a3b8;
+  --stat-faint: #64748b;
+  --stat-badge-bg: rgba(22, 101, 52, 0.4);
+  --stat-badge-text: #86efac;
+  --ph-sechead-bg: #0e1929;
+  --ph-sechead-border: #22304a;
+  --ph-sechead-title: #e6edf7;
+  --ph-sechead-sub: #94a3b8;
+}
+
+/* ── Earthy Organic: perbaiki nilai yang di-hardcode terang ── */
+[data-theme="dark"] .sp-section {
+  border-bottom-color: #1a2438;
+}
+
+[data-theme="dark"] .sp-card-modern.digital .sp-card-header-icon {
+  background: rgba(99, 102, 241, 0.16);
+  color: #a5b4fc;
+}
+
+[data-theme="dark"] .sp-digital-item {
+  border-color: #1d2a40;
+}
+
+[data-theme="dark"] .sp-cert-card {
+  background: linear-gradient(135deg, #0f172a 0%, #15233a 100%);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .sp-cert-meta-item {
+  background: #152033;
+}
+
+[data-theme="dark"] .sp-card-modern,
+[data-theme="dark"] .sp-metode-card,
+[data-theme="dark"] .sp-galeri-card,
+[data-theme="dark"] .sp-galeri-scroll-card {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme="dark"] .sp-card-modern:hover,
+[data-theme="dark"] .sp-galeri-card:hover,
+[data-theme="dark"] .sp-galeri-scroll-card:hover,
+[data-theme="dark"] .sp-metode-card:hover {
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Halaman Profil (komponen pakai <style> inline sendiri) ── */
+[data-theme="dark"] .profil-page {
+  background: #0b1220;
+}
+
+[data-theme="dark"] .pc,
+[data-theme="dark"] .sw,
+[data-theme="dark"] .chart-box,
+[data-theme="dark"] .peta-leg,
+[data-theme="dark"] .pfbtn {
+  background: #111c2e;
+  border-color: #22304a;
+}
+
+[data-theme="dark"] .pc,
+[data-theme="dark"] .sw,
+[data-theme="dark"] .chart-box {
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="dark"] .id-item,
+[data-theme="dark"] .sw-head,
+[data-theme="dark"] .koor-box,
+[data-theme="dark"] .peta-fbar {
+  background: #0e1929;
+  border-color: #22304a;
+}
+
+[data-theme="dark"] .id-ico {
+  background: rgba(99, 102, 241, 0.18);
+  color: #a5b4fc;
+}
+
+[data-theme="dark"] .visi-box {
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(99, 102, 241, 0.18));
+  border-color: #3b3358;
+}
+
+[data-theme="dark"] .visi-tag {
+  color: #c4b5fd;
+}
+
+[data-theme="dark"] .visi-text,
+[data-theme="dark"] .misi-list li,
+[data-theme="dark"] .sejarah-text,
+[data-theme="dark"] .leg-item {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .misi-block h3,
+[data-theme="dark"] .id-item p,
+[data-theme="dark"] .sw-head,
+[data-theme="dark"] .sw-val,
+[data-theme="dark"] .koor-box span {
+  color: #e6edf7;
+}
+
+[data-theme="dark"] .id-item label,
+[data-theme="dark"] .sw-label,
+[data-theme="dark"] .koor-box strong,
+[data-theme="dark"] .pfbtn {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .sw-row,
+[data-theme="dark"] .id-item {
+  border-color: #22304a;
+}
+
+[data-theme="dark"] .pfbtn {
+  background: #111c2e;
+  border-color: #33415e;
+}
+
+[data-theme="dark"] .pfbtn.active {
+  background: #6366f1;
+  border-color: #6366f1;
+  color: #ffffff;
+}
+
+/* ── Chart recharts: tooltip + sumbu saat mode gelap ── */
+[data-theme="dark"] .recharts-default-tooltip {
+  background-color: #111c2e !important;
+  border: 1px solid #22304a !important;
+  color: #e6edf7 !important;
+}
+
+[data-theme="dark"] .recharts-default-tooltip .recharts-tooltip-label,
+[data-theme="dark"] .recharts-default-tooltip .recharts-tooltip-item {
+  color: #e6edf7 !important;
+}
+
+[data-theme="dark"] .recharts-cartesian-axis-tick text {
+  fill: #94a3b8 !important;
+}
+
+[data-theme="dark"] .recharts-legend-item-text {
+  color: #cbd5e1 !important;
+}
+
+/* ── Keamanan mobile: cegah geser horizontal ── */
+html {
+  overflow-x: hidden;
+}
+
+@media (max-width: 768px) {
+  .sp-hero {
+    background-attachment: scroll;
+    background-position: center;
+  }
+  .sp-card-trio-grid,
+  .sp-metode-grid {
+    grid-template-columns: 1fr;
+  }
+}
