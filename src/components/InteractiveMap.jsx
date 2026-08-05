@@ -35,24 +35,36 @@ function MapController({ selectedMarker, resetSignal }) {
 
   useEffect(() => {
     if (map) {
-      setTimeout(() => map.invalidateSize(), 200);
+      const t = setTimeout(() => {
+        map.invalidateSize();
+        map.fitBounds(VILLAGE_BOUNDS, { padding: [40, 60], animate: false });
+      }, 250);
+      return () => clearTimeout(t);
     }
   }, [map]);
 
   useEffect(() => {
     if (map && selectedMarker?.posisi) {
       map.flyTo(selectedMarker.posisi, 16.5, { animate: true, duration: 1.2 });
+    } else if (map && !selectedMarker) {
+      map.fitBounds(VILLAGE_BOUNDS, { padding: [40, 60], animate: true });
     }
   }, [map, selectedMarker]);
 
   useEffect(() => {
     if (map && resetSignal) {
-      map.flyTo([-6.6210, 106.7645], 14.8, { animate: true, duration: 1 });
+      map.fitBounds(VILLAGE_BOUNDS, { padding: [40, 60], animate: true });
     }
   }, [map, resetSignal]);
 
   return null;
 }
+
+// Batas wilayah seluruh Desa Parakan Ciomas (semua RW) agar selalu tampil penuh
+const VILLAGE_BOUNDS = [
+  [-6.6308, 106.7570],
+  [-6.6138, 106.7728]
+];
 
 
 // Basemap Tiles
@@ -507,6 +519,7 @@ export default function InteractiveMap({ height = '640px' }) {
         <MapContainer
           center={[-6.6210, 106.7645]}
           zoom={14.8}
+          bounds={VILLAGE_BOUNDS}
           dragging={false}
           scrollWheelZoom={false}
           doubleClickZoom={false}
@@ -570,7 +583,9 @@ export default function InteractiveMap({ height = '640px' }) {
 
         {/* IN-APP MODAL DETAIL FOR CLICKED MARKER */}
         {selectedMarker && (
-          <div style={{
+          <div
+            className="map-overlay-marker-detail"
+            style={{
             position: 'absolute',
             bottom: '16px',
             left: '16px',

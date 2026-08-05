@@ -494,6 +494,17 @@
   .cyber-map-canvas-wrap {
     height: min(420px, 58vh) !important;
   }
+
+  .map-overlay-banner,
+  .map-overlay-compass {
+    display: none !important;
+  }
+
+  .map-overlay-legend {
+    max-width: 180px !important;
+    max-height: 160px !important;
+    padding: 0.55rem 0.7rem !important;
+  }
 }
 
 @media (max-width: 480px) {
@@ -510,11 +521,6 @@
 
   .cyber-map-canvas-wrap {
     height: min(380px, 52vh) !important;
-  }
-
-  .map-overlay-banner,
-  .map-overlay-compass {
-    display: none !important;
   }
 
   .map-overlay-reset {
@@ -540,6 +546,14 @@
 
   .map-overlay-legend > div:first-child {
     font-size: 0.6rem !important;
+  }
+
+  .map-overlay-marker-detail {
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    max-width: none !important;
+    width: auto !important;
   }
 }
 
