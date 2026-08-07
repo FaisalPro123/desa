@@ -4,9 +4,9 @@ import PageHeaderPhoto from '../components/PageHeaderPhoto';
 import { useApp } from '../context/AppContext';
 
 const CAT_COLOR = {
-  Umum: '#6366f1', Pembangunan: '#f59e0b', Kesehatan: '#ef4444',
-  Pendidikan: '#10b981', UMKM: '#8b5cf6', Sosial: '#06b6d4',
-  Kegiatan: '#3b82f6', Pengumuman: '#ec4899', Lingkungan: '#10b981',
+  Umum: '#1E7A3C', Pembangunan: '#f59e0b', Kesehatan: '#ef4444',
+  Pendidikan: '#10b981', UMKM: '#2E9E5B', Sosial: '#06b6d4',
+  Kegiatan: '#3b82f6', Pengumuman: '#10B981', Lingkungan: '#10b981',
 };
 
 const Berita = () => {
@@ -19,7 +19,7 @@ const Berita = () => {
   };
 
   if (selected) {
-    const color = CAT_COLOR[selected.kategori || selected.category] || '#6366f1';
+    const color = CAT_COLOR[selected.kategori || selected.category] || '#1E7A3C';
     const img = selected.gambar || selected.image || '';
     return (
       <div className="berita-page">
@@ -135,7 +135,7 @@ const Berita = () => {
 
           <div className="news-grid">
             {news.map(item => {
-              const color = CAT_COLOR[item.kategori || item.category] || '#6366f1';
+              const color = CAT_COLOR[item.kategori || item.category] || '#1E7A3C';
               const img = item.gambar || item.image || '';
               const judul = item.judul || item.title || 'Tanpa Judul';
               const ringkas = item.ringkasan || item.excerpt || item.isi?.slice(0, 120) || '';

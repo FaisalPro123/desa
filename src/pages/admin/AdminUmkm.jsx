@@ -36,7 +36,7 @@ const DEFAULT_KATEGORI = [
 
 const CAT_COLORS = {
   Kuliner: '#f59e0b',
-  Kerajinan: '#8b5cf6',
+  Kerajinan: '#2E9E5B',
   Retail: '#10b981',
   Jasa: '#3b82f6',
   Pertanian: '#22c55e'
@@ -196,12 +196,12 @@ export default function AdminUmkm() {
                       style={{
                         background: `${
                           CAT_COLORS[u.kategori] ||
-                          '#6366f1'
+                          '#1E7A3C'
                         }18`,
 
                         color:
                           CAT_COLORS[u.kategori] ||
-                          '#6366f1'
+                          '#1E7A3C'
                       }}
                     >
                       {u.kategori}

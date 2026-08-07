@@ -98,7 +98,7 @@ export default function AdminAparat() {
                   a.foto ||
                   `https://ui-avatars.com/api/?name=${encodeURIComponent(
                     a.nama
-                  )}&background=6366f1&color=fff&size=120`
+                  )}&background=1E7A3C&color=fff&size=120`
                 }
                 alt={a.nama}
                 className="aparat-photo"

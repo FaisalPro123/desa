@@ -10,7 +10,7 @@ import InteractiveMap from '../components/InteractiveMap';
 import StatistikCharts from "../components/StatistikCharts";
 
 /* ── section header ─────────────────────────────────── */
-const SecHead = ({ icon, title, sub, color='#6366f1' }) => (
+const SecHead = ({ icon, title, sub, color='#1E7A3C' }) => (
   <div style={{display:'flex',alignItems:'center',gap:12,padding:'18px 22px',borderBottom:'1px solid var(--ph-sechead-border)',background:'var(--ph-sechead-bg)'}}>
     <div style={{width:38,height:38,borderRadius:10,background:`${color}18`,color,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
       {icon}
@@ -84,60 +84,65 @@ const Profil = () => {
 
 <style>{`
 /* ── profil page ── */
-.profil-page{width:100%;min-height:100vh;background:#f5f7fb}
+.profil-page{width:100%;min-height:100vh;background:transparent}
 .profil-pg-body{width:100%;padding:40px 20px 80px}
 .profil-pg-container{width:100%;max-width:1200px;margin:0 auto}
 .profil-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
 .profil-main{display:flex;flex-direction:column;gap:22px;min-width:0}
 .profil-sidebar{display:flex;flex-direction:column;gap:18px}
 /* ── card ── */
-.pc{background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e8ebf2;box-shadow:0 6px 22px rgba(15,23,42,.06)}
+.pc{background:#fff;border-radius:18px;overflow:hidden;border:1px solid #DBE7DB;box-shadow:0 6px 22px rgba(42,35,27,.06)}
 /* ── identitas ── */
 .id-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.id-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #edf0f5}
-.id-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#eef2ff;color:#6366f1;flex-shrink:0}
-.id-item label{display:block;color:#64748b;font-size:11px;margin-bottom:3px}
-.id-item p{margin:0;color:#172033;font-size:14px;font-weight:700}
-/* ── visi misi ── */
-.visi-box{padding:18px;border-radius:12px;background:linear-gradient(135deg,#f5f3ff,#eef2ff);border:1px solid #ddd6fe}
-.visi-tag{display:flex;align-items:center;gap:7px;color:#7c3aed;font-weight:700;margin-bottom:8px;font-size:13px}
-.visi-text{margin:0;color:#374151;line-height:1.8;font-size:14px}
-.misi-block{margin-top:20px}
-.misi-block h3{display:flex;align-items:center;gap:7px;margin:0 0 14px;color:#172033;font-size:15px}
+.id-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#F0F6F0;border:1px solid #E2ECE2}
+.id-ico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#EAF5EA;color:#1E7A3C;flex-shrink:0}
+.id-item label{display:block;color:#5F6F63;font-size:11px;margin-bottom:3px}
+.id-item p{margin:0;color:#1E3327;font-size:14px;font-weight:700}
+/* ── sejarah visi misi ── */
+.sv-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px;align-items:start}
+.sv-col{display:flex;flex-direction:column;gap:26px;min-width:0}
+.sejarah-box{padding:22px;border-radius:14px;background:linear-gradient(135deg,#FDF6EC,#EAF5EA);border:1px solid #E3D5B8}
+.sv-tag{display:flex;align-items:center;gap:7px;color:#1E7A3C;font-weight:700;margin-bottom:12px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.sejarah-text{margin:0;color:#3A4A3E;line-height:1.95;white-space:pre-line;font-size:15px;text-align:justify}
+.visi-box{padding:22px;border-radius:14px;background:linear-gradient(135deg,#EFF6EA,#FBF3E6);border:1px solid #E3D5B8}
+.visi-tag{display:flex;align-items:center;gap:7px;color:#1E7A3C;font-weight:700;margin-bottom:12px;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.visi-text{margin:0;color:#3A4A3E;line-height:1.9;font-size:15px;text-align:justify}
+.misi-block{margin:0}
+.misi-block h3{display:flex;align-items:center;gap:7px;margin:0 0 16px;color:#1E3327;font-size:16px}
+.misi-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 .misi-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
-.misi-list li{display:flex;align-items:flex-start;gap:10px;color:#475569;line-height:1.6;font-size:14px}
-.misi-num{width:24px;height:24px;border-radius:50%;background:#6366f1;color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
-.sejarah-text{margin:0;color:#475569;line-height:1.9;white-space:pre-line;font-size:14px}
+.misi-list li{display:flex;align-items:flex-start;gap:10px;color:#3A4A3E;line-height:1.65;font-size:14px;padding:12px;border-radius:10px;background:#F0F6F0;border:1px solid #E2ECE2}
+.misi-num{width:24px;height:24px;border-radius:50%;background:#1E7A3C;color:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
 /* ── sidebar ── */
-.sw{background:#fff;border:1px solid #e8ebf2;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(15,23,42,.05)}
-.sw-head{display:flex;align-items:center;gap:8px;padding:15px 18px;background:#f8fafc;border-bottom:1px solid #eef0f5;color:#172033;font-weight:700;font-size:13px}
-.sw-head svg{color:#6366f1}
+.sw{background:#fff;border:1px solid #DBE7DB;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(42,35,27,.05)}
+.sw-head{display:flex;align-items:center;gap:8px;padding:15px 18px;background:#F0F6F0;border-bottom:1px solid #E2ECE2;color:#1E3327;font-weight:700;font-size:13px}
+.sw-head svg{color:#1E7A3C}
 .sw-body{padding:14px 18px}
-.sw-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.sw-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E5EFE5}
 .sw-row:last-child{border-bottom:none}
-.sw-label{color:#64748b;font-size:12px}
-.sw-val{color:#172033;font-size:12px;font-weight:700;text-align:right}
-.sw-grad{padding:22px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:white}
+.sw-label{color:#5F6F63;font-size:12px}
+.sw-val{color:#1E3327;font-size:12px;font-weight:700;text-align:right}
+.sw-grad{padding:22px;background:linear-gradient(135deg,#1E7A3C,#8C5A2B);color:white}
 .sw-grad-ico{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;margin-bottom:13px}
 .sw-grad p{margin:0;line-height:1.7;font-size:13px}
-.koor-box{display:flex;justify-content:space-between;align-items:center;padding:10px;margin-bottom:8px;background:#f8fafc;border-radius:9px}
+.koor-box{display:flex;justify-content:space-between;align-items:center;padding:10px;margin-bottom:8px;background:#F0F6F0;border-radius:9px}
 .koor-box:last-child{margin-bottom:0}
-.koor-box strong{font-size:12px;color:#64748b}
-.koor-box span{font-size:12px;font-weight:700;color:#172033}
+.koor-box strong{font-size:12px;color:#5F6F63}
+.koor-box span{font-size:12px;font-weight:700;color:#1E3327}
 /* ── peta ── */
 .peta-stat-body{padding:0}
-.peta-fbar{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px;background:#f8fafc;border-bottom:1px solid #e5e7eb}
-.pfbtn{display:flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid #dbe1ea;border-radius:9px;background:white;color:#64748b;cursor:pointer;font-weight:600;font-size:13px;transition:.2s}
-.pfbtn.active{background:#6366f1;border-color:#6366f1;color:white}
-.peta-con{width:100%;height:560px;overflow:hidden;border-radius:0}
+.peta-fbar{display:flex;flex-wrap:wrap;gap:8px;padding:16px 20px;background:#F0F6F0;border-bottom:1px solid #DDE8DC}
+.pfbtn{display:flex;align-items:center;gap:7px;padding:9px 14px;border:1px solid #CFDFCE;border-radius:9px;background:white;color:#5F6F63;cursor:pointer;font-weight:600;font-size:13px;transition:.2s}
+.pfbtn.active{background:#1E7A3C;border-color:#1E7A3C;color:white}
+.peta-con{width:100%;height:min(640px,82vh);min-height:480px;overflow:hidden;border-radius:0}
 .peta-leg{display:flex;flex-wrap:wrap;gap:16px;padding:16px 20px;background:white}
-.leg-item{display:flex;align-items:center;gap:7px;font-size:12px;color:#475569}
+.leg-item{display:flex;align-items:center;gap:7px;font-size:12px;color:#3A4A3E}
 .leg-dot{width:11px;height:11px;border-radius:50%}
 /* ── stats dashboard ── */
 .ov-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-bottom:22px}
 .charts-wrap{display:flex;flex-direction:column;gap:22px}
 .charts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px}
-.chart-box{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e8ebf2;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+.chart-box{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #DBE7DB;box-shadow:0 4px 14px rgba(42,35,27,.05)}
 .chart-box.full{grid-column:1/-1}
 .chart-body{padding:20px}
 /* ── progress bars section ── */
@@ -147,15 +152,17 @@ const Profil = () => {
   .profil-layout{grid-template-columns:1fr}
   .profil-sidebar{display:grid;grid-template-columns:repeat(2,1fr)}
   .sw-grad{grid-column:span 2}
+  .sv-grid{grid-template-columns:1fr}
 }
 @media(max-width:640px){
   .profil-pg-body{padding:20px 12px 50px}
   .id-grid{grid-template-columns:1fr}
   .profil-sidebar{display:flex}
   .sw-grad{grid-column:auto}
-  .peta-con{height:380px}
+  .peta-con{height:auto;min-height:0}
   .charts-row{grid-template-columns:1fr}
   .two-col{grid-template-columns:1fr}
+  .misi-grid{grid-template-columns:1fr;gap:14px}
 }
 `}</style>
 
@@ -173,7 +180,7 @@ const Profil = () => {
 
         {/* IDENTITAS */}
         <div className="pc">
-          <SecHead icon={<Landmark size={18}/>} title="Identitas Desa" color="#6366f1"/>
+          <SecHead icon={<Landmark size={18}/>} title="Identitas Desa" color="#1E7A3C"/>
           <div style={{padding:'22px'}}>
             <div className="id-grid">
               {[
@@ -197,30 +204,34 @@ const Profil = () => {
           </div>
         </div>
 
-        {/* VISI MISI */}
+        {/* SEJARAH / VISI & MISI */}
         <div className="pc">
-          <SecHead icon={<Target size={18}/>} title="Visi & Misi" color="#d97706"/>
+          <SecHead icon={<BookOpen size={18}/>} title="Sejarah, Visi & Misi" color="#1E7A3C"/>
           <div style={{padding:'22px'}}>
-            <div className="visi-box">
-              <div className="visi-tag"><Award size={14}/><span>Visi</span></div>
-              <p className="visi-text">{d.visi||'-'}</p>
+            <div className="sv-grid">
+              <div className="sv-col">
+                <div className="sejarah-box">
+                  <div className="sv-tag"><BookOpen size={14}/><span>Sejarah</span></div>
+                  <p className="sejarah-text">{d.sejarah||'-'}</p>
+                </div>
+                <div className="visi-box">
+                  <div className="visi-tag"><Award size={14}/><span>Visi</span></div>
+                  <p className="visi-text">{d.visi||'-'}</p>
+                </div>
+              </div>
+              <div className="misi-block">
+                <h3><Target size={16}/>Misi</h3>
+                <div className="misi-grid">
+                  {[0,1].map(col=>(
+                    <ul className="misi-list" key={col}>
+                      {(d.misi||[]).filter((_,i)=>i%2===col).map((item,i)=>(
+                        <li key={i}><span className="misi-num">{i*2+col+1}</span><span>{item}</span></li>
+                      ))}
+                    </ul>
+                  ))}
+                </div>
+              </div>
             </div>
-            <div className="misi-block">
-              <h3><Target size={16}/>Misi</h3>
-              <ul className="misi-list">
-                {(d.misi||[]).map((item,i)=>(
-                  <li key={i}><span className="misi-num">{i+1}</span><span>{item}</span></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-
-        {/* SEJARAH */}
-        <div className="pc">
-          <SecHead icon={<BookOpen size={18}/>} title="Sejarah Desa" color="#16a34a"/>
-          <div style={{padding:'22px'}}>
-            <p className="sejarah-text">{d.sejarah||'-'}</p>
           </div>
         </div>
 
@@ -230,7 +241,7 @@ const Profil = () => {
             icon={<Users size={18}/>}
             title="Perangkat Desa"
             sub="Struktur organisasi & aparat pemerintah desa Parakan Ciomas"
-            color="#8b5cf6"
+            color="#2E9E5B"
           />
           <div style={{padding:'22px'}}>
             {sortedAparat.length === 0 ? (
@@ -241,7 +252,7 @@ const Profil = () => {
             ) : (
               <div className="members-grid" style={{display:'grid', gridTemplateColumns:'repeat(auto-fill, minmax(240px, 1fr))', gap:'1.25rem'}}>
                 {sortedAparat.map((m, idx) => {
-                  const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4','#ec4899'];
+                  const COLORS = ['#1E7A3C','#2E9E5B','#2E9E5B','#2E9E5B','#0E9F8A','#5C8A44','#10B981'];
                   const color = COLORS[idx % COLORS.length];
                   return (
                     <div key={m.id} className="member-card" style={{background:'var(--stat-card-bg)', borderRadius:14, border:'1px solid var(--stat-border)', overflow:'hidden', boxShadow:'0 3px 12px rgba(0,0,0,0.04)', display:'flex', flexDirection:'column'}}>
@@ -305,7 +316,7 @@ const Profil = () => {
             icon={<BarChart3 size={18}/>}
             title="Statistik Kependudukan"
             sub={`Data real-time dari ${total} warga tercatat`}
-            color="#6366f1"
+            color="#1E7A3C"
           />
           <div style={{padding:'22px'}}>
 
@@ -327,7 +338,7 @@ const Profil = () => {
           <SecHead icon={<Map size={18}/>}
             title="Peta Statistik Wilayah"
             sub={`Peta interaktif batas wilayah, fasilitas umum dan CCTV Desa ${d.nama||''}`}
-            color="#2563eb"/>
+            color="#0E9F8A"/>
           <div className="peta-stat-body">
             <div className="peta-fbar">
               <button className="pfbtn active" type="button"><Map size={15}/>Batas RW / RT</button>
@@ -340,7 +351,7 @@ const Profil = () => {
             <div className="peta-leg">
               <div className="leg-item"><span className="leg-dot" style={{background:'#3b82f6'}}/> Batas Wilayah</div>
               <div className="leg-item"><span className="leg-dot" style={{background:'#06b6d4'}}/> Fasilitas Umum</div>
-              <div className="leg-item"><span className="leg-dot" style={{background:'#ec4899'}}/> CCTV</div>
+              <div className="leg-item"><span className="leg-dot" style={{background:'#2E9E5B'}}/> CCTV</div>
               <div className="leg-item"><span className="leg-dot" style={{background:'#ef4444'}}/> Status Darurat</div>
             </div>
           </div>

@@ -8,6 +8,16 @@
   border: 1px solid #e2e8f0;
 }
 
+.peta-page-container {
+  padding: 0 1.25rem;
+}
+
+@media (max-width: 768px) {
+  .peta-page-container {
+    padding: 0 0.75rem;
+  }
+}
+
 .cyber-map-grid {
   max-width: 100%;
   min-width: 0;
@@ -71,7 +81,7 @@
 .west { left: 2px; }
 
 .compass-needle {
-  color: #6366f1;
+  color: #1E7A3C;
 }
 
 /* Legend Panel */
@@ -113,7 +123,7 @@
 .legend-quick-toggle button {
   background: none;
   border: none;
-  color: #6366f1;
+  color: #1E7A3C;
   cursor: pointer;
   font-weight: 600;
 }
@@ -198,8 +208,8 @@
 }
 
 .checkbox-box.checked {
-  background: #6366f1;
-  border-color: #6366f1;
+  background: #1E7A3C;
+  border-color: #1E7A3C;
   color: white;
 }
 
@@ -235,9 +245,9 @@
 }
 
 .basemap-btn.active {
-  background: #6366f1;
+  background: #1E7A3C;
   color: white;
-  border-color: #6366f1;
+  border-color: #1E7A3C;
 }
 
 /* Custom Markers */
@@ -319,7 +329,7 @@
 
 .map-control-btn:hover {
   background: white;
-  color: #6366f1;
+  color: #1E7A3C;
   transform: translateY(-2px);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
@@ -439,7 +449,7 @@
 
 .batas-label-tooltip .leaflet-tooltip-content,
 .sungai-label-tooltip .leaflet-tooltip-content {
-  background: rgba(0, 229, 255, 0.9);
+  background: rgba(30, 122, 60, 0.9);
   color: white;
   border-radius: 6px;
   padding: 2px 6px;
@@ -494,12 +504,15 @@
   }
 
   .cyber-map-sidebar {
-    max-height: 280px;
+    max-height: 300px;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0.9rem !important;
   }
 
   .cyber-map-canvas-wrap {
-    height: min(420px, 58vh) !important;
+    width: 100% !important;
+    height: min(430px, 60vh) !important;
   }
 
   .map-overlay-banner,
@@ -507,10 +520,26 @@
     display: none !important;
   }
 
+  .map-overlay-reset {
+    top: 10px !important;
+    left: 10px !important;
+    z-index: 1001 !important;
+  }
+
   .map-overlay-legend {
-    max-width: 180px !important;
-    max-height: 160px !important;
-    padding: 0.55rem 0.7rem !important;
+    max-width: 190px !important;
+    max-height: 170px !important;
+    padding: 0.5rem 0.65rem !important;
+    right: 10px !important;
+    top: 10px !important;
+  }
+
+  .map-overlay-marker-detail {
+    left: 10px !important;
+    right: 10px !important;
+    bottom: 10px !important;
+    max-width: none !important;
+    width: auto !important;
   }
 }
 
@@ -522,12 +551,16 @@
   }
 
   .cyber-map-sidebar {
-    max-height: 220px;
-    padding: 0.8rem !important;
+    max-height: 240px;
+    padding: 0.75rem !important;
+  }
+
+  .cyber-map-sidebar > div {
+    margin-bottom: 0.7rem !important;
   }
 
   .cyber-map-canvas-wrap {
-    height: min(380px, 52vh) !important;
+    height: min(400px, 55vh) !important;
   }
 
   .map-overlay-reset {
@@ -606,8 +639,8 @@
 }
 
 [data-theme="dark"] .basemap-btn.active {
-  background: #6366f1;
-  border-color: #6366f1;
+  background: #1E7A3C;
+  border-color: #1E7A3C;
   color: #fff;
 }
 
@@ -619,7 +652,7 @@
 
 [data-theme="dark"] .map-control-btn:hover {
   background: #1e293b;
-  color: #a5b4fc;
+  color: #9AE6B4;
 }
 
 [data-theme="dark"] .cyber-popup .leaflet-popup-content-wrapper {

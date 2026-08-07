@@ -24,9 +24,9 @@ import {
   Area
 } from 'recharts';
 
-const GENDER_COLORS  = ['#6366f1', '#ec4899'];
-const PENDIDIKAN_COLORS = ['#8b5cf6','#6366f1','#3b82f6','#06b6d4','#10b981','#f59e0b'];
-const PEKERJAAN_COLORS  = ['#ef4444','#f59e0b','#10b981','#6366f1','#a855f7','#06b6d4'];
+const GENDER_COLORS  = ['#1E7A3C', '#10B981'];
+const PENDIDIKAN_COLORS = ['#2E9E5B','#1E7A3C','#3b82f6','#06b6d4','#10b981','#f59e0b'];
+const PEKERJAAN_COLORS  = ['#ef4444','#f59e0b','#10b981','#1E7A3C','#2E9E5B','#06b6d4'];
 const BPJS_COLORS    = ['#10b981','#06b6d4','#ef4444'];
 
 /* ── Donut Gauge SVG ─────────────────────────────────── */
@@ -212,9 +212,9 @@ export default function Statistik({ embedded = false }) {
         {/* ════════════════════════════════════════════ */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,220px),1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
           {[
-            { label: 'Total Penduduk',   value: total,  color: '#6366f1' },
+            { label: 'Total Penduduk',   value: total,  color: '#1E7A3C' },
             { label: 'Laki-laki',        value: male,   color: '#3b82f6' },
-            { label: 'Perempuan',        value: female, color: '#ec4899' },
+            { label: 'Perempuan',        value: female, color: '#10B981' },
             { label: 'Kepala Keluarga',  value: kk,     color: '#10b981' },
           ].map(({ label, value, color }) => (
             <div key={label} style={{ background: 'var(--stat-card-bg)', borderRadius: '16px', padding: '1.5rem', borderLeft: `5px solid ${color}`, boxShadow: '0 4px 14px rgba(0,0,0,0.04)' }}>
@@ -244,8 +244,8 @@ export default function Statistik({ embedded = false }) {
               </ResponsiveContainer>
             </div>
             <div style={{ display: 'flex', justifyContent: 'center', gap: '1.25rem', marginTop: '0.5rem', fontSize: '0.8rem', fontWeight: '700' }}>
-              <span style={{ color: '#6366f1' }}>● Laki-laki: {male.toLocaleString('id-ID')} ({genderData[0].pct}%)</span>
-              <span style={{ color: '#ec4899' }}>● Perempuan: {female.toLocaleString('id-ID')} ({genderData[1].pct}%)</span>
+              <span style={{ color: '#1E7A3C' }}>● Laki-laki: {male.toLocaleString('id-ID')} ({genderData[0].pct}%)</span>
+              <span style={{ color: '#10B981' }}>● Perempuan: {female.toLocaleString('id-ID')} ({genderData[1].pct}%)</span>
             </div>
           </div>
 
@@ -397,7 +397,7 @@ export default function Statistik({ embedded = false }) {
                   <PieChartRC>
                     <Pie data={genderData} cx="50%" cy="50%" innerRadius={48} outerRadius={72} dataKey="value">
                       <Cell fill="#3b82f6" />
-                      <Cell fill="#ec4899" />
+                      <Cell fill="#10B981" />
                     </Pie>
                     <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`]} />
                   </PieChartRC>
@@ -405,7 +405,7 @@ export default function Statistik({ embedded = false }) {
               </div>
               <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.82rem', fontWeight: '700' }}>
                 <span style={{ color: '#3b82f6' }}>● Pria: {male.toLocaleString('id-ID')} ({genderData[0].pct}%)</span>
-                <span style={{ color: '#ec4899' }}>● Perempuan: {female.toLocaleString('id-ID')} ({genderData[1].pct}%)</span>
+                <span style={{ color: '#10B981' }}>● Perempuan: {female.toLocaleString('id-ID')} ({genderData[1].pct}%)</span>
               </div>
             </div>
           </div>
@@ -527,7 +527,7 @@ export default function Statistik({ embedded = false }) {
                 <Tooltip formatter={(v) => [`${v.toLocaleString('id-ID')} Jiwa`, 'Jumlah']} />
                 <Bar dataKey="value" name="Jumlah" radius={[6,6,0,0]}>
                   {usia.map((_, i) => (
-                    <Cell key={i} fill={['#6366f1','#10b981','#f59e0b'][i % 3]} />
+                    <Cell key={i} fill={['#1E7A3C','#10b981','#f59e0b'][i % 3]} />
                   ))}
                 </Bar>
               </BarChart>

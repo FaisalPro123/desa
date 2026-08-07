@@ -5,12 +5,12 @@ import { useApp } from '../context/AppContext';
 
 const CAT_COLORS = {
   Kuliner: '#f59e0b',
-  Kerajinan: '#8b5cf6',
+  Kerajinan: '#2E9E5B',
   Retail: '#10b981',
   Jasa: '#3b82f6',
   Pertanian: '#22c55e',
   'Makanan & Minuman': '#f59e0b',
-  all: '#6366f1',
+  all: '#1E7A3C',
 };
 
 const UMKM = () => {
@@ -38,7 +38,7 @@ const UMKM = () => {
           {/* Filter pills */}
           <div className="filter-row">
             {visibleCats.map(cat => {
-              const color = CAT_COLORS[cat] || '#6366f1';
+              const color = CAT_COLORS[cat] || '#1E7A3C';
               const isActive = filter === cat;
               return (
                 <button
@@ -66,7 +66,7 @@ const UMKM = () => {
           {/* Grid */}
           <div className="umkm-grid">
             {filtered.map(u => {
-              const color = CAT_COLORS[u.kategori] || '#6366f1';
+              const color = CAT_COLORS[u.kategori] || '#1E7A3C';
               const imgSrc = u.gambar || u.image || '';
 
               return (

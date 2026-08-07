@@ -96,8 +96,8 @@ export const photoUrlInputStyles = `
   transition: border-color 0.2s;
 }
 .photo-url-row:focus-within {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+  border-color: #1E7A3C;
+  box-shadow: 0 0 0 3px rgba(30, 122, 60, 0.12);
 }
 .photo-url-icon {
   color: #94a3b8;

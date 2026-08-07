@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, Fragment } from 'react';
 import {
   MapContainer,
   TileLayer,
@@ -32,35 +32,63 @@ import { useApp } from '../context/AppContext';
 function MapController({ selectedMarker, resetSignal }) {
   const map = useMap();
 
-  // Kunci tampilan hanya pada wilayah desa: tidak bisa digeser / di-zoom keluar desa
+  // Sinkronkan ukuran peta setiap kali container berubah (rotasi HP / toggle sidebar)
+  useEffect(() => {
+    if (!map) return;
+    const container = map.getContainer();
+    if (!container) return;
+    let raf;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        map.invalidateSize();
+      });
+    });
+    ro.observe(container);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, [map]);
+
+  // Kunci tampilan HANYA pada wilayah Desa Parakan: tidak bisa digeser/zoom keluar desa
   useEffect(() => {
     if (map) {
       const t = setTimeout(() => {
         map.invalidateSize();
         const bounds = L.latLngBounds(VILLAGE_BOUNDS);
-        map.fitBounds(bounds, { padding: [40, 60], animate: false });
+        const fitZoom = map.getBoundsZoom(bounds, false, [0, 0]);
+        map.setMinZoom(Math.ceil(fitZoom));
+        map.setMaxZoom(18);
         map.setMaxBounds(bounds);
         map.setMaxBoundsViscosity(1.0);
-        const fitZoom = map.getBoundsZoom(bounds, false, [40, 40]);
-        map.setMinZoom(fitZoom);
+        map.setView(bounds.getCenter(), map.getMinZoom(), { animate: false });
       }, 250);
       return () => clearTimeout(t);
     }
   }, [map]);
 
+  // Klik tombol/pin lokasi → langsung menuju tepat ke titik tsb (tanpa melayang)
   useEffect(() => {
     if (map && selectedMarker?.posisi) {
-      map.flyTo(selectedMarker.posisi, 16.5, { animate: true, duration: 1.2 });
+      map.setView(selectedMarker.posisi, Math.min(17, map.getMaxZoom()), { animate: false });
     } else if (map && !selectedMarker) {
-      map.fitBounds(VILLAGE_BOUNDS, { padding: [40, 60], animate: true });
+      const bounds = L.latLngBounds(VILLAGE_BOUNDS);
+      map.setView(bounds.getCenter(), map.getMinZoom(), { animate: false });
     }
   }, [map, selectedMarker]);
 
   useEffect(() => {
     if (map && resetSignal) {
-      map.fitBounds(VILLAGE_BOUNDS, { padding: [40, 60], animate: true });
+      const bounds = L.latLngBounds(VILLAGE_BOUNDS);
+      map.setView(bounds.getCenter(), map.getMinZoom(), { animate: false });
     }
   }, [map, resetSignal]);
+
+  // Tombol zoom bawaan Leaflet di pojok kanan bawah (tanpa mengganggu kompas di kiri atas)
+  useEffect(() => {
+    if (!map) return;
+    const zc = L.control.zoom({ position: 'bottomright' });
+    zc.addTo(map);
+    return () => zc.remove();
+  }, [map]);
 
   return null;
 }
@@ -119,7 +147,7 @@ const getCategorySvg = (type) => {
 const createCustomIcon = (type, isAlarmActive = true) => {
   const cat = MAP_CATEGORIES.find((c) => c.id === type) || MAP_CATEGORIES[1];
   const svgHtml = getCategorySvg(type);
-  const color = type === 'alarm' && !isAlarmActive ? '#64748b' : cat.color;
+  const color = type === 'alarm' && !isAlarmActive ? '#5F6F63' : cat.color;
 
   const iconHtml = `
     <div class="map-marker-pin" style="--marker-color: ${color}; cursor: pointer;">
@@ -141,11 +169,11 @@ const createCustomIcon = (type, isAlarmActive = true) => {
 
 // Data RW
 const WILAYAH_RW_PARAKAN = [
-  { id: 1, nama: 'RW 01', warna: '#00e5ff', koordinat: [[-6.6150, 106.7580], [-6.6138, 106.7648], [-6.6198, 106.7658], [-6.6218, 106.7612], [-6.6190, 106.7570]] },
-  { id: 2, nama: 'RW 02', warna: '#007aff', koordinat: [[-6.6138, 106.7648], [-6.6128, 106.7718], [-6.6188, 106.7728], [-6.6208, 106.7678], [-6.6198, 106.7658]] },
-  { id: 3, nama: 'RW 03', warna: '#00c7be', koordinat: [[-6.6198, 106.7658], [-6.6208, 106.7678], [-6.6188, 106.7728], [-6.6258, 106.7718], [-6.6248, 106.7658]] },
-  { id: 4, nama: 'RW 04', warna: '#ffcc00', koordinat: [[-6.6218, 106.7612], [-6.6198, 106.7658], [-6.6248, 106.7658], [-6.6268, 106.7588], [-6.6248, 106.7570]] },
-  { id: 5, nama: 'RW 05', warna: '#ff3b30', koordinat: [[-6.6248, 106.7658], [-6.6258, 106.7718], [-6.6298, 106.7698], [-6.6308, 106.7638], [-6.6278, 106.7618]] }
+  { id: 1, nama: 'RW 01', warna: '#34C77B', koordinat: [[-6.6150, 106.7580], [-6.6138, 106.7648], [-6.6198, 106.7658], [-6.6218, 106.7612], [-6.6190, 106.7570]] },
+  { id: 2, nama: 'RW 02', warna: '#E0914F', koordinat: [[-6.6138, 106.7648], [-6.6128, 106.7718], [-6.6188, 106.7728], [-6.6208, 106.7678], [-6.6198, 106.7658]] },
+  { id: 3, nama: 'RW 03', warna: '#22C3B2', koordinat: [[-6.6198, 106.7658], [-6.6208, 106.7678], [-6.6188, 106.7728], [-6.6258, 106.7718], [-6.6248, 106.7658]] },
+  { id: 4, nama: 'RW 04', warna: '#EAB308', koordinat: [[-6.6218, 106.7612], [-6.6198, 106.7658], [-6.6248, 106.7658], [-6.6268, 106.7588], [-6.6248, 106.7570]] },
+  { id: 5, nama: 'RW 05', warna: '#16A34A', koordinat: [[-6.6248, 106.7658], [-6.6258, 106.7718], [-6.6298, 106.7698], [-6.6308, 106.7638], [-6.6278, 106.7618]] }
 ];
 
 const BATAS_DESA_UTARA = [[-6.6150, 106.7580], [-6.6138, 106.7648], [-6.6128, 106.7718]];
@@ -224,33 +252,34 @@ export default function InteractiveMap({ height = '640px' }) {
     <div className="cyber-map-grid" style={{
       display: 'grid',
       gridTemplateColumns: '320px 1fr',
-      height,
-      maxHeight: '740px',
+      height: height === '640px' ? 'min(640px, 82vh)' : height,
+      minHeight: '480px',
+      maxHeight: 'min(820px, 96vh)',
       borderRadius: '16px',
       overflow: 'hidden',
-      border: '1px solid #1e293b',
-      boxShadow: '0 12px 32px rgba(0,0,0,0.3)',
-      background: '#090d16',
+      border: '1px solid #E3D5B8',
+      boxShadow: '0 12px 32px rgba(140,90,43,0.18)',
+      background: '#ffffff',
       fontFamily: 'Inter, sans-serif'
     }}>
 
       
       <div className="cyber-map-sidebar" style={{
-        background: '#0d1322',
-        borderRight: '1px solid #1e293b',
+        background: '#FBF6EC',
+        borderRight: '1px solid #E3D5B8',
         display: 'flex',
         flexDirection: 'column',
         padding: '1.1rem',
         overflowY: 'auto',
-        color: '#f8fafc'
+        color: '#1E3327'
       }}>
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.85rem' }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#ffffff' }}>
+            <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: '800', color: '#14532D' }}>
               Peta {infoDesa.nama || 'Desa Parakan Ciomas'}
             </h2>
-            <div style={{ fontSize: '0.78rem', color: '#38bdf8', fontWeight: '600', marginTop: '2px' }}>
+            <div style={{ fontSize: '0.78rem', color: '#1E7A3C', fontWeight: '600', marginTop: '2px' }}>
               Kec. {infoDesa.kecamatan || 'Parung Panjang'}, {infoDesa.kota || 'Kota Bogor'}
             </div>
           </div>
@@ -259,7 +288,7 @@ export default function InteractiveMap({ height = '640px' }) {
 
         {/* Search Bar */}
         <div style={{ position: 'relative', marginBottom: '0.85rem' }}>
-          <Search size={14} style={{ position: 'absolute', left: '10px', top: '9px', color: '#64748b' }} />
+          <Search size={14} style={{ position: 'absolute', left: '10px', top: '9px', color: '#5F6F63' }} />
           <input
             type="text"
             placeholder="Cari lokasi, CCTV, RW, fasilitas..."
@@ -269,9 +298,9 @@ export default function InteractiveMap({ height = '640px' }) {
               width: '100%',
               padding: '0.5rem 0.5rem 0.5rem 2rem',
               borderRadius: '8px',
-              border: '1px solid #334155',
-              background: '#151d30',
-              color: '#ffffff',
+              border: '1px solid #CFDFCE',
+              background: '#FFFFFF',
+              color: '#1E3327',
               fontSize: '0.78rem',
               outline: 'none'
             }}
@@ -290,19 +319,19 @@ export default function InteractiveMap({ height = '640px' }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', color: '#f87171', fontWeight: '800', fontSize: '0.78rem', textTransform: 'uppercase' }}>
             <Bell size={14} /> STATUS ALARM: {alarmStatusActive ? 'AKTIF (6/6)' : 'NONAKTIF'}
           </div>
-          <div style={{ fontSize: '0.7rem', color: '#cbd5e1', margin: '0.3rem 0 0.6rem 0', lineHeight: 1.3 }}>
+          <div style={{ fontSize: '0.7rem', color: '#33473A', margin: '0.3rem 0 0.6rem 0', lineHeight: 1.3 }}>
             Klik lokasi atau tombol matikan untuk menonaktifkan alarm.
           </div>
           <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.4rem' }}>
             <button
               onClick={() => setAlarmStatusActive(true)}
-              style={{ flex: 1, padding: '0.35rem', borderRadius: '6px', border: 'none', background: '#10b981', color: '#fff', fontWeight: '700', fontSize: '0.7rem', cursor: 'pointer' }}
+              style={{ flex: 1, padding: '0.35rem', borderRadius: '6px', border: 'none', background: '#1E7A3C', color: '#fff', fontWeight: '700', fontSize: '0.7rem', cursor: 'pointer' }}
             >
               Aktifkan Semua
             </button>
             <button
               onClick={() => setAlarmStatusActive(false)}
-              style={{ flex: 1, padding: '0.35rem', borderRadius: '6px', border: 'none', background: '#334155', color: '#fff', fontWeight: '700', fontSize: '0.7rem', cursor: 'pointer' }}
+              style={{ flex: 1, padding: '0.35rem', borderRadius: '6px', border: 'none', background: '#8C5A2B', color: '#fff', fontWeight: '700', fontSize: '0.7rem', cursor: 'pointer' }}
             >
               Matikan Semua
             </button>
@@ -329,7 +358,7 @@ export default function InteractiveMap({ height = '640px' }) {
 
         {/* LAYAR PETA */}
         <div style={{ marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#1E7A3C', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
             LAYAR PETA
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
@@ -343,10 +372,10 @@ export default function InteractiveMap({ height = '640px' }) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                background: '#151d30',
+                background: '#FFFFFF',
                 padding: '0.45rem 0.65rem',
                 borderRadius: '6px',
-                border: '1px solid #1e293b',
+                border: '1px solid #E3D5B8',
                 cursor: 'pointer',
                 fontSize: '0.78rem'
               }}>
@@ -355,11 +384,11 @@ export default function InteractiveMap({ height = '640px' }) {
                     type="checkbox"
                     checked={layers[item.key]}
                     onChange={() => toggleLayer(item.key)}
-                    style={{ accentColor: '#00e5ff', cursor: 'pointer' }}
+                    style={{ accentColor: '#1E7A3C', cursor: 'pointer' }}
                   />
                   <span>{item.label}</span>
                 </div>
-                <span style={{ fontSize: '0.68rem', color: '#64748b', background: '#0f172a', padding: '0.15rem 0.35rem', borderRadius: '4px' }}>
+                <span style={{ fontSize: '0.68rem', color: '#5F6F63', background: '#F0F6F0', padding: '0.15rem 0.35rem', borderRadius: '4px' }}>
                   {item.count}
                 </span>
               </label>
@@ -369,7 +398,7 @@ export default function InteractiveMap({ height = '640px' }) {
 
         {/* KATEGORI ASET ACCORDION */}
         <div style={{ marginBottom: '0.85rem' }}>
-          <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#38bdf8', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
+          <div style={{ fontSize: '0.7rem', fontWeight: '800', color: '#1E7A3C', letterSpacing: '0.05em', textTransform: 'uppercase', marginBottom: '0.5rem' }}>
             KATEGORI ASET
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
@@ -386,13 +415,13 @@ export default function InteractiveMap({ height = '640px' }) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    background: isActive ? '#151d30' : '#0d1322',
+                    background: isActive ? '#FFFFFF' : '#FBF6EC',
                     padding: '0.4rem 0.65rem',
                     borderRadius: '6px',
-                    border: `1px solid ${isActive ? cat.color : '#1e293b'}`,
+                    border: `1px solid ${isActive ? cat.color : '#E3D5B8'}`,
                     opacity: isActive ? 1 : 0.45,
                     fontSize: '0.75rem',
-                    color: '#f8fafc',
+                    color: '#1E3327',
                     cursor: 'pointer',
                     fontFamily: 'inherit',
                     textAlign: 'left'
@@ -403,7 +432,7 @@ export default function InteractiveMap({ height = '640px' }) {
                     <span>{cat.label}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
-                    <span style={{ fontSize: '0.68rem', color: '#94a3b8', background: '#0f172a', padding: '0.15rem 0.35rem', borderRadius: '4px' }}>
+                    <span style={{ fontSize: '0.68rem', color: '#5F6F63', background: '#F0F6F0', padding: '0.15rem 0.35rem', borderRadius: '4px' }}>
                       {count}
                     </span>
                     <span style={{
@@ -431,8 +460,8 @@ export default function InteractiveMap({ height = '640px' }) {
                 key={alarm.id}
                 onClick={() => setSelectedMarker(alarm)}
                 style={{
-                  background: '#1e1b2e',
-                  border: '1px solid #3b2042',
+                  background: '#FFF6E9',
+                  border: '1px solid #F0D9C0',
                   padding: '0.45rem 0.6rem',
                   borderRadius: '6px',
                   cursor: 'pointer',
@@ -440,7 +469,7 @@ export default function InteractiveMap({ height = '640px' }) {
                 }}
               >
                 <div style={{ fontWeight: '700', color: '#f87171' }}>⚠️ {alarm.nama}</div>
-                <div style={{ fontSize: '0.68rem', color: '#94a3b8', marginTop: '2px' }}>{alarm.rw} • {alarm.detail}</div>
+                <div style={{ fontSize: '0.68rem', color: '#5F6F63', marginTop: '2px' }}>{alarm.rw} • {alarm.detail}</div>
               </div>
             ))}
           </div>
@@ -461,16 +490,16 @@ export default function InteractiveMap({ height = '640px' }) {
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 1000,
-          background: 'rgba(13, 19, 34, 0.88)',
+          background: 'rgba(255,255,255,0.95)',
           backdropFilter: 'blur(8px)',
-          border: '1px solid rgba(0, 229, 255, 0.4)',
-          color: '#00e5ff',
+          border: '1px solid rgba(30,122,60,0.4)',
+          color: '#1E7A3C',
           fontWeight: '900',
           fontSize: '0.85rem',
           letterSpacing: '0.1em',
           padding: '0.35rem 1rem',
           borderRadius: '20px',
-          boxShadow: '0 0 15px rgba(0, 229, 255, 0.2)',
+          boxShadow: '0 0 15px rgba(30,122,60,0.2)',
           pointerEvents: 'none'
         }}>
           BATAS DESA
@@ -484,15 +513,15 @@ export default function InteractiveMap({ height = '640px' }) {
           top: '12px',
           left: '12px',
           zIndex: 1000,
-          background: 'rgba(13, 19, 34, 0.88)',
+          background: 'rgba(255,255,255,0.95)',
           borderRadius: '50%',
           width: 40,
           height: 40,
-          border: '1px solid #00e5ff',
+          border: '1px solid #1E7A3C',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#00e5ff'
+          color: '#1E7A3C'
         }}>
           <Compass size={22} />
         </div>
@@ -507,18 +536,18 @@ export default function InteractiveMap({ height = '640px' }) {
             top: '12px',
             left: '60px',
             zIndex: 1000,
-            background: 'rgba(13, 19, 34, 0.9)',
+            background: 'rgba(255,255,255,0.95)',
             borderRadius: '20px',
             padding: '0.35rem 0.75rem',
-            border: '1px solid #00e5ff',
-            color: '#00e5ff',
+            border: '1px solid #1E7A3C',
+            color: '#1E7A3C',
             cursor: 'pointer',
             fontSize: '0.72rem',
             fontWeight: '700',
             display: 'flex',
             alignItems: 'center',
             gap: '4px',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.3)'
+            boxShadow: '0 4px 12px rgba(140,90,43,0.2)'
           }}
         >
           <RotateCcw size={12} /> Fit Peta
@@ -532,16 +561,16 @@ export default function InteractiveMap({ height = '640px' }) {
           top: '12px',
           right: '12px',
           zIndex: 1000,
-          background: 'rgba(13, 19, 34, 0.92)',
+          background: 'rgba(255,255,255,0.96)',
           backdropFilter: 'blur(10px)',
-          border: '1px solid #1e293b',
-          borderRadius: '10px',
-          padding: '0.65rem 0.85rem',
-          color: '#fff',
-          fontSize: '0.7rem',
-          maxWidth: '200px'
+          border: '1px solid #E3D5B8',
+            borderRadius: '10px',
+            padding: '0.65rem 0.85rem',
+            color: '#1E3327',
+            fontSize: '0.7rem',
+            maxWidth: '200px'
         }}>
-          <div style={{ fontWeight: '800', fontSize: '0.72rem', marginBottom: '0.4rem', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+          <div style={{ fontWeight: '800', fontSize: '0.72rem', marginBottom: '0.4rem', color: '#5F6F63', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
             KETERANGAN
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.3rem' }}>
@@ -559,14 +588,14 @@ export default function InteractiveMap({ height = '640px' }) {
           center={[-6.6210, 106.7645]}
           zoom={14.8}
           bounds={VILLAGE_BOUNDS}
-          dragging={false}
+          dragging={true}
           scrollWheelZoom={false}
-          doubleClickZoom={false}
-          touchZoom={false}
+          doubleClickZoom={true}
+          touchZoom={true}
           boxZoom={false}
           keyboard={false}
           zoomControl={false}
-          style={{ width: '100%', height: '100%', cursor: 'default' }}
+          style={{ width: '100%', height: '100%', cursor: 'grab' }}
         >
           <MapController selectedMarker={selectedMarker} resetSignal={resetSignal} />
 
@@ -575,31 +604,47 @@ export default function InteractiveMap({ height = '640px' }) {
             url={BASEMAPS.satellite.url}
           />
 
-          {/* RW BOUNDARY POLYGONS */}
+          {/* RW BOUNDARY POLYGONS — garis putih casing agar jelas di atas citra satelit */}
           {layers.batasRw && WILAYAH_RW_PARAKAN.map(rw => (
-            <Polygon
-              key={rw.id}
-              positions={rw.koordinat}
-              pathOptions={{
-                color: rw.warna,
-                fillColor: rw.warna,
-                fillOpacity: 0.28,
-                weight: 3
-              }}
-            >
-              <Tooltip permanent direction="center" className="rw-label-tooltip">
-                <div style={{ color: rw.warna, fontWeight: '900', fontSize: '0.95rem', textShadow: '0 0 8px rgba(0,0,0,0.8)' }}>
-                  {rw.nama}
-                </div>
-              </Tooltip>
-            </Polygon>
+            <Fragment key={rw.id}>
+              <Polygon
+                positions={rw.koordinat}
+                interactive={false}
+                pathOptions={{
+                  color: '#ffffff',
+                  fillColor: '#ffffff',
+                  fillOpacity: 0.16,
+                  weight: 7,
+                  opacity: 1
+                }}
+              />
+              <Polygon
+                positions={rw.koordinat}
+                interactive={false}
+                pathOptions={{
+                  color: rw.warna,
+                  fillColor: rw.warna,
+                  fillOpacity: 0.34,
+                  weight: 3,
+                  opacity: 1
+                }}
+              >
+                <Tooltip permanent direction="center" className="rw-label-tooltip">
+                  <div style={{ color: '#ffffff', fontWeight: '900', fontSize: '0.95rem', textShadow: '0 1px 4px rgba(0,0,0,0.95)' }}>
+                    {rw.nama}
+                  </div>
+                </Tooltip>
+              </Polygon>
+            </Fragment>
           ))}
 
-          {/* BATAS DESA POLYLINES */}
+          {/* BATAS DESA POLYLINES — garis tebal dengan lapisan putih agar jelas */}
           {layers.batasRw && (
             <>
-              <Polyline positions={BATAS_DESA_UTARA} pathOptions={{ color: '#00e5ff', weight: 4, dashArray: '8, 8' }} />
-              <Polyline positions={BATAS_DESA_SELATAN} pathOptions={{ color: '#00e5ff', weight: 4, dashArray: '8, 8' }} />
+              <Polyline positions={BATAS_DESA_UTARA} interactive={false} pathOptions={{ color: '#ffffff', weight: 8, opacity: 0.95 }} />
+              <Polyline positions={BATAS_DESA_UTARA} interactive={false} pathOptions={{ color: '#5D3A1E', weight: 3, dashArray: '8, 8' }} />
+              <Polyline positions={BATAS_DESA_SELATAN} interactive={false} pathOptions={{ color: '#ffffff', weight: 8, opacity: 0.95 }} />
+              <Polyline positions={BATAS_DESA_SELATAN} interactive={false} pathOptions={{ color: '#5D3A1E', weight: 3, dashArray: '8, 8' }} />
             </>
           )}
 
@@ -629,25 +674,25 @@ export default function InteractiveMap({ height = '640px' }) {
             bottom: '16px',
             left: '16px',
             zIndex: 2000,
-            background: '#0d1322',
-            border: '1px solid #38bdf8',
+            background: '#FBF6EC',
+            border: '1px solid #1E7A3C',
             borderRadius: '12px',
             padding: '0.85rem 1.1rem',
-            color: '#fff',
+            color: '#1E3327',
             maxWidth: '340px',
-            boxShadow: '0 8px 24px rgba(0,0,0,0.6)'
+            boxShadow: '0 8px 24px rgba(140,90,43,0.25)'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-              <span style={{ background: '#0284c7', padding: '0.15rem 0.45rem', borderRadius: '4px', fontSize: '0.68rem', fontWeight: '800' }}>
+              <span style={{ background: '#1E7A3C', padding: '0.15rem 0.45rem', borderRadius: '4px', fontSize: '0.68rem', fontWeight: '800' }}>
                 {selectedMarker.rw}
               </span>
-              <button onClick={() => setSelectedMarker(null)} style={{ background: 'none', border: 'none', color: '#94a3b8', cursor: 'pointer' }}>
+              <button onClick={() => setSelectedMarker(null)} style={{ background: 'none', border: 'none', color: '#5F6F63', cursor: 'pointer' }}>
                 <X size={15} />
               </button>
             </div>
-            <h4 style={{ margin: '0 0 0.35rem 0', fontSize: '0.9rem', color: '#ffffff' }}>{selectedMarker.nama}</h4>
-            <p style={{ margin: 0, fontSize: '0.78rem', color: '#cbd5e1', lineHeight: 1.4 }}>{selectedMarker.detail}</p>
-            <div style={{ marginTop: '0.65rem', paddingTop: '0.45rem', borderTop: '1px solid #1e293b', fontSize: '0.7rem', color: '#38bdf8', fontWeight: '600' }}>
+            <h4 style={{ margin: '0 0 0.35rem 0', fontSize: '0.9rem', color: '#14532D' }}>{selectedMarker.nama}</h4>
+            <p style={{ margin: 0, fontSize: '0.78rem', color: '#33473A', lineHeight: 1.4 }}>{selectedMarker.detail}</p>
+            <div style={{ marginTop: '0.65rem', paddingTop: '0.45rem', borderTop: '1px solid #E3D5B8', fontSize: '0.7rem', color: '#1E7A3C', fontWeight: '600' }}>
               📍 Lokasi Terverifikasi Sistem Informasi Desa
             </div>
           </div>
@@ -678,7 +723,7 @@ export default function InteractiveMap({ height = '640px' }) {
             }}>
               <ShieldAlert size={48} style={{ color: '#ef4444', margin: '0 auto 0.75rem auto' }} />
               <h3 style={{ margin: 0, fontSize: '1.2rem', color: '#ef4444' }}>TINDAKAN DARURAT DIAKTIFKAN</h3>
-              <p style={{ fontSize: '0.85rem', color: '#cbd5e1', margin: '0.5rem 0 1.25rem 0' }}>
+              <p style={{ fontSize: '0.85rem', color: '#33473A', margin: '0.5rem 0 1.25rem 0' }}>
                 Notifikasi darurat dan sirine bahaya telah dikirimkan keseluruh petugas keamanan desa & RW.
               </p>
               <button

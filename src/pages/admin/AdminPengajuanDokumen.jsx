@@ -42,8 +42,8 @@ const STATUS_MAP = {
   },
   completed: {
     label: 'Selesai',
-    color: '#6366f1',
-    bg: 'rgba(99,102,241,.1)'
+    color: '#1E7A3C',
+    bg: 'rgba(30,122,60,.1)'
   }
 };
 
@@ -407,9 +407,9 @@ export default function AdminPengajuanDokumen() {
                                 border: 'none',
                                 borderRadius: '10px',
                                 background:
-                                  '#eef2ff',
+                                  '#EAF5EA',
                                 color:
-                                  '#6366f1',
+                                  '#1E7A3C',
                                 display: 'flex',
                                 alignItems:
                                   'center',
@@ -671,9 +671,9 @@ export default function AdminPengajuanDokumen() {
                                   borderRadius:
                                     '9px',
                                   background:
-                                    '#eef2ff',
+                                    '#EAF5EA',
                                   color:
-                                    '#6366f1',
+                                    '#1E7A3C',
                                   display:
                                     'flex',
                                   alignItems:

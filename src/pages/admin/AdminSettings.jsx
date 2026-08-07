@@ -99,7 +99,7 @@ export default function AdminSettings() {
       {/* ── Header ── */}
       <div style={{ marginBottom: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <Settings size={22} style={{ color: '#6366f1' }} />
+          <Settings size={22} style={{ color: '#1E7A3C' }} />
           <h1 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#172033' }}>Pengaturan Data</h1>
         </div>
         <p style={{ margin: 0, color: '#64748b', fontSize: 14 }}>
@@ -148,7 +148,7 @@ export default function AdminSettings() {
               ].map(item => (
                 <div key={item.step} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                   <span style={{
-                    width: 22, height: 22, borderRadius: '50%', background: '#6366f1', color: '#fff',
+                    width: 22, height: 22, borderRadius: '50%', background: '#1E7A3C', color: '#fff',
                     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                     fontSize: 11, fontWeight: 800, flexShrink: 0, marginTop: 1
                   }}>{item.step}</span>
@@ -156,7 +156,7 @@ export default function AdminSettings() {
                     <span style={{ fontSize: 13, color: '#334155' }}>{item.text}</span>
                     {item.link && (
                       <a href={item.link} target="_blank" rel="noreferrer"
-                        style={{ marginLeft: 8, fontSize: 12, color: '#6366f1', fontWeight: 600 }}>
+                        style={{ marginLeft: 8, fontSize: 12, color: '#1E7A3C', fontWeight: 600 }}>
                         Buka →
                       </a>
                     )}
@@ -202,9 +202,9 @@ export default function AdminSettings() {
                 onClick={handleTestConn}
                 disabled={testingConn || !sbUrl || !sbKey}
                 style={{
-                  padding: '10px 18px', borderRadius: 8, border: '1.5px solid #6366f1',
+                  padding: '10px 18px', borderRadius: 8, border: '1.5px solid #1E7A3C',
                   cursor: (testingConn || !sbUrl || !sbKey) ? 'not-allowed' : 'pointer',
-                  background: '#fff', color: '#6366f1', fontWeight: 700, fontSize: 13,
+                  background: '#fff', color: '#1E7A3C', fontWeight: 700, fontSize: 13,
                   opacity: (!sbUrl || !sbKey) ? 0.5 : 1
                 }}
               >
@@ -216,7 +216,7 @@ export default function AdminSettings() {
                 style={{
                   padding: '10px 18px', borderRadius: 8, border: 'none',
                   cursor: (saving || !sbUrl || !sbKey) ? 'not-allowed' : 'pointer',
-                  background: (!sbUrl || !sbKey) ? '#94a3b8' : '#6366f1',
+                  background: (!sbUrl || !sbKey) ? '#94a3b8' : '#1E7A3C',
                   color: '#fff', fontWeight: 700, fontSize: 13
                 }}
               >
@@ -295,7 +295,7 @@ export default function AdminSettings() {
             <li>
               Buka file{' '}
               <code
-                style={{ background: '#f1f5f9', padding: '2px 7px', borderRadius: 6, fontWeight: 700, color: '#6366f1', cursor: 'pointer' }}
+                style={{ background: '#f1f5f9', padding: '2px 7px', borderRadius: 6, fontWeight: 700, color: '#1E7A3C', cursor: 'pointer' }}
                 onClick={handleCopyFile}
                 title="Klik untuk menyalin lokasi file"
               >
@@ -356,7 +356,7 @@ export default function AdminSettings() {
               title="Reset Cache Browser"
               desc="Bersihkan data tersimpan di browser ini. Gunakan jika konten belum berubah setelah deploy atau sync."
               btnLabel={<><RotateCcw size={15} /> Reset & Muat Ulang</>}
-              btnColor="#6366f1"
+              btnColor="#1E7A3C"
               onClick={handleReset}
             />
           </div>
@@ -389,7 +389,7 @@ CREATE POLICY "public_update" ON public.desa_app_state FOR UPDATE USING (true) W
 INSERT INTO public.desa_app_state (id, data)
 VALUES ('parakan_state_v1', '{}') ON CONFLICT (id) DO NOTHING;`;
 
-const NumBadge = ({ n, color = '#6366f1' }) => (
+const NumBadge = ({ n, color = '#1E7A3C' }) => (
   <span style={{
     width: 26, height: 26, borderRadius: '50%', background: color, color: '#fff',
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',

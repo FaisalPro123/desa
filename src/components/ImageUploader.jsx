@@ -151,9 +151,9 @@ export const imageUploaderStyles = `
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  background: #e0e7ff;
+  background: #DDEBDD;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border: 2px solid #c7d2fe;
+  border: 2px solid #BCDDC4;
 }
 
 .uploader-preview img {
@@ -198,7 +198,7 @@ export const imageUploaderStyles = `
   justify-content: center;
   gap: 0.75rem;
   padding: 2rem 1rem;
-  border: 2px dashed #c7d2fe;
+  border: 2px dashed #BCDDC4;
   border-radius: 12px;
   background: #f8fafc;
   cursor: pointer;
@@ -210,9 +210,9 @@ export const imageUploaderStyles = `
 }
 
 .uploader-drop-label:hover {
-  border-color: #6366f1;
-  background: #ede9fe;
-  color: #6366f1;
+  border-color: #1E7A3C;
+  background: #EAF5EA;
+  color: #1E7A3C;
 }
 
 .uploader-drop-label small {
@@ -269,7 +269,7 @@ export const imageUploaderStyles = `
 .uploader-edit-btn {
   flex: 1;
   padding: 0.75rem 1.25rem;
-  background: #6366f1;
+  background: #1E7A3C;
   color: white;
   border: none;
   border-radius: 8px;
@@ -284,8 +284,8 @@ export const imageUploaderStyles = `
 }
 
 .uploader-edit-btn:hover {
-  background: #4f46e5;
+  background: #14532D;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  box-shadow: 0 4px 12px rgba(30, 122, 60, 0.3);
 }
 `;

@@ -37,7 +37,7 @@ class ErrorBoundary extends Component {
             onClick={() => window.location.reload()}
             style={{
               padding: '0.75rem 1.5rem',
-              backgroundColor: '#4f46e5',
+              backgroundColor: '#1E7A3C',
               color: 'white',
               border: 'none',
               borderRadius: '8px',

@@ -57,7 +57,7 @@ function ArrayEditor({ label, data = [], onChange, valueKey = 'value', labelKey 
   );
 }
 
-function SectionCard({ icon: Icon, title, color = '#6366f1', children }) {
+function SectionCard({ icon: Icon, title, color = '#1E7A3C', children }) {
   return (
     <div className="adm-stat-section" style={{ background: '#ffffff', borderRadius: '14px', border: '1px solid #e2e8f0', padding: '1.25rem', marginBottom: '1.5rem', boxShadow: '0 2px 6px rgba(0,0,0,0.02)' }}>
       <div className="adm-stat-section-head" style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1rem', borderBottom: '1px solid #f1f5f9', paddingBottom: '0.75rem' }}>
@@ -115,7 +115,7 @@ export default function AdminStatistik() {
             <Download size={15} /> Export CSV
           </button>
           {isAdmin && (
-            <button className="btn-adm-primary" onClick={handleSave} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 1.25rem', borderRadius: '8px', background: '#6366f1', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer' }}>
+            <button className="btn-adm-primary" onClick={handleSave} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', padding: '0.5rem 1.25rem', borderRadius: '8px', background: '#1E7A3C', color: '#fff', border: 'none', fontWeight: '700', cursor: 'pointer' }}>
               <Save size={15} /> {saved ? 'Tersimpan!' : 'Simpan Perubahan'}
             </button>
           )}
@@ -125,9 +125,9 @@ export default function AdminStatistik() {
       {/* Overview Numbers */}
       <div className="adm-stat-overview" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1.5rem' }}>
         {[
-          { label: 'Total Penduduk', key: 'totalPenduduk', icon: Users, color: '#6366f1' },
+          { label: 'Total Penduduk', key: 'totalPenduduk', icon: Users, color: '#1E7A3C' },
           { label: 'Laki-laki', key: 'lakiLaki', icon: UserCheck, color: '#3b82f6' },
-          { label: 'Perempuan', key: 'perempuan', icon: UserCheck, color: '#ec4899' },
+          { label: 'Perempuan', key: 'perempuan', icon: UserCheck, color: '#10B981' },
           { label: 'Kepala Keluarga', key: 'kk', icon: Shield, color: '#10b981' },
         ].map(f => (
           <div className="adm-stat-ov-card" key={f.key} style={{ background: '#fff', padding: '1rem', borderRadius: '12px', border: '1px solid #e2e8f0' }}>

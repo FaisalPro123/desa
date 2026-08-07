@@ -13,7 +13,7 @@ import {
   YAxis
 } from 'recharts';
 
-const COLORS = ['#6366f1','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+const COLORS = ['#1E7A3C','#10b981','#f59e0b','#ef4444','#2E9E5B','#06b6d4'];
 
 export default function Dashboard() {
   const { warga, umkm, laporan, cctv, statistik, user } = useApp();
@@ -24,7 +24,7 @@ export default function Dashboard() {
   const laporanSelesai = laporan.filter(l => l.status === 'selesai').length;
 
   const summaryCards = [
-    { label: 'Total Warga',     value: statistik.totalPenduduk || warga.length, icon: <Users size={22} />,          color: '#6366f1' },
+    { label: 'Total Warga',     value: statistik.totalPenduduk || warga.length, icon: <Users size={22} />,          color: '#1E7A3C' },
     { label: 'UMKM Aktif',      value: umkm.filter(u => u.status === 'aktif').length, icon: <Store size={22} />,    color: '#10b981' },
     { label: 'Laporan Masuk',   value: laporan.length,                           icon: <MessageSquare size={22} />, color: '#f59e0b' },
     { label: 'CCTV Online',     value: `${totalAktifCctv}/${cctv.length}`,       icon: <Camera size={22} />,        color: '#ef4444' },
@@ -107,7 +107,7 @@ export default function Dashboard() {
           {pieData.map((_, i) => (
             <Cell
               key={`cell-${i}`}
-              fill={['#f59e0b', '#6366f1', '#10b981'][i]}
+              fill={['#f59e0b', '#1E7A3C', '#10b981'][i]}
             />
           ))}
         </Pie>

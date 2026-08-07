@@ -310,8 +310,8 @@ export default function AdminPeta() {
                                 justifyContent: 'center',
                                 border: 'none',
                                 borderRadius: '8px',
-                                background: '#eef2ff',
-                                color: '#6366f1',
+                                background: '#EAF5EA',
+                                color: '#1E7A3C',
                                 cursor: 'pointer'
                               }}
                             >
@@ -463,8 +463,8 @@ export default function AdminPeta() {
                                 justifyContent: 'center',
                                 border: 'none',
                                 borderRadius: '8px',
-                                background: '#eef2ff',
-                                color: '#6366f1',
+                                background: '#EAF5EA',
+                                color: '#1E7A3C',
                                 cursor: 'pointer'
                               }}
                             >

@@ -298,10 +298,10 @@ const Home = () => {
         <div className="sp-container">
           <div className="sp-stats-grid">
             {[
-              { n: animated.pop,       l: 'Total Penduduk',          icon: <Users size={22} />,     c: '#4a7c59' },
-              { n: animated.kk,        l: 'Kepala Keluarga',         icon: <Building2 size={22} />, c: '#6d4c41' },
-              { n: 142,                l: 'Hektar Lahan Organik',    icon: <Sprout size={22} />,    c: '#689f38' },
-              { n: animated.umkmCount, l: 'UMKM & Kelompok Tani',    icon: <Store size={22} />,     c: '#8c5319' },
+              { n: animated.pop,       l: 'Total Penduduk',          icon: <Users size={22} />,     c: '#1E7A3C' },
+              { n: animated.kk,        l: 'Kepala Keluarga',         icon: <Building2 size={22} />, c: '#8C5A2B' },
+              { n: 142,                l: 'Hektar Lahan Organik',    icon: <Sprout size={22} />,    c: '#0E9F8A' },
+              { n: animated.umkmCount, l: 'UMKM & Kelompok Tani',    icon: <Store size={22} />,     c: '#A05A2C' },
             ].map((s, i) => (
               <div className="sp-stat-card" key={i} style={{ '--sc': s.c }}>
                 <div className="sp-stat-icon" style={{ color: s.c }}>{s.icon}</div>
@@ -321,31 +321,33 @@ const Home = () => {
             <p>Keseimbangan antara nilai sejarah, pertanian organik alami, dan inovasi e-Desa Parakan Ciomas</p>
           </div>
 
-          <div className="sp-card-trio-grid">
-            {/* Kartu 1: Sejarah Desa (Kearifan Lokal) */}
-            <div className="sp-card-modern history">
-              <div className="sp-card-header-icon">
-                <BookOpen size={26} />
+          <div className="sp-sv-grid">
+            <div className="sp-sv-col">
+              {/* Kartu 1: Sejarah Desa (Kearifan Lokal) */}
+              <div className="sp-card-modern history">
+                <div className="sp-card-header-icon">
+                  <BookOpen size={26} />
+                </div>
+                <h3>Sejarah &amp; Kearifan Lokal</h3>
+                <p>
+                  Akar sejarah Desa Parakan Ciomas bermula dari peleburan 3 wilayah mandiri sejak tahun 1885.
+                  Semangat perlawanan petani Ciomas pada 1886 serta keberadaan situs budaya Petilasan Taman Sri Bagenda
+                  menjadi pondasi kearifan lokal dalam menjaga kesuburan bumi dan tradisi gotong royong.
+                </p>
               </div>
-              <h3>Sejarah &amp; Kearifan Lokal</h3>
-              <p>
-                Akar sejarah Desa Parakan Ciomas bermula dari peleburan 3 wilayah mandiri sejak tahun 1885.
-                Semangat perlawanan petani Ciomas pada 1886 serta keberadaan situs budaya Petilasan Taman Sri Bagenda
-                menjadi pondasi kearifan lokal dalam menjaga kesuburan bumi dan tradisi gotong royong.
-              </p>
-            </div>
 
-            {/* Kartu 2: Visi & Misi Desa Organik */}
-            <div className="sp-card-modern vision">
-              <div className="sp-card-header-icon">
-                <Target size={26} />
+              {/* Kartu 2: Visi Desa Organik */}
+              <div className="sp-card-modern vision">
+                <div className="sp-card-header-icon">
+                  <Target size={26} />
+                </div>
+                <h3>Visi Desa Pertanian Organik</h3>
+                <p>
+                  Mewujudkan kawasan pertanian dan perkebunan ramah lingkungan bebas pestisida kimia.
+                  Terverifikasi sertifikasi organik SNI 6729:2016 untuk menjamin kualitas pangan sehat
+                  serta meningkatkan kesejahteraan petani desa secara berkelanjutan.
+                </p>
               </div>
-              <h3>Visi Desa Pertanian Organik</h3>
-              <p>
-                Mewujudkan kawasan pertanian dan perkebunan ramah lingkungan bebas pestisida kimia.
-                Terverifikasi sertifikasi organik SNI 6729:2016 untuk menjamin kualitas pangan sehat
-                serta meningkatkan kesejahteraan petani desa secara berkelanjutan.
-              </p>
             </div>
 
             {/* Kartu 3: Misi Desa */}
@@ -660,7 +662,7 @@ const Home = () => {
                         display: imgSrc ? 'none' : 'flex',
                         position: 'absolute', inset: 0,
                         alignItems: 'center', justifyContent: 'center',
-                        background: '#6d4c41', color: '#fff'
+                        background: '#14532D', color: '#fff'
                       }}>
                         <Store size={28} />
                       </div>
@@ -870,7 +872,7 @@ const Home = () => {
                     <label>Akhir Pekan</label>
                     <p>
                       <strong>{infoDesa.jamOperasional?.akhirPekan || 'Sabtu - Minggu'}:</strong>{' '}
-                      <span style={{ color: '#8c5319', fontWeight: 600 }}>{infoDesa.jamOperasional?.statusAkhirPekan || 'Tutup (Piket Layanan Darurat)'}</span>
+                      <span style={{ color: '#0E9F8A', fontWeight: 600 }}>{infoDesa.jamOperasional?.statusAkhirPekan || 'Tutup (Piket Layanan Darurat)'}</span>
                     </p>
                   </div>
                 </div>

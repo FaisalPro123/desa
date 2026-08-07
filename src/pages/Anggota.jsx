@@ -3,13 +3,13 @@ import PageHeaderPhoto from '../components/PageHeaderPhoto';
 import { useApp } from '../context/AppContext';
 
 const COLORS = [
-  '#6366f1',
+  '#1E7A3C',
   '#10b981',
   '#f59e0b',
   '#ef4444',
-  '#8b5cf6',
+  '#2E9E5B',
   '#06b6d4',
-  '#ec4899',
+  '#10B981',
   '#14b8a6',
 ];
 

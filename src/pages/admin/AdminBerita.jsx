@@ -110,7 +110,7 @@ export default function AdminBerita() {
                     b.gambar ||
                     `https://ui-avatars.com/api/?name=${encodeURIComponent(
                       b.judul
-                    )}&background=6366f1&color=fff&size=300`
+                    )}&background=1E7A3C&color=fff&size=300`
                   }
                   alt={b.judul}
                 />
