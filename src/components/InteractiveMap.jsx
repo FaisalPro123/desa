@@ -21,7 +21,6 @@ import {
   Compass,
   Search,
   Bell,
-  ChevronDown,
   X,
   ShieldAlert,
   RotateCcw
@@ -33,11 +32,17 @@ import { useApp } from '../context/AppContext';
 function MapController({ selectedMarker, resetSignal }) {
   const map = useMap();
 
+  // Kunci tampilan hanya pada wilayah desa: tidak bisa digeser / di-zoom keluar desa
   useEffect(() => {
     if (map) {
       const t = setTimeout(() => {
         map.invalidateSize();
-        map.fitBounds(VILLAGE_BOUNDS, { padding: [40, 60], animate: false });
+        const bounds = L.latLngBounds(VILLAGE_BOUNDS);
+        map.fitBounds(bounds, { padding: [40, 60], animate: false });
+        map.setMaxBounds(bounds);
+        map.setMaxBoundsViscosity(1.0);
+        const fitZoom = map.getBoundsZoom(bounds, false, [40, 40]);
+        map.setMinZoom(fitZoom);
       }, 250);
       return () => clearTimeout(t);
     }
@@ -186,11 +191,25 @@ export default function InteractiveMap({ height = '640px' }) {
 
   const toggleLayer = (key) => setLayers(p => ({ ...p, [key]: !p[key] }));
 
+  // Kategori aset: semua aktif secara default, bisa di-toggle dari sidebar
+  const [kategoriAset, setKategoriAset] = useState(() => {
+    const initial = {};
+    MAP_CATEGORIES.forEach(c => { initial[c.id] = true; });
+    return initial;
+  });
+
+  const toggleKategori = (id) => {
+    setKategoriAset(p => ({ ...p, [id]: !p[id] }));
+  };
+
+  const countKategori = (id) => MARKERS_PARAKAN.filter(m => m.tipe === id).length;
+
   // Filtered markers
   const filteredMarkers = useMemo(() => {
     return MARKERS_PARAKAN.filter(m => {
       if (m.tipe === 'alarm' && !layers.alarmWarga) return false;
       if (m.tipe === 'asset' && !layers.asetDesa) return false;
+      if (!kategoriAset[m.tipe]) return false;
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
       return (
@@ -199,7 +218,7 @@ export default function InteractiveMap({ height = '640px' }) {
         m.detail.toLowerCase().includes(q)
       );
     });
-  }, [layers, searchQuery]);
+  }, [layers, kategoriAset, searchQuery]);
 
   return (
     <div className="cyber-map-grid" style={{
@@ -215,9 +234,7 @@ export default function InteractiveMap({ height = '640px' }) {
       fontFamily: 'Inter, sans-serif'
     }}>
 
-      {/* ==================================== */}
-      {/* LEFT SIDEBAR PANEL */}
-      {/* ==================================== */}
+      
       <div className="cyber-map-sidebar" style={{
         background: '#0d1322',
         borderRight: '1px solid #1e293b',
@@ -237,9 +254,7 @@ export default function InteractiveMap({ height = '640px' }) {
               Kec. {infoDesa.kecamatan || 'Parung Panjang'}, {infoDesa.kota || 'Kota Bogor'}
             </div>
           </div>
-          <div style={{ background: '#1e293b', padding: '0.2rem 0.5rem', borderRadius: '20px', fontSize: '0.7rem', color: '#fbbf24', fontWeight: '700', border: '1px solid #334155' }}>
-            ☀️ Terang
-          </div>
+          
         </div>
 
         {/* Search Bar */}
@@ -358,24 +373,48 @@ export default function InteractiveMap({ height = '640px' }) {
             KATEGORI ASET
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem' }}>
-            {MAP_CATEGORIES.slice(1, 6).map(cat => {
+            {MAP_CATEGORIES.map(cat => {
               const Icon = cat.icon;
+              const isActive = kategoriAset[cat.id];
+              const count = countKategori(cat.id);
               return (
-                <div key={cat.id} style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  background: '#151d30',
-                  padding: '0.4rem 0.65rem',
-                  borderRadius: '6px',
-                  fontSize: '0.75rem'
-                }}>
+                <button
+                  key={cat.id}
+                  onClick={() => toggleKategori(cat.id)}
+                  title={isActive ? `Sembunyikan ${cat.label}` : `Tampilkan ${cat.label}`}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    background: isActive ? '#151d30' : '#0d1322',
+                    padding: '0.4rem 0.65rem',
+                    borderRadius: '6px',
+                    border: `1px solid ${isActive ? cat.color : '#1e293b'}`,
+                    opacity: isActive ? 1 : 0.45,
+                    fontSize: '0.75rem',
+                    color: '#f8fafc',
+                    cursor: 'pointer',
+                    fontFamily: 'inherit',
+                    textAlign: 'left'
+                  }}
+                >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                     <Icon size={13} style={{ color: cat.color }} />
                     <span>{cat.label}</span>
                   </div>
-                  <ChevronDown size={13} style={{ color: '#64748b' }} />
-                </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                    <span style={{ fontSize: '0.68rem', color: '#94a3b8', background: '#0f172a', padding: '0.15rem 0.35rem', borderRadius: '4px' }}>
+                      {count}
+                    </span>
+                    <span style={{
+                      width: '10px',
+                      height: '10px',
+                      borderRadius: '3px',
+                      background: isActive ? cat.color : 'transparent',
+                      border: `1px solid ${isActive ? cat.color : '#475569'}`
+                    }} />
+                  </div>
+                </button>
               );
             })}
           </div>
